@@ -16,6 +16,8 @@ import '../controllers/profile_controller.dart';
 import '../../garage/controllers/garage_controller.dart';
 import '../../safety/repositories/sqlite_traffic_repository.dart';
 import '../../community/repositories/sqlite_friend_repository.dart';
+import '../../../core/monetization/revenuecat_controller.dart';
+import '../../../core/monetization/premium_gate.dart';
 
 /// RiderMate 2.0 — Central Personal Profile Dashboard & Command Hub Screen
 class MyProfileScreen extends StatefulWidget {
@@ -90,6 +92,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   Widget build(BuildContext context) {
     final profileController = context.watch<ProfileController>();
     final garageController = context.watch<GarageController>();
+    final isPro = context.watch<RevenueCatController>().isPro;
     final user = profileController.userOrDefault;
     final primaryVehicle = garageController.primaryVehicle;
 
@@ -302,7 +305,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   icon: Icons.workspace_premium_rounded,
                                   iconColor: AppColors.circuitOrange,
                                   title: 'RiderMate Pro',
-                                  subtitle: 'Advanced analytics, AI insights & vehicle intelligence',
+                                  subtitle: isPro
+                                      ? 'Active Subscribed • Premium AI & Telemetry'
+                                      : 'Advanced analytics, AI insights & vehicle intelligence',
+                                  trailing: ProBadge(isProOverride: isPro),
                                   onTap: () => context.push(AppRoutes.riderPro),
                                 ),
                                 const Divider(color: AppColors.glassBorder, height: 1),
@@ -479,6 +485,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    Widget? trailing,
   }) {
     return ListTile(
       onTap: onTap,
@@ -492,7 +499,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       ),
       title: Text(title, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
       subtitle: Text(subtitle, style: AppTextStyles.caption(color: AppColors.onSurfaceVariant)),
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.onSurfaceVariant, size: 16),
+      trailing: trailing ??
+          const Icon(Icons.arrow_forward_ios_rounded,
+              color: AppColors.onSurfaceVariant, size: 16),
     );
   }
 }

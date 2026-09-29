@@ -8,6 +8,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/router/app_router.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../../core/monetization/revenuecat_controller.dart';
+import '../../../core/monetization/premium_gate.dart';
 
 class SettingsHomeScreen extends StatelessWidget {
   const SettingsHomeScreen({super.key});
@@ -47,6 +49,7 @@ class SettingsHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isPro = context.watch<RevenueCatController>().isPro;
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       extendBodyBehindAppBar: true,
@@ -93,6 +96,50 @@ class SettingsHomeScreen extends StatelessWidget {
                     _buildTile(Icons.person_outline, 'Edit Profile', () => context.push(AppRoutes.editProfile)),
                     _buildTile(Icons.security, 'Privacy & Security', () => context.push(AppRoutes.privacySecurity)),
                     _buildTile(Icons.link, 'Connected Cloud Status', () => context.push(AppRoutes.profile)),
+                  ]),
+                  const SizedBox(height: AppSpacing.lg),
+                  _buildSection('SUBSCRIPTION & MEMBERSHIP', [
+                    ListTile(
+                      leading: const Icon(Icons.workspace_premium_rounded, color: AppColors.circuitOrange),
+                      title: Text(
+                        'RiderMate Pro',
+                        style: AppTextStyles.bodyMd(color: Colors.white).copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        isPro
+                            ? 'Status: Pro Active • Full Intelligence Unlocked'
+                            : 'Status: Free Tier (Essential Safety Included)',
+                        style: AppTextStyles.caption(
+                          color: isPro ? AppColors.circuitOrange : AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      trailing: ProBadge(isProOverride: isPro),
+                      onTap: () => context.push(AppRoutes.riderPro),
+                    ),
+                    const Divider(color: AppColors.glassBorder, height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.restore_rounded, color: AppColors.onSurface),
+                      title: Text('Restore Purchases', style: AppTextStyles.bodyMd()),
+                      subtitle: Text(
+                        'Restore past subscriptions on this device',
+                        style: AppTextStyles.caption(color: AppColors.onSurfaceVariant),
+                      ),
+                      trailing: const Icon(Icons.chevron_right, color: AppColors.onSurfaceVariant),
+                      onTap: () async {
+                        final rc = context.read<RevenueCatController>();
+                        await rc.restore();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(rc.error ?? rc.successMessage ?? 'Purchases checked.'),
+                              backgroundColor: rc.error != null
+                                  ? Colors.redAccent
+                                  : (rc.isPro ? AppColors.circuitOrange : AppColors.surfaceContainerHigh),
+                            ),
+                          );
+                        }
+                      },
+                    ),
                   ]),
                   const SizedBox(height: AppSpacing.lg),
                   _buildSection('PREFERENCES', [

@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/monetization/premium_gate.dart';
 
 class PerformanceTrendsScreen extends StatelessWidget {
   const PerformanceTrendsScreen({super.key});
@@ -26,39 +27,49 @@ class PerformanceTrendsScreen extends StatelessWidget {
               Text('Performance Trends', style: AppTextStyles.headlineLg(color: AppColors.onSurface)),
             ]).animate().fadeIn(),
             const SizedBox(height: AppSpacing.lg),
-            GlassCard(padding: EdgeInsets.zero, child: Column(children: [
-              Padding(padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text('Speed Trend', style: AppTextStyles.headlineSm(color: AppColors.onSurface)),
-                  Text('LAST 8 WEEKS', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                ])),
-              SizedBox(height: 160, child: CustomPaint(painter: _LineChartPainter(), size: Size.infinite)),
-              const SizedBox(height: AppSpacing.sm),
-            ])).animate().fadeIn(delay: 100.ms),
-            const SizedBox(height: AppSpacing.lg),
-            Text('Performance PRs', style: AppTextStyles.headlineSm(color: AppColors.onSurface)),
-            const SizedBox(height: AppSpacing.sm),
-            ...[
-              ('Fastest 5km Pace', '14:32 min/km', '3 weeks ago', Icons.timer_rounded),
-              ('Longest Single Ride', '89.2 km', 'Last Saturday', Icons.route_rounded),
-              ('Best Avg Speed', '31.4 km/h', '2 weeks ago', Icons.speed_rounded),
-              ('Max Elevation', '820 m', 'Last Saturday', Icons.terrain_rounded),
-            ].asMap().entries.map((e) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: GlassCard(padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(children: [
-                  Container(width: 44, height: 44,
-                    decoration: BoxDecoration(color: AppColors.circuitOrange.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12)),
-                    child: Icon(e.value.$4, color: AppColors.circuitOrange, size: 20)),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.value.$1, style: AppTextStyles.statLabel(color: AppColors.onSurface)),
-                    Text(e.value.$3, style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+            PremiumGate(
+              featureTitle: 'Long-Term Performance Trends',
+              featureDescription:
+                  'Analyze 8-week speed trajectories, pace breakdowns, personal records, and elevation trends with RiderMate Pro.',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GlassCard(padding: EdgeInsets.zero, child: Column(children: [
+                    Padding(padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                        Text('Speed Trend', style: AppTextStyles.headlineSm(color: AppColors.onSurface)),
+                        Text('LAST 8 WEEKS', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                      ])),
+                    SizedBox(height: 160, child: CustomPaint(painter: _LineChartPainter(), size: Size.infinite)),
+                    const SizedBox(height: AppSpacing.sm),
                   ])),
-                  Text(e.value.$2, style: AppTextStyles.statLabel(color: AppColors.circuitOrange)),
-                ])).animate().fadeIn(delay: Duration(milliseconds: 200 + e.key * 60)),
-            )),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text('Performance PRs', style: AppTextStyles.headlineSm(color: AppColors.onSurface)),
+                  const SizedBox(height: AppSpacing.sm),
+                  ...[
+                    ('Fastest 5km Pace', '14:32 min/km', '3 weeks ago', Icons.timer_rounded),
+                    ('Longest Single Ride', '89.2 km', 'Last Saturday', Icons.route_rounded),
+                    ('Best Avg Speed', '31.4 km/h', '2 weeks ago', Icons.speed_rounded),
+                    ('Max Elevation', '820 m', 'Last Saturday', Icons.terrain_rounded),
+                  ].asMap().entries.map((e) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: GlassCard(padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(children: [
+                        Container(width: 44, height: 44,
+                          decoration: BoxDecoration(color: AppColors.circuitOrange.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(12)),
+                          child: Icon(e.value.$4, color: AppColors.circuitOrange, size: 20)),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(e.value.$1, style: AppTextStyles.statLabel(color: AppColors.onSurface)),
+                          Text(e.value.$3, style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                        ])),
+                        Text(e.value.$2, style: AppTextStyles.statLabel(color: AppColors.circuitOrange)),
+                      ])),
+                  )),
+                ],
+              ),
+            ),
           ]),
         )),
       ]),
