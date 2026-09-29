@@ -18,7 +18,8 @@ import '../../profile/controllers/profile_controller.dart';
 import '../../profile/repositories/sqlite_user_repository.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final String? initialReferralCode;
+  const RegisterScreen({super.key, this.initialReferralCode});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -30,11 +31,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
-  final TextEditingController _referralController = TextEditingController();
+  late final TextEditingController _referralController;
 
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _referralController = TextEditingController(text: widget.initialReferralCode ?? '');
+  }
 
   @override
   void dispose() {

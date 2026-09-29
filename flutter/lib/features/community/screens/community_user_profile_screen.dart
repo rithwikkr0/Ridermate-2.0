@@ -218,7 +218,7 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
 
   Widget _buildRelationActionButton(CommunityController community) {
     switch (_relationStatus) {
-      case FriendshipStatus.friends:
+      case FriendshipStatus.mutual:
         return Row(
           children: [
             Expanded(
@@ -227,12 +227,12 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
                   side: const BorderSide(color: Colors.green),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-                icon: const Icon(Icons.check, color: Colors.green, size: 16),
-                label: const Text('FRIENDS', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                icon: const Icon(Icons.check_circle, color: Colors.green, size: 16),
+                label: const Text('MUTUAL FRIENDS', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('You are connected with this rider.'),
+                      content: Text('You and this rider are mutual friends!'),
                       backgroundColor: AppColors.surfaceContainerHigh,
                     ),
                   );
@@ -241,6 +241,7 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
             ),
             const SizedBox(width: 8),
             IconButton(
+              tooltip: 'Remove Friend',
               style: IconButton.styleFrom(backgroundColor: AppColors.surfaceContainerHigh),
               icon: const Icon(Icons.person_remove, color: Colors.redAccent, size: 18),
               onPressed: () async {
@@ -251,25 +252,93 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
           ],
         );
 
-      case FriendshipStatus.requestSent:
-        return SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppColors.circuitOrange),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            icon: const Icon(Icons.schedule, color: AppColors.circuitOrange, size: 16),
-            label: const Text('REQUEST SENT', style: TextStyle(color: AppColors.circuitOrange)),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Friend request is pending acceptance.'),
-                  backgroundColor: AppColors.surfaceContainerHigh,
+      case FriendshipStatus.following:
+        return Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.circuitOrange),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-              );
-            },
-          ),
+                icon: const Icon(Icons.check, color: AppColors.circuitOrange, size: 16),
+                label: const Text('FOLLOWING', style: TextStyle(color: AppColors.circuitOrange, fontWeight: FontWeight.bold)),
+                onPressed: () async {
+                  await community.unfollowUser(widget.userId);
+                  await _loadProfileData();
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.circuitOrange,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              icon: const Icon(Icons.person_add, size: 16),
+              label: const Text('ADD FRIEND'),
+              onPressed: () async {
+                await community.sendFriendRequest(widget.userId);
+                await _loadProfileData();
+              },
+            ),
+          ],
+        );
+
+      case FriendshipStatus.followedBy:
+        return Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.circuitOrange,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: const Icon(Icons.person_add_alt_1, size: 16),
+                label: const Text('FOLLOW BACK'),
+                onPressed: () async {
+                  await community.followUser(widget.userId);
+                  await _loadProfileData();
+                },
+              ),
+            ),
+          ],
+        );
+
+      case FriendshipStatus.requestSent:
+        return Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.circuitOrange),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: const Icon(Icons.schedule, color: AppColors.circuitOrange, size: 16),
+                label: const Text('REQUEST SENT', style: TextStyle(color: AppColors.circuitOrange)),
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Friend request is pending acceptance.'),
+                      backgroundColor: AppColors.surfaceContainerHigh,
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              tooltip: 'Cancel Request',
+              style: IconButton.styleFrom(backgroundColor: AppColors.surfaceContainerHigh),
+              icon: const Icon(Icons.close, color: Colors.redAccent, size: 18),
+              onPressed: () async {
+                await community.cancelFriendRequestByUsers(widget.userId);
+                await _loadProfileData();
+              },
+            ),
+          ],
         );
 
       case FriendshipStatus.requestReceived:
@@ -285,11 +354,26 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
                 icon: const Icon(Icons.check, size: 16),
                 label: const Text('ACCEPT REQUEST'),
                 onPressed: () async {
-                  final req = community.pendingRequests.firstWhere((r) => r.senderId == widget.userId);
-                  await community.acceptFriendRequest(req.id);
+                  final req = community.pendingRequests.where((r) => r.senderId == widget.userId).firstOrNull;
+                  if (req != null) {
+                    await community.acceptFriendRequest(req.id);
+                  }
                   await _loadProfileData();
                 },
               ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              tooltip: 'Reject Request',
+              style: IconButton.styleFrom(backgroundColor: AppColors.surfaceContainerHigh),
+              icon: const Icon(Icons.close, color: Colors.redAccent, size: 18),
+              onPressed: () async {
+                final req = community.pendingRequests.where((r) => r.senderId == widget.userId).firstOrNull;
+                if (req != null) {
+                  await community.rejectFriendRequest(req.id);
+                }
+                await _loadProfileData();
+              },
             ),
           ],
         );
@@ -311,21 +395,36 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
         );
 
       case FriendshipStatus.none:
-        return SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.circuitOrange,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        return Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.circuitOrange,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: const Icon(Icons.person_add, size: 16),
+                label: const Text('ADD FRIEND'),
+                onPressed: () async {
+                  await community.sendFriendRequest(widget.userId);
+                  await _loadProfileData();
+                },
+              ),
             ),
-            icon: const Icon(Icons.person_add, size: 16),
-            label: const Text('ADD FRIEND'),
-            onPressed: () async {
-              await community.sendFriendRequest(widget.userId);
-              await _loadProfileData();
-            },
-          ),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppColors.circuitOrange),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              onPressed: () async {
+                await community.followUser(widget.userId);
+                await _loadProfileData();
+              },
+              child: const Text('FOLLOW', style: TextStyle(color: AppColors.circuitOrange)),
+            ),
+          ],
         );
     }
   }

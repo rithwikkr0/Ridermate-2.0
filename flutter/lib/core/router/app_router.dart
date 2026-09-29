@@ -53,6 +53,7 @@ import '../../features/community/screens/community_challenges_screen.dart';
 import '../../features/community/screens/leaderboard_screen.dart';
 import '../../features/community/screens/create_post_screen.dart';
 import '../../features/community/screens/saved_posts_screen.dart';
+import '../../features/community/screens/invite_landing_screen.dart';
 import '../../features/memories/screens/journal_dashboard_screen.dart';
 import '../../features/memories/screens/journal_search_screen.dart';
 import '../../features/memories/screens/collections_hub_screen.dart';
@@ -95,6 +96,8 @@ class AppRoutes {
   static const permission       = '/permission';
   static const privacyPolicy    = '/privacy-policy';
   static const terms            = '/terms';
+  static const join             = '/join';
+  static const invite           = '/invite';
 
   // Shell routes
   static const home             = '/home';
@@ -248,7 +251,18 @@ final appRouter = GoRouter(
     GoRoute(path: AppRoutes.splash,        builder: (c, s) => const SplashScreen()),
     GoRoute(path: AppRoutes.onboarding,    builder: (c, s) => const OnboardingScreen()),
     GoRoute(path: AppRoutes.login,         builder: (c, s) => const LoginScreen()),
-    GoRoute(path: AppRoutes.register,      builder: (c, s) => const RegisterScreen()),
+    GoRoute(
+      path: AppRoutes.register,
+      builder: (c, s) => RegisterScreen(initialReferralCode: s.uri.queryParameters['ref']),
+    ),
+    GoRoute(
+      path: AppRoutes.join,
+      builder: (c, s) => InviteLandingScreen(referralCode: s.uri.queryParameters['ref'] ?? ''),
+    ),
+    GoRoute(
+      path: AppRoutes.invite,
+      builder: (c, s) => InviteLandingScreen(referralCode: s.uri.queryParameters['ref'] ?? ''),
+    ),
     GoRoute(path: AppRoutes.addBikeOnboarding, builder: (c, s) => const AddBikeOnboardingScreen()),
     GoRoute(path: AppRoutes.otp,           builder: (c, s) => const OtpScreen()),
     GoRoute(path: AppRoutes.resetPassword, builder: (c, s) => const ResetPasswordScreen()),

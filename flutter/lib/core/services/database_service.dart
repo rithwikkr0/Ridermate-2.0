@@ -15,7 +15,7 @@ class DatabaseService {
   Future<Database> get database async =>
       _database ??= await _openDatabase();
 
-  static const int _version = 12;
+  static const int _version = 13;
 
   Future<Database> _openDatabase() async {
     final path = join(await getDatabasesPath(), 'ridermate.db');
@@ -120,6 +120,23 @@ class DatabaseService {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 13) {
+      try {
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS user_invitations (
+            id              TEXT PRIMARY KEY,
+            inviter_user_id TEXT NOT NULL,
+            invite_code     TEXT NOT NULL UNIQUE,
+            invitee_user_id TEXT,
+            status          TEXT NOT NULL DEFAULT 'active',
+            created_at      TEXT NOT NULL,
+            redeemed_at     TEXT,
+            FOREIGN KEY (inviter_user_id) REFERENCES users(id) ON DELETE CASCADE
+          )
+        ''');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_user_invitations_code ON user_invitations(invite_code)');
+      } catch (_) {}
+    }
     if (oldVersion < 12) {
       // Add quiet hours columns to notification_preferences (safe — wrapped in try/catch)
       try {
@@ -626,6 +643,21 @@ class DatabaseService {
         'CREATE INDEX IF NOT EXISTS idx_friend_requests_receiver ON friend_requests(receiver_id)');
     await db.execute(
         'CREATE INDEX IF NOT EXISTS idx_friend_requests_sender ON friend_requests(sender_id)');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS user_invitations (
+        id              TEXT PRIMARY KEY,
+        inviter_user_id TEXT NOT NULL,
+        invite_code     TEXT NOT NULL UNIQUE,
+        invitee_user_id TEXT,
+        status          TEXT NOT NULL DEFAULT 'active',
+        created_at      TEXT NOT NULL,
+        redeemed_at     TEXT,
+        FOREIGN KEY (inviter_user_id) REFERENCES users(id) ON DELETE CASCADE
+      )
+    ''');
+    await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_user_invitations_code ON user_invitations(invite_code)');
   }
 
   Future<void> _createActiveRideDraftTables(Database db) async {

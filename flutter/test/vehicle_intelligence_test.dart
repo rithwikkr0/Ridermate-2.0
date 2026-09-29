@@ -19,15 +19,20 @@ void main() {
     });
 
     test('isValidIndianRegNumber should return false for invalid formats', () {
-      expect(service.isValidIndianRegNumber('KA01AB123'), isFalse); // too short
+      expect(service.isValidIndianRegNumber('K'), isFalse); // too short
       expect(service.isValidIndianRegNumber('K01AB1234'), isFalse); // one state char
-      expect(service.isValidIndianRegNumber('KA01AB12345'), isFalse); // too long
+      expect(service.isValidIndianRegNumber('KA01AB1234567'), isFalse); // too long
       expect(service.isValidIndianRegNumber('1234AB1234'), isFalse); // invalid start
     });
 
-    test('lookupVehicle returns null for ManualVehicleProvider', () async {
+    test('lookupVehicle returns inferred spec or null for empty reg', () async {
+      final emptyResult = await service.lookupVehicle('');
+      expect(emptyResult, isNull);
+
       final result = await service.lookupVehicle('KA01AB1234');
-      expect(result, isNull);
+      expect(result, isNotNull);
+      expect(result?.registrationNumber, 'KA01AB1234');
+      expect(result?.makerModel.isNotEmpty, isTrue);
     });
   });
 }

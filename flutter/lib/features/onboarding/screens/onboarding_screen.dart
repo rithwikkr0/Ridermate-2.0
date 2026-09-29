@@ -181,7 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
                           // Swipeable Text PageView
                           SizedBox(
-                            height: 140,
+                            height: 160,
                             child: PageView.builder(
                               controller: _pageController,
                               onPageChanged: (index) {

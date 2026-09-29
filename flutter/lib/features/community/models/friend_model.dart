@@ -1,15 +1,32 @@
 enum FriendshipStatus {
   none,
+  following,
+  followedBy,
+  mutual,
   requestSent,
   requestReceived,
-  friends,
   blocked;
 
+  /// Backward-compatibility alias for mutual friends
+  static const FriendshipStatus friends = FriendshipStatus.mutual;
+
+  bool get isMutual => this == FriendshipStatus.mutual;
+  bool get isFollowing => this == FriendshipStatus.following || this == FriendshipStatus.mutual;
+  bool get isFollowedBy => this == FriendshipStatus.followedBy || this == FriendshipStatus.mutual;
+  bool get isBlocked => this == FriendshipStatus.blocked;
+  bool get isPending => this == FriendshipStatus.requestSent || this == FriendshipStatus.requestReceived;
+
   static FriendshipStatus fromString(String val) {
-    switch (val.toLowerCase()) {
+    switch (val.toLowerCase().replaceAll('-', '_')) {
+      case 'mutual':
       case 'accepted':
       case 'friends':
-        return FriendshipStatus.friends;
+        return FriendshipStatus.mutual;
+      case 'following':
+        return FriendshipStatus.following;
+      case 'followed_by':
+      case 'followedby':
+        return FriendshipStatus.followedBy;
       case 'request_sent':
       case 'sent':
         return FriendshipStatus.requestSent;

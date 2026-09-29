@@ -427,6 +427,33 @@ class CommunityController extends ChangeNotifier {
     return res;
   }
 
+  Future<Result<bool>> cancelFriendRequestByUsers(String targetUserId) async {
+    final res = await _friendRepo.cancelFriendRequestByUsers(senderId: _currentUserId, receiverId: targetUserId);
+    if (res.isSuccess) {
+      _sentRequests.removeWhere((r) => r.receiverId == targetUserId);
+      notifyListeners();
+    }
+    return res;
+  }
+
+  Future<Result<bool>> followUser(String targetUserId) async {
+    final res = await _friendRepo.followUser(followerId: _currentUserId, followedId: targetUserId);
+    if (res.isSuccess) {
+      await loadFriends();
+      await loadFeed();
+    }
+    return res;
+  }
+
+  Future<Result<bool>> unfollowUser(String targetUserId) async {
+    final res = await _friendRepo.unfollowUser(followerId: _currentUserId, followedId: targetUserId);
+    if (res.isSuccess) {
+      await loadFriends();
+      await loadFeed();
+    }
+    return res;
+  }
+
   Future<Result<bool>> removeFriend(String friendId) async {
     final res = await _friendRepo.removeFriend(userId: _currentUserId, friendId: friendId);
     if (res.isSuccess) {

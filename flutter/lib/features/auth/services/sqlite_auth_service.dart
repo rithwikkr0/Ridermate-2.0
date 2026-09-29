@@ -10,6 +10,7 @@ import '../../../core/config/google_auth_config.dart';
 import '../models/user_model.dart';
 import '../../profile/models/vehicle_model.dart';
 import '../../profile/models/emergency_contact_model.dart';
+import '../../community/services/invitation_service.dart';
 import 'mock_auth_service.dart';
 
 /// Real local authentication using SQLite.
@@ -250,6 +251,20 @@ class SqliteAuthService implements AuthService {
           const StorageError('Failed to load user after registration.'),
         );
       }
+
+      // If a referral / invite code was supplied, auto-redeem to establish friendship
+      if (referralCode.trim().isNotEmpty) {
+        try {
+          final inviteService = InvitationService(dbService: _db);
+          await inviteService.redeemInvite(
+            inviteCode: referralCode.trim(),
+            newUserId: id,
+          );
+        } catch (e) {
+          debugPrint('Referral redemption error (non-fatal): $e');
+        }
+      }
+
       return Result.success(user);
     } catch (e, stack) {
       // ignore: avoid_print

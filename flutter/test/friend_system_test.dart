@@ -18,17 +18,24 @@ void main() {
 
     setUp(() async {
       final db = await DatabaseService.instance.database;
+      await db.execute('DROP TABLE IF EXISTS blocked_users');
       await db.execute('DROP TABLE IF EXISTS friendships');
       await db.execute('DROP TABLE IF EXISTS friend_requests');
       await db.execute('DROP TABLE IF EXISTS users');
 
       await db.execute('''
         CREATE TABLE users (
-          id         TEXT PRIMARY KEY,
-          email      TEXT NOT NULL,
-          username   TEXT NOT NULL,
-          full_name  TEXT NOT NULL,
-          created_at TEXT NOT NULL
+          id           TEXT PRIMARY KEY,
+          email        TEXT NOT NULL,
+          username     TEXT NOT NULL,
+          full_name    TEXT NOT NULL,
+          phone        TEXT NOT NULL DEFAULT '',
+          photo_url    TEXT NOT NULL DEFAULT '',
+          bio          TEXT NOT NULL DEFAULT '',
+          rider_level  TEXT NOT NULL DEFAULT 'Novice',
+          distance_km  REAL NOT NULL DEFAULT 0.0,
+          total_rides  INTEGER NOT NULL DEFAULT 0,
+          created_at   TEXT NOT NULL
         )
       ''');
       await db.execute('''
@@ -48,6 +55,14 @@ void main() {
           receiver_id TEXT NOT NULL,
           status      TEXT NOT NULL DEFAULT 'pending',
           created_at  TEXT NOT NULL
+        )
+      ''');
+      await db.execute('''
+        CREATE TABLE blocked_users (
+          id              TEXT PRIMARY KEY,
+          user_id         TEXT NOT NULL,
+          blocked_user_id TEXT NOT NULL,
+          created_at      TEXT NOT NULL
         )
       ''');
 
