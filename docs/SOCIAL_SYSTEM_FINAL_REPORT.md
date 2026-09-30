@@ -4,9 +4,9 @@
 **Auditor / Engineer**: Antigravity Autonomous Agent  
 **Branch**: `feature/complete-product-qa`  
 **Release Tag**: `v2.2.0-social-repaired`  
-**Target Device Tested**: Vivo Android Device (`10BF7B2N4300546`) — Process PID `8629`  
-**Release APK Checksum (SHA-256)**: `B75D0297240D8BAD41634C87711DC62DD4669AE4AE8B3DFC8DC60F6A0D327142`  
-**Release APK Size**: `73.7 MB`  
+**Target Device Tested**: Vivo Android Device (`10BF8L1HCA004CR`) — Process PID `1528`  
+**Release APK Checksum (SHA-256)**: `7B2858DF8CE178E5CE115D7ABF97DBAB88A13ADC1D2FDA59028869AFF601CDA5`  
+**Release APK Size**: `73.8 MB`  
 
 ---
 
@@ -96,7 +96,7 @@ TOTAL                                          | 94 / 94 PASSED (100%)
 ## 5. Artifact & Deployment Verification
 
 - **Target Binary**: `website/public/downloads/RiderMate-2.0.apk` & `flutter/build/app/outputs/flutter-apk/app-release.apk`
-- **Binary Checksum**: `B75D0297240D8BAD41634C87711DC62DD4669AE4AE8B3DFC8DC60F6A0D327142`
-- **Target Device**: Vivo Android Device (`10BF7B2N4300546`)
-- **Device Log Output**: `Starting: Intent { cmp=com.ridermate.ridermate/.MainActivity }` -> PID `8629`
+- **Binary Checksum**: `7B2858DF8CE178E5CE115D7ABF97DBAB88A13ADC1D2FDA59028869AFF601CDA5`
+- **Target Device**: Vivo Android Device (`10BF8L1HCA004CR`)
+- **Device Log Output**: `Starting: Intent { cmp=com.ridermate.ridermate/.MainActivity }` -> PID `1528`
 - **Web Distribution**: Azure Static Web App configuration updated and Vite bundle compiled (`dist/` generated).

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +8,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/rm_scroll_body.dart';
+import '../../../core/widgets/rm_image_helper.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/geo_utils.dart';
 import '../../../features/auth/controllers/auth_controller.dart';
@@ -198,7 +198,6 @@ class _JournalDashboardScreenState extends State<JournalDashboardScreen> {
     MemoryController memoryCtrl,
     int index,
   ) {
-    final isAsset = memory.imagePath.startsWith('assets/');
     final dateStr = _formatDate(memory.createdAt);
 
     return Padding(
@@ -217,22 +216,12 @@ class _JournalDashboardScreenState extends State<JournalDashboardScreen> {
               child: SizedBox(
                 height: 180,
                 width: double.infinity,
-                child: isAsset
-                    ? Image.asset(memory.imagePath, fit: BoxFit.cover)
-                    : Image.file(
-                        File(memory.imagePath),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          color: AppColors.surfaceContainerHigh,
-                          child: const Center(
-                            child: Icon(
-                              Icons.directions_bike,
-                              size: 48,
-                              color: AppColors.circuitOrange,
-                            ),
-                          ),
-                        ),
-                      ),
+                child: buildUniversalRideImage(
+                  memory.imagePath,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: 180,
+                ),
               ),
             ),
 

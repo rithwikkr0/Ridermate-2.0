@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/widgets/rm_image_helper.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/geo_utils.dart';
 import '../../../features/auth/controllers/auth_controller.dart';
@@ -40,7 +40,6 @@ class PhotoViewerScreen extends StatelessWidget {
 
     final authCtrl = context.watch<AuthController>();
     final userId = authCtrl.currentUser?.id ?? 'default_user';
-    final isAsset = memory.imagePath.startsWith('assets/');
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -49,22 +48,10 @@ class PhotoViewerScreen extends StatelessWidget {
           // ── Photo Content ──────────────────────────────────────────────
           Center(
             child: InteractiveViewer(
-              child: isAsset
-                  ? Image.asset(memory.imagePath, fit: BoxFit.contain)
-                  : Image.file(
-                      File(memory.imagePath),
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.broken_image, size: 64, color: AppColors.onSurfaceVariant),
-                            const SizedBox(height: 8),
-                            Text('Image unavailable', style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
-                          ],
-                        ),
-                      ),
-                    ),
+              child: buildUniversalRideImage(
+                memory.imagePath,
+                fit: BoxFit.contain,
+              ),
             ),
           ),
 

@@ -34,8 +34,8 @@ export const downloadConfig: DownloadConfig = {
   commitHash: "social-repaired",
   releaseTag: "v2.2.0-social-repaired",
   releaseDate: "September 30, 2026",
-  apkSizeMB: 73.7,
-  sha256Checksum: "B75D0297240D8BAD41634C87711DC62DD4669AE4AE8B3DFC8DC60F6A0D327142",
+  apkSizeMB: 73.8,
+  sha256Checksum: "7B2858DF8CE178E5CE115D7ABF97DBAB88A13ADC1D2FDA59028869AFF601CDA5",
   minAndroidVersion: "Android 8.0 (Oreo) or higher",
   
   // Hosted direct on the website

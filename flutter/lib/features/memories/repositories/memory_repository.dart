@@ -82,7 +82,7 @@ class SqliteMemoryRepository implements MemoryRepository {
       final db = await _db;
       final rows = await db.query(
         'memories',
-        where: 'user_id = ?',
+        where: "user_id = ? OR privacy IN ('friends', 'public')",
         whereArgs: [userId],
         orderBy: 'created_at DESC',
       );

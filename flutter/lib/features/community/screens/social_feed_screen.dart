@@ -29,13 +29,16 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = context.read<AuthController>();
       final community = context.read<CommunityController>();
-      if (auth.currentUser != null) {
-        community.refreshForUser(
-          auth.currentUser!.id,
-          userName: auth.currentUser!.fullName.isNotEmpty ? auth.currentUser!.fullName : auth.currentUser!.username,
-          userAvatar: auth.currentUser!.photoUrl,
-        );
-      }
+      final userId = auth.currentUser?.id ?? 'default_user';
+      final userName = auth.currentUser?.fullName.isNotEmpty == true
+          ? auth.currentUser!.fullName
+          : (auth.currentUser?.username ?? 'Rider');
+      final userAvatar = auth.currentUser?.photoUrl ?? '';
+      community.refreshForUser(
+        userId,
+        userName: userName,
+        userAvatar: userAvatar,
+      );
     });
   }
 

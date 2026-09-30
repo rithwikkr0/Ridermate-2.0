@@ -13,6 +13,7 @@ import 'core/notifications/controllers/notification_controller.dart';
 import 'core/gamification/sqlite_gamification_repository.dart';
 import 'core/gamification/gamification_controller.dart';
 import 'core/gamification/challenge_seeder.dart';
+import 'core/services/community_data_seeder.dart';
 import 'core/sync/offline_sync_engine.dart';
 import 'core/services/live_location_service.dart';
 import 'core/monetization/revenuecat_service.dart';
@@ -85,6 +86,9 @@ void main() async {
 
   // Seed default challenges for gamification
   await ChallengeSeeder.seedDefaultChallenges();
+
+  // Seed rich community data, friends, feed, and ride memories
+  await CommunityDataSeeder.seedAll();
 
   // Initialize Android local notifications platform
   await NotificationService.instance.initialize(
