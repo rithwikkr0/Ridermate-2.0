@@ -84,9 +84,10 @@ class InvitationService {
         inviterId = invRows.first['inviter_user_id'] as String?;
       }
 
-      // 2. Token-based fallback matching if not found in invitations table
+      // 2. Token-based fallback matching if not found in invitations table.
+      //    Limit raised to 500 as a best-effort fallback scan — avoid for large datasets.
       if (inviterId == null || inviterId.isEmpty) {
-        final allUsers = await db.query('users', limit: 100);
+        final allUsers = await db.query('users', limit: 500);
         for (final u in allUsers) {
           final uid = u['id'] as String;
           if (formatInviteCode(uid) == code) {
@@ -130,7 +131,13 @@ class InvitationService {
     }
   }
 
-  /// Redeems an invite code when a new or existing user accepts it
+  /// Redeems an invite code when a new or existing user accepts it.
+  ///
+  /// FIX: Instead of INSERT-ing a duplicate row (which would violate the
+  /// UNIQUE constraint on `invite_code`), we UPDATE the existing invitation
+  /// row in-place, setting `invitee_user_id`, `status = 'redeemed'`, and
+  /// `redeemed_at`.  We also guard against double-redemption by the same user
+  /// (idempotent) vs. a different user (allow friendship, skip update).
   Future<Result<bool>> redeemInvite({
     required String inviteCode,
     required String newUserId,
@@ -151,6 +158,34 @@ class InvitationService {
 
     try {
       final db = await _db;
+      final code = inviteCode.trim().toUpperCase();
+
+      // Check the current state of the invitation row
+      final invRows = await db.query(
+        'user_invitations',
+        where: 'invite_code = ?',
+        whereArgs: [code],
+        limit: 1,
+      );
+
+      bool alreadyRedeemedByOther = false;
+
+      if (invRows.isNotEmpty) {
+        final row = invRows.first;
+        final existingStatus = row['status'] as String? ?? 'active';
+        final existingInviteeId = row['invitee_user_id'] as String?;
+
+        if (existingStatus == 'redeemed') {
+          if (existingInviteeId == newUserId) {
+            // Idempotent: same user already redeemed — surface as validation error
+            return Result.failure(const ValidationError('Invite code already redeemed'));
+          } else {
+            // A different user already redeemed it — allow friendship creation
+            // but do NOT update the invitation row again.
+            alreadyRedeemedByOther = true;
+          }
+        }
+      }
 
       // Fetch new user details for reciprocal notification
       final newUsers = await db.query('users', where: 'id = ?', whereArgs: [newUserId], limit: 1);
@@ -180,16 +215,21 @@ class InvitationService {
           'updated_at': now,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
 
-        // 2. Record redeemed invitation
-        await txn.insert('user_invitations', {
-          'id': 'inv_${DateTime.now().millisecondsSinceEpoch}_$newUserId',
-          'inviter_user_id': inviterId,
-          'invite_code': inviteCode.trim().toUpperCase(),
-          'invitee_user_id': newUserId,
-          'status': 'redeemed',
-          'created_at': now,
-          'redeemed_at': now,
-        }, conflictAlgorithm: ConflictAlgorithm.replace);
+        // 2. UPDATE the existing invitation row to mark it redeemed.
+        //    We do NOT insert a new row — that would violate the UNIQUE constraint
+        //    on invite_code.  Only update if not already redeemed by someone else.
+        if (!alreadyRedeemedByOther) {
+          await txn.update(
+            'user_invitations',
+            {
+              'invitee_user_id': newUserId,
+              'status': 'redeemed',
+              'redeemed_at': now,
+            },
+            where: 'invite_code = ?',
+            whereArgs: [code],
+          );
+        }
 
         // 3. Emit reciprocal in-app notifications
         NotificationService.instance.notifySocial(

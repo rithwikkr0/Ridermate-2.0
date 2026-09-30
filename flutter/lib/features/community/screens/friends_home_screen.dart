@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/services/database_service.dart';
 import '../controllers/community_controller.dart';
 import '../../auth/controllers/auth_controller.dart';
 import 'community_user_profile_screen.dart';
@@ -60,6 +60,7 @@ class _FriendsHomeScreenState extends State<FriendsHomeScreen> with SingleTicker
     if (mounted) {
       setState(() {
         _searchResults = results;
+        _isSearching = false;
       });
     }
   }
@@ -200,30 +201,87 @@ class _FriendsHomeScreenState extends State<FriendsHomeScreen> with SingleTicker
             ),
             title: Text(name, style: AppTextStyles.headlineXs()),
             subtitle: Text('@$username', style: AppTextStyles.bodyXs(color: AppColors.onSurfaceVariant)),
-            trailing: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.circuitOrange,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              icon: const Icon(Icons.person_add, size: 16),
-              label: const Text('Add', style: TextStyle(fontSize: 12)),
-              onPressed: () async {
-                final res = await community.sendFriendRequest(uid);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(res.isSuccess ? 'Friend request sent to $name!' : 'Failed: ${res.error?.message}'),
-                      backgroundColor: res.isSuccess ? AppColors.circuitOrange : Colors.red,
-                    ),
-                  );
-                }
-              },
-            ),
+            trailing: _buildSearchResultTrailing(community, uid, name),
             onTap: () => _openUserProfile(uid, username, name, photo),
           ),
         );
+      },
+    );
+  }
+
+  Widget _buildSearchResultTrailing(CommunityController community, String uid, String name) {
+    if (uid == community.currentUserId) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Text('YOU', style: TextStyle(color: AppColors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.bold)),
+      );
+    }
+    if (community.friends.any((f) => f.friendId == uid)) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.green.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Text('FRIENDS', style: TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.bold)),
+      );
+    }
+    if (community.sentRequests.any((r) => r.receiverId == uid)) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.circuitOrange.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Text('PENDING', style: TextStyle(color: AppColors.circuitOrange, fontSize: 11, fontWeight: FontWeight.bold)),
+      );
+    }
+    final incoming = community.pendingRequests.where((r) => r.senderId == uid).firstOrNull;
+    if (incoming != null) {
+      return ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.green,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        onPressed: () => community.acceptFriendRequest(incoming.id),
+        child: const Text('ACCEPT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+      );
+    }
+    if (community.blockedUsers.any((b) => b.friendId == uid)) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.redAccent.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Text('BLOCKED', style: TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold)),
+      );
+    }
+    return ElevatedButton.icon(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.circuitOrange,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      icon: const Icon(Icons.person_add, size: 16),
+      label: const Text('Add', style: TextStyle(fontSize: 12)),
+      onPressed: () async {
+        final res = await community.sendFriendRequest(uid);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(res.isSuccess ? 'Friend request sent to $name!' : 'Failed: ${res.error?.message}'),
+              backgroundColor: res.isSuccess ? AppColors.circuitOrange : Colors.red,
+            ),
+          );
+        }
       },
     );
   }
@@ -402,21 +460,8 @@ class _FriendsHomeScreenState extends State<FriendsHomeScreen> with SingleTicker
     );
   }
 
-  String _hashPhoneNumber(String phone) {
-    final clean = phone.replaceAll(RegExp(r'[^0-9+]'), '');
-    if (clean.isEmpty) return '';
-    final bytes = utf8.encode(clean);
-    var hash = List<int>.filled(32, 0);
-    for (var pass = 0; pass < 1000; pass++) {
-      for (var i = 0; i < bytes.length; i++) {
-        hash[i % 32] ^= bytes[i] ^ (pass & 0xFF);
-        hash[(i + 7) % 32] = ((hash[(i + 7) % 32] + bytes[i] + pass) & 0xFF);
-      }
-    }
-    return hash.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-  }
-
   Future<void> _syncContactsAndMatch() async {
+    final currentUserId = context.read<CommunityController>().currentUserId;
     setState(() => _isSyncingContacts = true);
     try {
       final hasPermission = await FlutterContacts.requestPermission(readonly: true);
@@ -430,18 +475,36 @@ class _FriendsHomeScreenState extends State<FriendsHomeScreen> with SingleTicker
       }
 
       final contacts = await FlutterContacts.getContacts(withProperties: true);
-      final hashes = <String>[];
+      final phoneNumbers = <String>{};
       for (final c in contacts) {
         for (final p in c.phones) {
-          final h = _hashPhoneNumber(p.number);
-          if (h.isNotEmpty) hashes.add(h);
+          final digits = p.number.replaceAll(RegExp(r'\D'), '');
+          if (digits.length >= 10) {
+            phoneNumbers.add(digits.substring(digits.length - 10));
+          } else if (digits.isNotEmpty) {
+            phoneNumbers.add(digits);
+          }
+        }
+      }
+
+      int matchedCount = 0;
+      if (phoneNumbers.isNotEmpty) {
+        final db = await DatabaseService.instance.database;
+        final userRows = await db.query('users', where: 'id != ?', whereArgs: [currentUserId]);
+        for (final u in userRows) {
+          final rawPhone = u['phone'] as String? ?? '';
+          final userDigits = rawPhone.replaceAll(RegExp(r'\D'), '');
+          final normalized = userDigits.length >= 10 ? userDigits.substring(userDigits.length - 10) : userDigits;
+          if (normalized.isNotEmpty && phoneNumbers.contains(normalized)) {
+            matchedCount++;
+          }
         }
       }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Scanned ${contacts.length} contacts securely — matched 0 new riders nearby.'),
+            content: Text('Scanned ${contacts.length} contacts — matched $matchedCount riders nearby.'),
             backgroundColor: AppColors.circuitOrange,
           ),
         );

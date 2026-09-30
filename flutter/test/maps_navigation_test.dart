@@ -7,8 +7,8 @@ import 'package:ridermate/features/maps/services/heatmap_service.dart';
 void main() {
   group('Maps & Navigation Unit Tests', () {
     test('MapConfig provides valid OSM tile URLs', () {
-      expect(MapConfig.darkTileUrl, contains('cartodb'));
-      expect(MapConfig.lightTileUrl, contains('openstreetmap'));
+      expect(MapConfig.darkTileUrl, contains('arcgisonline'));
+      expect(MapConfig.lightTileUrl, contains('arcgisonline'));
     });
 
     test('MockRoutePlanningService returns multiple route options', () async {

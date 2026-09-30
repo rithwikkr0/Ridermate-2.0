@@ -15,7 +15,7 @@ class DatabaseService {
   Future<Database> get database async =>
       _database ??= await _openDatabase();
 
-  static const int _version = 13;
+  static const int _version = 14;
 
   Future<Database> _openDatabase() async {
     final path = join(await getDatabasesPath(), 'ridermate.db');
@@ -120,6 +120,57 @@ class DatabaseService {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 14) {
+      // Version 14: Add UNIQUE(sender_id, receiver_id) to friend_requests
+      // and UNIQUE(user_id, friend_id) to friendships via table rebuild
+      // (SQLite does not support ALTER TABLE ADD UNIQUE on existing tables).
+      try {
+        // ── Rebuild friend_requests with UNIQUE(sender_id, receiver_id) ──
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS friend_requests_v14 (
+            id          TEXT PRIMARY KEY,
+            sender_id   TEXT NOT NULL,
+            receiver_id TEXT NOT NULL,
+            status      TEXT NOT NULL DEFAULT 'pending',
+            created_at  TEXT NOT NULL,
+            UNIQUE(sender_id, receiver_id)
+          )
+        ''');
+        await db.execute('''
+          INSERT OR IGNORE INTO friend_requests_v14
+          SELECT id, sender_id, receiver_id, status, created_at
+          FROM friend_requests
+        ''');
+        await db.execute('DROP TABLE friend_requests');
+        await db.execute('ALTER TABLE friend_requests_v14 RENAME TO friend_requests');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_friend_requests_receiver ON friend_requests(receiver_id)');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_friend_requests_sender ON friend_requests(sender_id)');
+
+        // ── Rebuild friendships with UNIQUE(user_id, friend_id) ──
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS friendships_v14 (
+            id         TEXT PRIMARY KEY,
+            user_id    TEXT NOT NULL,
+            friend_id  TEXT NOT NULL,
+            status     TEXT NOT NULL DEFAULT 'accepted',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE(user_id, friend_id),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+          )
+        ''');
+        await db.execute('''
+          INSERT OR IGNORE INTO friendships_v14
+          SELECT id, user_id, friend_id, status, created_at, updated_at
+          FROM friendships
+        ''');
+        await db.execute('DROP TABLE friendships');
+        await db.execute('ALTER TABLE friendships_v14 RENAME TO friendships');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_friendships_user_id ON friendships(user_id)');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_friendships_friend_id ON friendships(friend_id)');
+      } catch (_) {}
+    }
+
     if (oldVersion < 13) {
       try {
         await db.execute('''
@@ -613,6 +664,8 @@ class DatabaseService {
         'CREATE INDEX IF NOT EXISTS idx_traffic_violations_timestamp ON traffic_violations(timestamp)');
   }
 
+  /// Creates all friendship-related tables with UNIQUE constraints to prevent
+  /// duplicate friend requests and duplicate friendship entries.
   static Future<void> _createFriendshipTables(Database db) async {
     await db.execute('''
       CREATE TABLE IF NOT EXISTS friendships (
@@ -622,6 +675,7 @@ class DatabaseService {
         status     TEXT NOT NULL DEFAULT 'accepted',
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
+        UNIQUE(user_id, friend_id),
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
       )
     ''');
@@ -636,7 +690,8 @@ class DatabaseService {
         sender_id   TEXT NOT NULL,
         receiver_id TEXT NOT NULL,
         status      TEXT NOT NULL DEFAULT 'pending',
-        created_at  TEXT NOT NULL
+        created_at  TEXT NOT NULL,
+        UNIQUE(sender_id, receiver_id)
       )
     ''');
     await db.execute(

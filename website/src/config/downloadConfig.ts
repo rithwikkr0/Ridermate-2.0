@@ -30,12 +30,12 @@ export const downloadConfig: DownloadConfig = {
   appName: "RiderMate 2.0",
   brandTagline: "CircuitRider — The High-Performance Motorcycle Cockpit",
   version: "2.2.0",
-  buildNumber: 20260929,
-  commitHash: "release-qa",
-  releaseTag: "v2.2.0-complete-qa",
-  releaseDate: "September 29, 2026",
-  apkSizeMB: 73.2,
-  sha256Checksum: "9A260ADA2EF3A4C0439D10BDAE1319DE649F29AAC2E0748E231669A5D5FE9732",
+  buildNumber: 20260930,
+  commitHash: "social-repaired",
+  releaseTag: "v2.2.0-social-repaired",
+  releaseDate: "September 30, 2026",
+  apkSizeMB: 73.7,
+  sha256Checksum: "B75D0297240D8BAD41634C87711DC62DD4669AE4AE8B3DFC8DC60F6A0D327142",
   minAndroidVersion: "Android 8.0 (Oreo) or higher",
   
   // Hosted direct on the website

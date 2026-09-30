@@ -49,6 +49,8 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
     final currentUserId = auth.currentUser?.id ?? '';
     final community = context.read<CommunityController>();
 
+    await community.loadFriends();
+
     final db = await DatabaseService.instance.database;
     final uRows = await db.query('users', where: 'id = ?', whereArgs: [widget.userId], limit: 1);
 
@@ -98,9 +100,14 @@ class _CommunityUserProfileScreenState extends State<CommunityUserProfileScreen>
               color: AppColors.surfaceContainerHigh,
               onSelected: (val) async {
                 if (val == 'block') {
-                  await community.blockUser(widget.userId);
+                  if (_relationStatus == FriendshipStatus.blocked) {
+                    await community.unblockUser(widget.userId);
+                  } else {
+                    await community.blockUser(widget.userId);
+                  }
                   await _loadProfileData();
                 } else if (val == 'report') {
+
                   showDialog(
                     context: context,
                     builder: (c) => ReportDialog(

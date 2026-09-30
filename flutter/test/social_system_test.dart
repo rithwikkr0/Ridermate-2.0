@@ -10,6 +10,8 @@ import 'package:ridermate/features/community/repositories/sqlite_friend_reposito
 import 'package:ridermate/features/community/repositories/sqlite_post_repository.dart';
 import 'package:ridermate/features/community/services/invitation_service.dart';
 import 'package:ridermate/features/community/controllers/community_controller.dart';
+import 'package:ridermate/features/community/models/squad_model.dart';
+import 'package:ridermate/features/community/repositories/sqlite_squad_repository.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,15 +22,20 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('RiderMate 2.0 Social System Master QA Suite (23 Scenarios)', () {
+  group('RiderMate 2.0 Social System Master QA Suite (30 Scenarios)', () {
     late SqliteFriendRepository friendRepo;
     late SqlitePostRepository postRepo;
     late InvitationService inviteService;
+    late SqliteSquadRepository squadRepo;
 
     setUp(() async {
       final db = await DatabaseService.instance.database;
 
       // Clean tables
+      await db.execute('DROP TABLE IF EXISTS group_ride_members');
+      await db.execute('DROP TABLE IF EXISTS group_rides');
+      await db.execute('DROP TABLE IF EXISTS squad_members');
+      await db.execute('DROP TABLE IF EXISTS squads');
       await db.execute('DROP TABLE IF EXISTS comments');
       await db.execute('DROP TABLE IF EXISTS post_likes');
       await db.execute('DROP TABLE IF EXISTS saved_posts');
@@ -160,6 +167,62 @@ void main() {
         )
       ''');
 
+      await db.execute('''
+        CREATE TABLE squads (
+          id           TEXT PRIMARY KEY,
+          creator_id   TEXT NOT NULL,
+          name         TEXT NOT NULL,
+          description  TEXT NOT NULL DEFAULT '',
+          avatar_url   TEXT NOT NULL DEFAULT '',
+          member_count INTEGER NOT NULL DEFAULT 1,
+          is_private   INTEGER NOT NULL DEFAULT 0,
+          invite_code  TEXT NOT NULL UNIQUE,
+          created_at   TEXT NOT NULL,
+          updated_at   TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE squad_members (
+          id        TEXT PRIMARY KEY,
+          squad_id  TEXT NOT NULL,
+          user_id   TEXT NOT NULL,
+          role      TEXT NOT NULL DEFAULT 'member',
+          joined_at TEXT NOT NULL,
+          UNIQUE(squad_id, user_id)
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE group_rides (
+          id             TEXT PRIMARY KEY,
+          squad_id       TEXT,
+          creator_id     TEXT NOT NULL,
+          title          TEXT NOT NULL,
+          description    TEXT NOT NULL DEFAULT '',
+          start_time     TEXT NOT NULL,
+          start_location TEXT NOT NULL DEFAULT '',
+          destination    TEXT NOT NULL DEFAULT '',
+          status         TEXT NOT NULL DEFAULT 'upcoming',
+          privacy        TEXT NOT NULL DEFAULT 'squad',
+          created_at     TEXT NOT NULL
+        )
+      ''');
+
+      await db.execute('''
+        CREATE TABLE group_ride_members (
+          id                  TEXT PRIMARY KEY,
+          group_ride_id       TEXT NOT NULL,
+          user_id             TEXT NOT NULL,
+          status              TEXT NOT NULL DEFAULT 'joined',
+          is_sharing_location INTEGER NOT NULL DEFAULT 0,
+          last_latitude       REAL,
+          last_longitude      REAL,
+          last_updated        TEXT,
+          UNIQUE(group_ride_id, user_id)
+        )
+      ''');
+
       // Seed Users
       final now = DateTime.now().toIso8601String();
       await db.insert('users', {
@@ -195,6 +258,7 @@ void main() {
       friendRepo = SqliteFriendRepository();
       postRepo = SqlitePostRepository();
       inviteService = InvitationService();
+      squadRepo = SqliteSquadRepository();
     });
 
     // 1. Friend Request Send
@@ -591,6 +655,189 @@ void main() {
       status = (await friendRepo.getRelationshipStatus(currentUserId: 'user_A', targetUserId: 'user_C')).dataOrNull!;
       expect(status, FriendshipStatus.blocked);
       expect(status.isBlocked, true);
+    });
+
+    // 24. Suggested Users Filtering
+    test('24. test_suggested_users_filters_existing_friends_and_blocked', () async {
+      final db = await DatabaseService.instance.database;
+      final now = DateTime.now().toIso8601String();
+      await db.insert('users', {
+        'id': 'user_D',
+        'email': 'david@ridermate.com',
+        'username': 'david_m',
+        'full_name': 'David Miller',
+        'phone': '+15554443333',
+        'created_at': now,
+        'updated_at': now,
+      });
+
+      // A & B are friends
+      await friendRepo.sendFriendRequest(senderId: 'user_A', receiverId: 'user_B');
+      final reqs = (await friendRepo.getPendingRequests(userId: 'user_B')).dataOrNull!;
+      await friendRepo.acceptFriendRequest(requestId: reqs.first.id, userId: 'user_B');
+
+      // A blocks C
+      await friendRepo.blockUser(userId: 'user_A', targetId: 'user_C');
+
+      final controller = CommunityController(
+        friendRepo: friendRepo,
+        postRepo: postRepo,
+      );
+      await controller.refreshForUser('user_A');
+
+      // Suggested users should not include A (self), B (friend), or C (blocked)
+      expect(controller.suggestedUsers.any((u) => u['id'] == 'user_A'), false);
+      expect(controller.suggestedUsers.any((u) => u['id'] == 'user_B'), false);
+      expect(controller.suggestedUsers.any((u) => u['id'] == 'user_C'), false);
+      // D is a valid stranger
+      expect(controller.suggestedUsers.any((u) => u['id'] == 'user_D'), true);
+    });
+
+    // 25. Invite Code Double-Redemption Idempotency
+    test('25. test_invite_code_double_redemption_idempotency', () async {
+      final code = await inviteService.getOrCreateInviteCode('user_A');
+
+      // First redemption by user_B
+      final res1 = await inviteService.redeemInvite(inviteCode: code, newUserId: 'user_B');
+      expect(res1.isSuccess, true);
+
+      // Second redemption by same user_B must be rejected idempotently
+      final res2 = await inviteService.redeemInvite(inviteCode: code, newUserId: 'user_B');
+      expect(res2.isSuccess, false);
+      expect(res2.error?.message.contains('already redeemed'), true);
+
+      // Mutual friendship still intact
+      final friendsA = (await friendRepo.getFriends(userId: 'user_A')).dataOrNull!;
+      expect(friendsA.any((f) => f.friendId == 'user_B'), true);
+    });
+
+    // 26. Squad Creation & Owner Membership
+    test('26. test_squad_create_and_owner_membership', () async {
+      final squad = SquadModel(
+        id: 'squad_test_1',
+        creatorId: 'user_A',
+        name: 'Thunder Riders',
+        description: 'Weekend coastal runs',
+        inviteCode: 'RM-THUN-1234',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      final res = await squadRepo.createSquad(squad, creatorId: 'user_A');
+      expect(res.isSuccess, true);
+      expect(res.dataOrNull?.isMember, true);
+      expect(res.dataOrNull?.role, 'owner');
+
+      final members = (await squadRepo.getSquadMembers('squad_test_1')).dataOrNull!;
+      expect(members.length, 1);
+      expect(members.first.userId, 'user_A');
+      expect(members.first.role, 'owner');
+    });
+
+    // 27. Squad Join & Leave Member Count
+    test('27. test_squad_join_and_leave_member_count', () async {
+      final squad = SquadModel(
+        id: 'squad_test_2',
+        creatorId: 'user_A',
+        name: 'Apex Racers',
+        description: 'Track days',
+        inviteCode: 'RM-APEX-5678',
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      await squadRepo.createSquad(squad, creatorId: 'user_A');
+
+      // User B joins
+      final joinRes = await squadRepo.joinSquad(squadId: 'squad_test_2', userId: 'user_B');
+      expect(joinRes.isSuccess, true);
+
+      var squadObj = (await squadRepo.getSquadById('squad_test_2', currentUserId: 'user_B')).dataOrNull!;
+      expect(squadObj.memberCount, 2);
+      expect(squadObj.isMember, true);
+
+      // User B leaves
+      final leaveRes = await squadRepo.leaveSquad(squadId: 'squad_test_2', userId: 'user_B');
+      expect(leaveRes.isSuccess, true);
+
+      squadObj = (await squadRepo.getSquadById('squad_test_2', currentUserId: 'user_B')).dataOrNull!;
+      expect(squadObj.memberCount, 1);
+      expect(squadObj.isMember, false);
+    });
+
+    // 28. Group Ride Creation & Joining
+    test('28. test_group_ride_create_and_join', () async {
+      final ride = GroupRideModel(
+        id: 'gride_test_1',
+        creatorId: 'user_A',
+        creatorName: 'Alex Rivera',
+        title: 'Nandi Hills Sunrise Sprint',
+        description: 'Early morning climb',
+        startTime: DateTime.now().add(const Duration(days: 1)),
+        startLocation: 'Hebbal Flyover',
+        destination: 'Nandi Hills Viewpoint',
+        createdAt: DateTime.now(),
+      );
+
+      final createRes = await squadRepo.createGroupRide(ride);
+      expect(createRes.isSuccess, true);
+
+      // User B joins
+      final joinRes = await squadRepo.joinGroupRide(groupRideId: 'gride_test_1', userId: 'user_B');
+      expect(joinRes.isSuccess, true);
+
+      // User B fetches rides
+      final rides = (await squadRepo.getGroupRides(currentUserId: 'user_B')).dataOrNull!;
+      final myRide = rides.firstWhere((r) => r.id == 'gride_test_1');
+      expect(myRide.isJoined, true);
+      expect(myRide.memberCount, 2);
+    });
+
+    // 29. Group Ride Location Update Persistence
+    test('29. test_group_ride_location_update_persistence', () async {
+      final ride = GroupRideModel(
+        id: 'gride_test_loc',
+        creatorId: 'user_A',
+        creatorName: 'Alex Rivera',
+        title: 'GPS Tracking Ride',
+        startTime: DateTime.now().add(const Duration(hours: 2)),
+        createdAt: DateTime.now(),
+      );
+      await squadRepo.createGroupRide(ride);
+
+      // Update location
+      final updateRes = await squadRepo.updateGroupRideLocation(
+        groupRideId: 'gride_test_loc',
+        userId: 'user_A',
+        lat: 12.9716,
+        lng: 77.5946,
+        isSharing: true,
+      );
+      expect(updateRes.isSuccess, true);
+
+      // Verify in DB directly
+      final db = await DatabaseService.instance.database;
+      final rows = await db.query(
+        'group_ride_members',
+        where: 'group_ride_id = ? AND user_id = ?',
+        whereArgs: ['gride_test_loc', 'user_A'],
+      );
+      expect(rows.isNotEmpty, true);
+      expect((rows.first['last_latitude'] as num).toDouble(), 12.9716);
+      expect(rows.first['is_sharing_location'], 1);
+    });
+
+    // 30. Friend Request Cancel by Users
+    test('30. test_friend_request_cancel_by_users', () async {
+      await friendRepo.sendFriendRequest(senderId: 'user_A', receiverId: 'user_B');
+
+      final cancelRes = await friendRepo.cancelFriendRequestByUsers(senderId: 'user_A', receiverId: 'user_B');
+      expect(cancelRes.isSuccess, true);
+
+      final sent = (await friendRepo.getSentRequests(userId: 'user_A')).dataOrNull!;
+      expect(sent.isEmpty, true);
+
+      final pending = (await friendRepo.getPendingRequests(userId: 'user_B')).dataOrNull!;
+      expect(pending.isEmpty, true);
     });
   });
 }

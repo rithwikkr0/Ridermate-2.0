@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/real_map_view.dart';
+import '../../auth/controllers/auth_controller.dart';
+import '../../community/controllers/community_controller.dart';
+import '../../community/models/friend_model.dart';
 import '../controllers/group_ride_controller.dart';
 import '../models/group_ride_model.dart';
 
@@ -20,19 +24,28 @@ class LiveGroupMapScreen extends StatefulWidget {
 }
 
 class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
-  final GroupRideController _groupController = GroupRideController();
-
-  final List<Map<String, dynamic>> _availableFriends = [
-    {'id': 'f_rahul', 'name': 'Rahul Sharma', 'selected': true},
-    {'id': 'f_dhanush', 'name': 'Dhanush Kumar', 'selected': false},
-    {'id': 'f_kiran', 'name': 'Kiran Rao', 'selected': true},
-    {'id': 'f_subash', 'name': 'Subash V', 'selected': false},
-  ];
+  late final GroupRideController _groupController;
+  bool _controllerInitialized = false;
 
   @override
   void initState() {
     super.initState();
+    _groupController = GroupRideController();
     _groupController.addListener(_onControllerUpdate);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Wire real user identity once the widget tree is available
+    if (!_controllerInitialized) {
+      _controllerInitialized = true;
+      final authCtrl = context.read<AuthController>();
+      final user = authCtrl.currentUser;
+      if (user != null) {
+        _groupController.setUser(user.id, user.fullName);
+      }
+    }
   }
 
   @override
@@ -46,19 +59,31 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
     if (mounted) setState(() {});
   }
 
+  // ── Create Ride Modal ─────────────────────────────────────────────────────
+
   void _showCreateRideModal() {
-    final titleCtrl = TextEditingController(text: 'Sunday Nandi Ride');
+    final authCtrl = context.read<AuthController>();
+    final communityCtrl = context.read<CommunityController>();
+    final user = authCtrl.currentUser;
+
+    // Real friends from the community controller
+    final List<FriendModel> friendList = communityCtrl.friends;
+
+    // Track which friends are selected for invitation
+    final Map<String, bool> selectedFriends = {
+      for (final f in friendList) f.friendId: false,
+    };
+
+    final titleCtrl = TextEditingController();
     final fromCtrl = TextEditingController(text: 'Current Location');
-    final destCtrl = TextEditingController(text: 'Nandi Hills Peak');
-    final dateCtrl = TextEditingController(text: 'Sunday');
-    final timeCtrl = TextEditingController(text: '7:00 AM');
+    final destCtrl = TextEditingController();
+    DateTime? pickedDateTime;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
-
         builder: (context, setModalState) => BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
@@ -78,8 +103,13 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('CREATE GROUP RIDE', style: AppTextStyles.headlineSm(color: AppColors.circuitOrange)),
+                  Text(
+                    'CREATE GROUP RIDE',
+                    style: AppTextStyles.headlineSm(color: AppColors.circuitOrange),
+                  ),
                   const SizedBox(height: AppSpacing.md),
+
+                  // Ride Name
                   TextField(
                     controller: titleCtrl,
                     style: const TextStyle(color: Colors.white),
@@ -89,6 +119,8 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
+
+                  // From / To
                   Row(
                     children: [
                       Expanded(
@@ -115,47 +147,104 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: dateCtrl,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: const InputDecoration(
-                            labelText: 'Date',
-                            labelStyle: TextStyle(color: AppColors.onSurfaceVariant),
+
+                  // Date & Time Picker
+                  GestureDetector(
+                    onTap: () async {
+                      final now = DateTime.now();
+                      final date = await showDatePicker(
+                        context: context,
+                        initialDate: now.add(const Duration(days: 1)),
+                        firstDate: now,
+                        lastDate: now.add(const Duration(days: 365)),
+                        builder: (ctx, child) => Theme(
+                          data: Theme.of(ctx).copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: AppColors.circuitOrange,
+                            ),
                           ),
+                          child: child!,
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: timeCtrl,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: const InputDecoration(
-                            labelText: 'Time',
-                            labelStyle: TextStyle(color: AppColors.onSurfaceVariant),
+                      );
+                      if (date == null) return;
+                      if (!context.mounted) return;
+                      final time = await showTimePicker(
+                        context: context,
+                        initialTime: const TimeOfDay(hour: 7, minute: 0),
+                        builder: (ctx, child) => Theme(
+                          data: Theme.of(ctx).copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: AppColors.circuitOrange,
+                            ),
                           ),
+                          child: child!,
                         ),
+                      );
+                      if (time == null) return;
+                      setModalState(() {
+                        pickedDateTime = DateTime(
+                          date.year,
+                          date.month,
+                          date.day,
+                          time.hour,
+                          time.minute,
+                        );
+                      });
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.glassBorder),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text('ADD FRIENDS', style: AppTextStyles.labelCaps(color: AppColors.circuitOrange)),
-                  const SizedBox(height: AppSpacing.sm),
-                  ..._availableFriends.map(
-                    (f) => CheckboxListTile(
-                      activeColor: AppColors.circuitOrange,
-                      title: Text(f['name'], style: const TextStyle(color: Colors.white)),
-                      value: f['selected'] as bool,
-                      onChanged: (val) {
-                        setModalState(() {
-                          f['selected'] = val ?? false;
-                        });
-                      },
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today, color: AppColors.onSurfaceVariant, size: 18),
+                          const SizedBox(width: 8),
+                          Text(
+                            pickedDateTime != null
+                                ? _formatDateTime(pickedDateTime!)
+                                : 'Pick Date & Time',
+                            style: TextStyle(
+                              color: pickedDateTime != null ? Colors.white : AppColors.onSurfaceVariant,
+                            ),
+                          ),
+
+                        ],
+                      ),
                     ),
                   ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // Friends List
+                  if (friendList.isEmpty)
+                    Text(
+                      'No friends found. Add friends via the Community tab.',
+                      style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                    )
+                  else ...[
+                    Text('ADD FRIENDS', style: AppTextStyles.labelCaps(color: AppColors.circuitOrange)),
+                    const SizedBox(height: AppSpacing.sm),
+                    ...friendList.map(
+                      (f) => CheckboxListTile(
+                        activeColor: AppColors.circuitOrange,
+                        title: Text(
+                          f.fullName.isNotEmpty ? f.fullName : f.username,
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        value: selectedFriends[f.friendId] ?? false,
+                        onChanged: (val) {
+                          setModalState(() {
+                            selectedFriends[f.friendId] = val ?? false;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
+
+                  // Create Button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -164,24 +253,40 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
-                      onPressed: () {
+                      onPressed: () async {
+                        final title = titleCtrl.text.trim();
+                        final from = fromCtrl.text.trim();
+                        final dest = destCtrl.text.trim();
+                        final startTime = pickedDateTime ?? DateTime.now().add(const Duration(hours: 1));
+
+                        if (title.isEmpty) return;
+
+                        // Set real user identity before creating
+                        if (user != null) {
+                          _groupController.setUser(user.id, user.fullName);
+                        }
+
                         Navigator.pop(ctx);
-                        _groupController.createGroupRide(
-                          title: titleCtrl.text,
-                          startLocation: fromCtrl.text,
-                          destination: destCtrl.text,
-                          date: dateCtrl.text,
-                          time: timeCtrl.text,
-                          currentUserName: 'Active Rider',
-                          currentUserId: 'user_active',
+
+                        await _groupController.createGroupRide(
+                          title: title,
+                          startLocation: from.isNotEmpty ? from : 'Current Location',
+                          destination: dest,
+                          startTime: startTime,
                         );
 
-                        // Invite selected friends
-                        for (var f in _availableFriends.where((x) => x['selected'] == true)) {
-                          _groupController.inviteFriend(f['name'], f['id']);
+                        // Invite selected friends using real IDs and names
+                        for (final f in friendList) {
+                          if (selectedFriends[f.friendId] == true) {
+                            final name = f.fullName.isNotEmpty ? f.fullName : f.username;
+                            await _groupController.inviteFriend(name, f.friendId);
+                          }
                         }
                       },
-                      child: Text('CREATE GROUP RIDE & SEND INVITATIONS', style: AppTextStyles.labelCaps()),
+                      child: Text(
+                        'CREATE GROUP RIDE & SEND INVITATIONS',
+                        style: AppTextStyles.labelCaps(),
+                      ),
                     ),
                   ),
                 ],
@@ -192,6 +297,23 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
       ),
     );
   }
+
+  String _formatDateTime(DateTime dt) {
+    final months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final hour = dt.hour == 0
+        ? 12
+        : dt.hour > 12
+            ? dt.hour - 12
+            : dt.hour;
+    final min = dt.minute.toString().padLeft(2, '0');
+    final period = dt.hour < 12 ? 'AM' : 'PM';
+    return '${dt.day} ${months[dt.month - 1]} ${dt.year}  $hour:$min $period';
+  }
+
+  // ── Map Markers ───────────────────────────────────────────────────────────
 
   List<Marker> _buildMemberMarkers() {
     final ride = _groupController.activeGroupRide;
@@ -219,7 +341,11 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                   ),
                   child: Text(
                     member.name.split(' ').first,
-                    style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const Icon(Icons.location_on, color: AppColors.circuitOrange, size: 28),
@@ -232,8 +358,18 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
     return markers;
   }
 
+  // ── Build ─────────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
+    final authCtrl = context.watch<AuthController>();
+    final user = authCtrl.currentUser;
+
+    // Keep controller identity in sync with live auth state
+    if (user != null) {
+      _groupController.setUser(user.id, user.fullName);
+    }
+
     final activeRide = _groupController.activeGroupRide;
     final invitations = _groupController.myInvitations;
 
@@ -278,10 +414,15 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('GROUP RIDE INVITATION', style: AppTextStyles.labelCaps(color: AppColors.circuitOrange)),
+                      Text(
+                        'GROUP RIDE INVITATION',
+                        style: AppTextStyles.labelCaps(color: AppColors.circuitOrange),
+                      ),
                       const SizedBox(height: 4),
                       Text(
-                        invitations.firstWhere((i) => i.status == InvitationStatus.pending).rideTitle,
+                        invitations
+                            .firstWhere((i) => i.status == InvitationStatus.pending)
+                            .rideTitle,
                         style: AppTextStyles.bodyLg(color: Colors.white),
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -289,20 +430,25 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                         children: [
                           Expanded(
                             child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(backgroundColor: AppColors.circuitOrange),
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.circuitOrange),
                               onPressed: () {
-                                final inv = invitations.firstWhere((i) => i.status == InvitationStatus.pending);
-                                _groupController.acceptInvitation(inv.id, 'user_active', 'Active Rider');
+                                final inv = invitations.firstWhere(
+                                    (i) => i.status == InvitationStatus.pending);
+                                _groupController.acceptInvitation(inv.id);
                               },
-                              child: const Text('ACCEPT', style: TextStyle(color: Colors.white)),
+                              child: const Text('ACCEPT',
+                                  style: TextStyle(color: Colors.white)),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(foregroundColor: Colors.white),
+                              style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white),
                               onPressed: () {
-                                final inv = invitations.firstWhere((i) => i.status == InvitationStatus.pending);
+                                final inv = invitations.firstWhere(
+                                    (i) => i.status == InvitationStatus.pending);
                                 _groupController.declineInvitation(inv.id);
                               },
                               child: const Text('DECLINE'),
@@ -340,20 +486,25 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              activeRide != null ? activeRide.title.toUpperCase() : 'NO ACTIVE GROUP RIDE',
-                              style: AppTextStyles.labelCaps(color: AppColors.circuitOrange),
+                              activeRide != null
+                                  ? activeRide.title.toUpperCase()
+                                  : 'NO ACTIVE GROUP RIDE',
+                              style: AppTextStyles.labelCaps(
+                                  color: AppColors.circuitOrange),
                             ),
                             if (activeRide != null)
                               Row(
                                 children: [
                                   Text(
                                     'LOCATION SHARING',
-                                    style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant),
+                                    style: AppTextStyles.labelCapsSm(
+                                        color: AppColors.onSurfaceVariant),
                                   ),
                                   Switch(
                                     value: _groupController.isLocationSharingEnabled,
                                     activeThumbColor: AppColors.circuitOrange,
-                                    onChanged: (val) => _groupController.toggleLocationSharing(val),
+                                    onChanged: (val) =>
+                                        _groupController.toggleLocationSharing(val),
                                   ),
                                 ],
                               ),
@@ -364,7 +515,8 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                         if (activeRide == null) ...[
                           Text(
                             'Create or join a group ride to view real-time squad locations.',
-                            style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                            style: AppTextStyles.bodyMd(
+                                color: AppColors.onSurfaceVariant),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           ElevatedButton(
@@ -373,18 +525,23 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                               foregroundColor: Colors.white,
                             ),
                             onPressed: _showCreateRideModal,
-                            child: Text('CREATE GROUP RIDE', style: AppTextStyles.labelCaps()),
+                            child: Text('CREATE GROUP RIDE',
+                                style: AppTextStyles.labelCaps()),
                           ),
                         ] else ...[
-                          Text('SQUAD MEMBERS', style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+                          Text('SQUAD MEMBERS',
+                              style: AppTextStyles.labelCapsSm(
+                                  color: AppColors.onSurfaceVariant)),
                           const SizedBox(height: AppSpacing.sm),
                           ...activeRide.members.map(
                             (member) => _buildMemberTile(member),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(foregroundColor: Colors.redAccent),
-                            icon: const Icon(Icons.exit_to_app, color: Colors.redAccent),
+                            style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.redAccent),
+                            icon: const Icon(Icons.exit_to_app,
+                                color: Colors.redAccent),
                             label: const Text('LEAVE GROUP RIDE'),
                             onPressed: () => _groupController.leaveGroupRide(),
                           ),
@@ -402,7 +559,8 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
   }
 
   Widget _buildMemberTile(GroupRideMember member) {
-    final isSharing = member.isSharingLocation && member.status == MemberStatus.sharingLocation;
+    final isSharing =
+        member.isSharingLocation && member.status == MemberStatus.sharingLocation;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
@@ -410,7 +568,11 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
           CircleAvatar(
             radius: 18,
             backgroundColor: isSharing ? AppColors.circuitOrange : Colors.grey,
-            child: Icon(isSharing ? Icons.person : Icons.person_off, color: Colors.white, size: 18),
+            child: Icon(
+              isSharing ? Icons.person : Icons.person_off,
+              color: Colors.white,
+              size: 18,
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -420,7 +582,9 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                 Text(
                   member.name,
                   style: AppTextStyles.bodyLg().copyWith(
-                    color: member.name.contains('(You)') ? AppColors.circuitOrange : AppColors.onSurface,
+                    color: member.name.contains('(You)')
+                        ? AppColors.circuitOrange
+                        : AppColors.onSurface,
                   ),
                 ),
                 Text(

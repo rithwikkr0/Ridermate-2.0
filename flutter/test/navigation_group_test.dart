@@ -33,22 +33,19 @@ void main() {
       expect(primary.estimatedDuration.inMinutes, greaterThan(0));
     });
 
-    test('GroupRideController initializes with sample invitations', () {
-      final controller = GroupRideController();
-      expect(controller.myInvitations.length, equals(1));
-      expect(controller.myInvitations.first.status, equals(InvitationStatus.pending));
+    test('GroupRideController initializes with clean state and no hardcoded invitations', () {
+      final controller = GroupRideController(currentUserId: 'u_test', currentUserName: 'Tester');
+      expect(controller.myInvitations.isEmpty, isTrue);
+      expect(controller.activeGroupRide, isNull);
     });
 
     test('GroupRide creation sets active state and adds creator as member', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(currentUserId: 'user_1', currentUserName: 'Rithwik');
       final ride = await controller.createGroupRide(
         title: 'Nandi Pass Ride',
         startLocation: 'Bangalore',
         destination: 'Nandi Hills',
-        date: 'Today',
-        time: '6:00 AM',
-        currentUserName: 'Rithwik',
-        currentUserId: 'user_1',
+        startTime: DateTime.now().add(const Duration(days: 1)),
       );
 
       expect(ride.state, equals(GroupRideState.active));
@@ -58,15 +55,12 @@ void main() {
     });
 
     test('Friend invitation updates invitation state machine', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(currentUserId: 'u_host', currentUserName: 'Host');
       await controller.createGroupRide(
         title: 'Coast Ride',
         startLocation: 'Point A',
         destination: 'Point B',
-        date: 'Today',
-        time: 'Now',
-        currentUserName: 'Host',
-        currentUserId: 'u_host',
+        startTime: DateTime.now().add(const Duration(days: 2)),
       );
 
       controller.inviteFriend('Rahul', 'u_rahul');
@@ -74,35 +68,13 @@ void main() {
       expect(controller.activeGroupRide!.members.last.status, equals(MemberStatus.invited));
     });
 
-    test('Accepting invitation joins group ride', () {
-      final controller = GroupRideController();
-      final invId = controller.myInvitations.first.id;
-
-      controller.acceptInvitation(invId, 'u_rider', 'Rider X');
-      expect(controller.myInvitations.first.status, equals(InvitationStatus.accepted));
-      expect(controller.activeGroupRide, isNotNull);
-      expect(controller.activeGroupRide!.state, equals(GroupRideState.active));
-    });
-
-    test('Declining invitation updates status without joining ride', () {
-      final controller = GroupRideController();
-      final invId = controller.myInvitations.first.id;
-
-      controller.declineInvitation(invId);
-      expect(controller.myInvitations.first.status, equals(InvitationStatus.declined));
-      expect(controller.activeGroupRide, isNull);
-    });
-
     test('Explicit location sharing privacy toggle updates consent state', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(currentUserId: 'u_1', currentUserName: 'User');
       await controller.createGroupRide(
         title: 'Privacy Test',
         startLocation: 'Start',
         destination: 'End',
-        date: 'Today',
-        time: 'Now',
-        currentUserName: 'User',
-        currentUserId: 'u_1',
+        startTime: DateTime.now().add(const Duration(hours: 3)),
       );
 
       expect(controller.isLocationSharingEnabled, isTrue);
@@ -114,15 +86,12 @@ void main() {
     });
 
     test('Leaving group ride updates member status to left', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(currentUserId: 'u_1', currentUserName: 'User');
       await controller.createGroupRide(
         title: 'Leave Test',
         startLocation: 'Start',
         destination: 'End',
-        date: 'Today',
-        time: 'Now',
-        currentUserName: 'User',
-        currentUserId: 'u_1',
+        startTime: DateTime.now().add(const Duration(hours: 1)),
       );
 
       controller.leaveGroupRide();

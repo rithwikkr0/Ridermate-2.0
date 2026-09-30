@@ -54,6 +54,8 @@ import '../../features/community/screens/leaderboard_screen.dart';
 import '../../features/community/screens/create_post_screen.dart';
 import '../../features/community/screens/saved_posts_screen.dart';
 import '../../features/community/screens/invite_landing_screen.dart';
+import '../../features/community/models/squad_model.dart';
+
 import '../../features/memories/screens/journal_dashboard_screen.dart';
 import '../../features/memories/screens/journal_search_screen.dart';
 import '../../features/memories/screens/collections_hub_screen.dart';
@@ -400,7 +402,7 @@ final appRouter = GoRouter(
     GoRoute(path: AppRoutes.friends,    builder: (c, s) => const FriendsHomeScreen()),
     GoRoute(path: AppRoutes.friendProfile, builder: (c, s) => const FriendProfileScreen()),
     GoRoute(path: AppRoutes.squads,     builder: (c, s) => const SquadsCommunityScreen()),
-    GoRoute(path: AppRoutes.squadDetails, builder: (c, s) => const SquadDetailsScreen()),
+    GoRoute(path: AppRoutes.squadDetails, builder: (c, s) => SquadDetailsScreen(squad: s.extra is SquadModel ? s.extra as SquadModel : null)),
     GoRoute(path: AppRoutes.groupChat,  builder: (c, s) => const GroupChatScreen()),
     GoRoute(path: AppRoutes.challenges, builder: (c, s) => const CommunityChallengesScreen()),
     GoRoute(path: AppRoutes.leaderboard, builder: (c, s) => const LeaderboardScreen()),

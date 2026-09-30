@@ -31,15 +31,26 @@ class _SquadDetailsScreenState extends State<SquadDetailsScreen> {
   void initState() {
     super.initState();
     _squad = widget.squad ?? SquadModel(
-      id: 'default_squad',
-      creatorId: 'user_default',
-      name: 'RiderMate Club',
-      description: 'The official community riding club',
-      inviteCode: 'RM-CLUB-101',
+      id: '',
+      creatorId: '',
+      name: 'Unknown Squad',
+      description: '',
+      inviteCode: '',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
-    _loadMembers();
+    if (_squad.id.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Squad not found. Please navigate from the Squads list.')),
+          );
+          Navigator.of(context).pop();
+        }
+      });
+    } else {
+      _loadMembers();
+    }
   }
 
   Future<void> _loadMembers() async {
@@ -57,85 +68,134 @@ class _SquadDetailsScreenState extends State<SquadDetailsScreen> {
     final titleCtrl = TextEditingController();
     final startCtrl = TextEditingController();
     final destCtrl = TextEditingController();
+    DateTime selectedDateTime = DateTime.now().add(const Duration(days: 1, hours: 1));
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surfaceContainerHigh,
-        title: Text('Schedule Squad Ride', style: AppTextStyles.headlineSm()),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleCtrl,
-                style: AppTextStyles.bodyMd(),
-                decoration: InputDecoration(
-                  labelText: 'Ride Title',
-                  hintText: 'e.g. Coastal Highway Sunrise Cruise',
-                  filled: true,
-                  fillColor: AppColors.surfaceContainerHighest,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: AppColors.surfaceContainerHigh,
+          title: Text('Schedule Squad Ride', style: AppTextStyles.headlineSm()),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: titleCtrl,
+                  style: AppTextStyles.bodyMd(),
+                  decoration: InputDecoration(
+                    labelText: 'Ride Title',
+                    hintText: 'e.g. Coastal Highway Sunrise Cruise',
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerHighest,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextField(
-                controller: startCtrl,
-                style: AppTextStyles.bodyMd(),
-                decoration: InputDecoration(
-                  labelText: 'Start Location',
-                  hintText: 'e.g. Bandra Fort Assembly Point',
-                  filled: true,
-                  fillColor: AppColors.surfaceContainerHighest,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                const SizedBox(height: AppSpacing.sm),
+                TextField(
+                  controller: startCtrl,
+                  style: AppTextStyles.bodyMd(),
+                  decoration: InputDecoration(
+                    labelText: 'Start Location',
+                    hintText: 'e.g. Bandra Fort Assembly Point',
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerHighest,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextField(
-                controller: destCtrl,
-                style: AppTextStyles.bodyMd(),
-                decoration: InputDecoration(
-                  labelText: 'Destination',
-                  hintText: 'e.g. Lonavala Ghats Viewpoint',
-                  filled: true,
-                  fillColor: AppColors.surfaceContainerHighest,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                const SizedBox(height: AppSpacing.sm),
+                TextField(
+                  controller: destCtrl,
+                  style: AppTextStyles.bodyMd(),
+                  decoration: InputDecoration(
+                    labelText: 'Destination',
+                    hintText: 'e.g. Lonavala Ghats Viewpoint',
+                    filled: true,
+                    fillColor: AppColors.surfaceContainerHighest,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('CANCEL')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.circuitOrange),
-            onPressed: () async {
-              if (titleCtrl.text.trim().isNotEmpty) {
-                final community = context.read<CommunityController>();
-                final res = await community.createGroupRide(
-                  squadId: _squad.id,
-                  title: titleCtrl.text.trim(),
-                  description: 'Squad ride organized for ${_squad.name}',
-                  startTime: DateTime.now().add(const Duration(days: 1)),
-                  startLocation: startCtrl.text.trim(),
-                  destination: destCtrl.text.trim(),
-                );
-                if (ctx.mounted) {
-                  Navigator.of(ctx).pop();
-                  if (res.isSuccess) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      const SnackBar(content: Text('Group ride scheduled! 🏍️'), backgroundColor: AppColors.circuitOrange),
+                const SizedBox(height: AppSpacing.sm),
+                // Date + Time picker
+                GestureDetector(
+                  onTap: () async {
+                    final pickedDate = await showDatePicker(
+                      context: context,
+                      initialDate: selectedDateTime,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
                     );
+                    if (pickedDate != null && context.mounted) {
+                      final pickedTime = await showTimePicker(
+                        context: context,
+                        initialTime: TimeOfDay.fromDateTime(selectedDateTime),
+                      );
+                      if (pickedTime != null) {
+                        setDialogState(() {
+                          selectedDateTime = DateTime(
+                            pickedDate.year, pickedDate.month, pickedDate.day,
+                            pickedTime.hour, pickedTime.minute,
+                          );
+                        });
+                      }
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_today, color: AppColors.circuitOrange, size: 16),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${selectedDateTime.day}/${selectedDateTime.month}/${selectedDateTime.year}  ${selectedDateTime.hour.toString().padLeft(2, '0')}:${selectedDateTime.minute.toString().padLeft(2, '0')}',
+                          style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+                        ),
+                        const Spacer(),
+                        const Icon(Icons.edit_outlined, size: 14, color: AppColors.onSurfaceVariant),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('CANCEL')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.circuitOrange),
+              onPressed: () async {
+                if (titleCtrl.text.trim().isNotEmpty) {
+                  final community = context.read<CommunityController>();
+                  final res = await community.createGroupRide(
+                    squadId: _squad.id,
+                    title: titleCtrl.text.trim(),
+                    description: 'Squad ride organized for ${_squad.name}',
+                    startTime: selectedDateTime,
+                    startLocation: startCtrl.text.trim(),
+                    destination: destCtrl.text.trim(),
+                  );
+                  if (ctx.mounted) {
+                    Navigator.of(ctx).pop();
+                    if (res.isSuccess) {
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        const SnackBar(content: Text('Group ride scheduled! 🏍️'), backgroundColor: AppColors.circuitOrange),
+                      );
+                    }
                   }
                 }
-              }
-            },
-            child: const Text('SCHEDULE', style: TextStyle(color: Colors.white)),
-          ),
-        ],
+              },
+              child: const Text('SCHEDULE', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
       ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

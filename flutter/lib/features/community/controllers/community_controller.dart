@@ -499,16 +499,41 @@ class CommunityController extends ChangeNotifier {
     if (_currentUserId.isEmpty) return;
     try {
       final db = await _dbService.database;
-      final rows = await db.query(
-        'users',
-        where: 'id != ?',
-        whereArgs: [_currentUserId],
-        limit: 10,
-      );
+      final rows = await db.rawQuery('''
+        SELECT id, username, full_name, photo_url, bio, rider_level, distance_km, total_rides
+        FROM users
+        WHERE id != ?
+          AND id NOT IN (
+            SELECT friend_id FROM friendships WHERE user_id = ?
+            UNION
+            SELECT user_id FROM friendships WHERE friend_id = ?
+          )
+          AND id NOT IN (
+            SELECT blocked_user_id FROM blocked_users WHERE user_id = ?
+            UNION
+            SELECT user_id FROM blocked_users WHERE blocked_user_id = ?
+          )
+          AND id NOT IN (
+            SELECT receiver_id FROM friend_requests WHERE sender_id = ? AND status = 'pending'
+            UNION
+            SELECT sender_id FROM friend_requests WHERE receiver_id = ? AND status = 'pending'
+          )
+        ORDER BY RANDOM()
+        LIMIT 10
+      ''', [
+        _currentUserId,
+        _currentUserId,
+        _currentUserId,
+        _currentUserId,
+        _currentUserId,
+        _currentUserId,
+        _currentUserId,
+      ]);
       _suggestedUsers = rows;
       notifyListeners();
     } catch (_) {}
   }
+
 
   // ── Squads & Group Rides ──────────────────────────────────
   Future<void> loadSquads() async {

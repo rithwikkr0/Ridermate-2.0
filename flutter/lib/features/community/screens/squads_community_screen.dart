@@ -5,9 +5,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/router/app_router.dart';
+import '../../../core/services/database_service.dart';
 import '../controllers/community_controller.dart';
 import '../models/squad_model.dart';
-import 'squad_details_screen.dart';
+
 
 class SquadsCommunityScreen extends StatefulWidget {
   const SquadsCommunityScreen({super.key});
@@ -130,8 +132,24 @@ class _SquadsCommunityScreenState extends State<SquadsCommunityScreen> {
               final code = codeCtrl.text.trim();
               if (code.isNotEmpty) {
                 final community = context.read<CommunityController>();
-                // Find squad with invite code
-                final matching = community.squads.where((s) => s.inviteCode.toUpperCase() == code.toUpperCase()).toList();
+                // First search in-memory loaded squads
+                var matching = community.squads.where((s) => s.inviteCode.toUpperCase() == code.toUpperCase()).toList();
+                // If not found in-memory, search the database directly
+                if (matching.isEmpty) {
+                  try {
+                    final db = await DatabaseService.instance.database;
+                    final dbRows = await db.query(
+                      'squads',
+                      where: 'UPPER(invite_code) = UPPER(?)',
+                      whereArgs: [code],
+                      limit: 1,
+                    );
+                    if (dbRows.isNotEmpty) {
+                      final s = SquadModel.fromMap(dbRows.first, isMember: false, role: 'none');
+                      matching = [s];
+                    }
+                  } catch (_) {}
+                }
                 if (matching.isNotEmpty) {
                   final res = await community.joinSquad(matching.first.id, inviteCode: code);
                   if (ctx.mounted) Navigator.of(ctx).pop();
@@ -151,6 +169,7 @@ class _SquadsCommunityScreenState extends State<SquadsCommunityScreen> {
             },
             child: const Text('JOIN', style: TextStyle(color: Colors.white)),
           ),
+
         ],
       ),
     );
@@ -302,9 +321,7 @@ class _SquadsCommunityScreenState extends State<SquadsCommunityScreen> {
                   child: const Text('JOIN', style: TextStyle(fontSize: 11)),
                 ),
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => SquadDetailsScreen(squad: squad)),
-            );
+            context.push(AppRoutes.squadDetails, extra: squad);
           },
         ),
       ),
