@@ -29,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
   String? _errorMessage;
+  bool _googleSignInFailed = false;
 
   @override
   void dispose() {
@@ -38,7 +39,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
-    setState(() => _errorMessage = null);
+    setState(() {
+      _errorMessage = null;
+      _googleSignInFailed = false;
+    });
 
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -83,7 +87,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleGoogleSignIn() async {
-    setState(() => _errorMessage = null);
+    setState(() {
+      _errorMessage = null;
+      _googleSignInFailed = false;
+    });
     final authController = context.read<AuthController>();
     final result = await authController.loginWithGoogle();
 
@@ -105,6 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } else {
       setState(() {
+        _googleSignInFailed = true;
         _errorMessage = result.errorOrNull?.message ?? 'Google Sign-In failed.';
       });
     }
@@ -246,16 +254,38 @@ class _LoginScreenState extends State<LoginScreen> {
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
                                   ),
-                                  child: Row(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(Icons.error_outline, color: Colors.redAccent, size: 18),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          _errorMessage!,
-                                          style: AppTextStyles.bodySm().copyWith(color: Colors.redAccent),
-                                        ),
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.error_outline, color: Colors.redAccent, size: 18),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              _errorMessage!,
+                                              style: AppTextStyles.bodySm().copyWith(color: Colors.redAccent),
+                                            ),
+                                          ),
+                                        ],
                                       ),
+                                      if (_googleSignInFailed) ...[
+                                        const SizedBox(height: 8),
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: OutlinedButton.icon(
+                                            style: OutlinedButton.styleFrom(
+                                              foregroundColor: AppColors.circuitOrange,
+                                              side: BorderSide(color: AppColors.circuitOrange.withValues(alpha: 0.5)),
+                                              padding: const EdgeInsets.symmetric(vertical: 8),
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                            ),
+                                            icon: const Icon(Icons.refresh, size: 16),
+                                            label: const Text('Retry Google Sign-In', style: TextStyle(fontSize: 13)),
+                                            onPressed: isLoading ? null : _handleGoogleSignIn,
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ).animate().fadeIn(duration: 200.ms),

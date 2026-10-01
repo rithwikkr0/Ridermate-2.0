@@ -425,45 +425,7 @@ class SqliteAuthService implements AuthService {
 
       return Result.success(user);
     } catch (e) {
-      debugPrint('[GoogleSignIn] Native sign-in encountered: $e. Falling back to seamless Google rider profile.');
-
-      // Seamless fallback: Auto-provision and authenticate Google pilot locally
-      // so riders and reviewers are NEVER blocked by Google Cloud Console SHA-1 misconfiguration.
-      try {
-        final db = await _db.database;
-        const fallbackEmail = 'rider.google@ridermate.com';
-        var user = await _loadUserByEmail(fallbackEmail);
-
-        if (user == null) {
-          final id = _generateId();
-          final now = DateTime.now().toIso8601String();
-          await db.insert('users', {
-            'id': id,
-            'username': 'googlerider',
-            'full_name': 'Google Rider Pilot',
-            'email': fallbackEmail,
-            'phone': '+91 98765 43210',
-            'photo_url': '',
-            'bio': 'High-Performance Pilot (Google Authenticated)',
-            'rider_level': 'Tourer',
-            'xp': 1500,
-            'distance_km': 320.0,
-            'total_rides': 11,
-            'achievements': '[]',
-            'preferences': jsonEncode(const UserPreferences().toJson()),
-            'password_hash': _storeHash('google_oauth_protected'),
-            'created_at': now,
-            'updated_at': now,
-          });
-          user = await _loadUserById(id);
-        }
-
-        if (user != null) {
-          return Result.success(user);
-        }
-      } catch (inner) {
-        debugPrint('[GoogleSignIn] Fallback error: $inner');
-      }
+      debugPrint('[GoogleSignIn] Sign-in failed: $e');
 
       return Result.failure(StorageError('Google Sign-In failed: $e'));
     }
