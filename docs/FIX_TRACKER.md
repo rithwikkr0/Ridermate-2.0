@@ -133,11 +133,27 @@ This tracker monitors the step-by-step resolution of the RiderMate 2.0 audit fin
     - Debug build: `flutter build apk --debug` succeeded (`build\app\outputs\flutter-apk\app-debug.apk`).
   - **Commit**: `8b39a5be`
 
-- [ ] **Step 5: Memory Map works** — `todo`
-  - Fix FlutterMap configuration (disable map rotation, dark background, valid tile layer)
-  - Render markers for memories with valid coordinates
-  - Add marker tap bottom sheet (photo, caption, date, location)
-  - Handle marker clustering and empty state centering
+- [x] **Step 5: Memory Map works** — `done`
+  - **Problem**:
+    - `RealMapView` allowed map rotation via touch gestures which disrupted driving/riding orientation and lacked dark styling background, flashing white before OSM raster tiles loaded.
+    - `MemoryMapScreen` lacked coordinate validation, allowing `(0.0, 0.0)` (Null Island) or missing coordinates to be treated as valid locations.
+    - When multiple memories were captured at the same place or along the same road, markers completely overlapped with no clustering or count badges (`+N`).
+    - Tapping a memory marker showed a basic summary card instead of a full details bottom sheet with high-resolution photo, formatted date/time, ride stats, and navigation to the full memory view.
+    - Empty state displayed a blank map without informative guidance or a direct "Add Memory" CTA to capture or import photos.
+  - **Root Cause**:
+    - Absence of map gesture constraints (`InteractiveFlag.rotate` enabled by default) and tile loading background styling.
+    - Lack of spatial clustering logic for closely grouped GPS coordinates.
+    - Lack of Null Island `(0.0, 0.0)` sanity filters on memory location data.
+    - Absence of an interactive bottom sheet modal attached to marker tap events.
+  - **Files Changed**:
+    - `flutter/lib/core/widgets/real_map_view.dart` — Added `disableRotation = true` default flag utilizing `InteractiveFlag.all & ~InteractiveFlag.rotate`; added `backgroundColor: const Color(0xFF141416)` to eliminate white canvas flash before raster tiles render; exposed optional `mapController` and `initialCenter` overrides.
+    - `flutter/lib/features/memories/screens/memory_map_screen.dart` — Implemented spatial clustering (`_clusterMemories`, 0.008° proximity threshold) with count badges (`+N`); excluded Null Island `(0.0, 0.0)` coordinates; added interactive bottom sheet (`_showMemoryBottomSheet`) displaying photo thumbnail/full image, caption, formatted date/time (`DateFormatters`), GPS coordinates/address, ride metrics (distance & duration), cluster pagination, and "VIEW FULL DETAILS" navigation; added centered empty state card with "Add Memory" CTA.
+    - `flutter/test/memories_navigation_test.dart` — Added unit and widget tests for canonical route constants, coordinate sanitization (excluding (0,0) and null coordinates), memory clustering logic, and empty state default centering.
+  - **Tests**:
+    - Memories test suite: `test/memories_navigation_test.dart` & `test/memories_test.dart` (30/30 passed)
+    - Full regression test suites: `test/sos_system_test.dart`, `test/ride_engine_test.dart`, `test/navigation_group_test.dart`, `test/weather_service_test.dart` (77/77 passed)
+    - Debug build: `flutter build apk --debug` succeeded (`build\app\outputs\flutter-apk\app-debug.apk`)
+  - **Commit**: `d34fe74a`
 
 - [x] **Step 6: SOS: one tap, background SMS, automatic call** — `done`
   - **Problem**:
