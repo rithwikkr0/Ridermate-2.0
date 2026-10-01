@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -7,12 +8,27 @@ import '../../../core/widgets/glass_card.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/router/app_router.dart';
+import '../controllers/ride_controller.dart';
 
 class ExportShareScreen extends StatelessWidget {
   const ExportShareScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final ride = context.watch<RideController>().selectedRide ??
+        (context.watch<RideController>().rides.isNotEmpty
+            ? context.watch<RideController>().rides.first
+            : null);
+
+    final titleStr = ride != null
+        ? (ride.title.isNotEmpty ? ride.title : 'Ride on ${ride.startTime.day}/${ride.startTime.month}')
+        : 'No Ride Selected';
+    final distanceStr = ride != null ? '${ride.distanceKm.toStringAsFixed(1)} KM' : '-- KM';
+    final mins = ride?.duration.inMinutes ?? 0;
+    final h = mins ~/ 60;
+    final m = mins % 60;
+    final timeStr = ride != null ? (h > 0 ? '${h}H ${m}M' : '${m}M') : '--';
+
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       extendBodyBehindAppBar: true,
@@ -69,7 +85,7 @@ class ExportShareScreen extends StatelessWidget {
                             children: [
                               CustomPaint(painter: _MapGridPainter(), size: Size.infinite),
                               Center(
-                                child: Text('Morning Ascent', style: AppTextStyles.headlineMd(color: Colors.white)),
+                                child: Text(titleStr, style: AppTextStyles.headlineMd(color: Colors.white)),
                               ),
                             ],
                           ),
@@ -80,13 +96,13 @@ class ExportShareScreen extends StatelessWidget {
                           children: [
                             Column(
                               children: [
-                                Text('42.5 KM', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                                Text(distanceStr, style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
                                 Text('DISTANCE', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
                               ],
                             ),
                             Column(
                               children: [
-                                Text('1H 45M', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                                Text(timeStr, style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
                                 Text('TIME', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
                               ],
                             ),

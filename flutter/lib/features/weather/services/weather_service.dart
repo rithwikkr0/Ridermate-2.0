@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../../../core/errors/app_error.dart';
 import '../../../core/errors/result.dart';
 import '../models/weather_model.dart';
 
@@ -11,15 +12,20 @@ class OpenWeatherService implements WeatherService {
   final http.Client client;
   final String apiKey;
 
-  OpenWeatherService({http.Client? client, this.apiKey = 'DEMO_KEY'})
-      : client = client ?? http.Client();
+  OpenWeatherService({http.Client? client, String? apiKey})
+      : client = client ?? http.Client(),
+        apiKey = apiKey ?? const String.fromEnvironment('OPENWEATHER_KEY', defaultValue: '');
 
   @override
   Future<Result<WeatherModel>> getCurrentWeather({double latitude = 19.0760, double longitude = 72.8777}) async {
     try {
-      if (apiKey == 'DEMO_KEY') {
-        // Fallback demo data to keep ₹0 cost and avoid network errors
-        return Result.success(WeatherModel.mock());
+      if (apiKey.isEmpty || apiKey == 'DEMO_KEY') {
+        return Result.failure(
+          const NetworkError(
+            'Weather unavailable: OpenWeather API key not configured.',
+            code: 'WEATHER_UNAVAILABLE',
+          ),
+        );
       }
       final url = Uri.parse(
           'https://api.openweathermap.org/data/2.5/weather?lat=$latitude&lon=$longitude&units=metric&appid=$apiKey');
@@ -53,14 +59,25 @@ class OpenWeatherService implements WeatherService {
           windDirection: 'E',
           humidity: humidity,
           suitabilityScore: score,
-          hourlyForecast: WeatherModel.mock().hourlyForecast,
+          hourlyForecast: const [],
         );
         return Result.success(model);
       } else {
-        return Result.success(WeatherModel.mock());
+        return Result.failure(
+          NetworkError(
+            'OpenWeather returned status code ${response.statusCode}',
+            code: 'WEATHER_HTTP_ERROR',
+            statusCode: response.statusCode,
+          ),
+        );
       }
-    } catch (_) {
-      return Result.success(WeatherModel.mock());
+    } catch (e) {
+      return Result.failure(
+        NetworkError(
+          'Failed to reach OpenWeather: $e',
+          code: 'WEATHER_NETWORK_ERROR',
+        ),
+      );
     }
   }
 }

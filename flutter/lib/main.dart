@@ -150,7 +150,7 @@ void main() async {
   final weatherService = OpenWeatherService();
 
   final profileController = ProfileController(
-    SqliteUserRepository(databaseService, userId: ''),
+    SqliteUserRepository(databaseService, userId: 'default_user'),
   );
 
   // Build the NotificationController and SosController so we can pass them to AuthController.
@@ -159,7 +159,7 @@ void main() async {
   final aiController = AiController(aiRepository);
 
   // Build AuthController with onUserChanged callback.
-  // This keeps NotificationController, RideController, GarageController, SosController, and CommunityController in sync.
+  // This keeps NotificationController, RideController, GarageController, SosController, CommunityController, and ProfileController in sync.
   final revenueCatController = RevenueCatController(RevenueCatService.instance);
   await revenueCatController.initialize();
 
@@ -180,6 +180,12 @@ void main() async {
       communityController.refreshForUser(userId);
       gamificationController.setUserId(userId);
       aiController.refreshForUser(userId);
+      profileController.updateRepository(
+        SqliteUserRepository(
+          databaseService,
+          userId: userId.isNotEmpty && userId != 'user_guest' ? userId : 'default_user',
+        ),
+      );
     },
   );
 

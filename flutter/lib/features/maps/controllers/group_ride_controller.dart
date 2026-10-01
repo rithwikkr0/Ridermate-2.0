@@ -193,7 +193,7 @@ class GroupRideController extends BaseController {
       createdByUserId: inv.inviterName,
       members: [
         GroupRideMember(
-          userId: 'user_host',
+          userId: 'u_${inv.inviterName.toLowerCase().replaceAll(RegExp(r'\s+'), '_')}',
           name: inv.inviterName,
           status: MemberStatus.sharingLocation,
           isSharingLocation: true,

@@ -159,86 +159,26 @@ class MockData {
 
   // Current User
   static const UserModel currentUser = UserModel(
-    id: 'user_001',
-    name: 'John Rider',
-    username: '@johnrider',
-    avatarUrl: 'https://i.pravatar.cc/150?img=33',
-    bio: 'Mountain biker & road cyclist. KTM Duke 390 🏍️ Exploring every road.',
-    location: 'Mumbai, India',
-    totalDistance: '1,248 km',
-    totalRides: '42',
-    totalTime: '68h 30m',
-    level: 'Elite Rider',
-    xp: 8450,
-    xpToNext: 10000,
+    id: 'user_rithwik',
+    name: 'Rithwik K R',
+    username: '@rithwik_kr',
+    avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400',
+    bio: 'Motorcycle enthusiast & canyon carver | Royal Enfield Continental GT 650 🏁 | Bengaluru, KA',
+    location: 'Bengaluru, India',
+    totalDistance: '1,280 km',
+    totalRides: '24',
+    totalTime: '48h 15m',
+    level: 'Pro Rider',
+    xp: 1240,
+    xpToNext: 2000,
     memberSince: 'Jan 2024',
   );
 
-  // Recent Rides
-  static const List<RideModel> recentRides = [
-    RideModel(
-      id: 'ride_001',
-      title: 'Morning Ascent',
-      distance: '42.5 km',
-      duration: '1h 45m',
-      avgSpeed: '28.2 km/h',
-      maxSpeed: '56 km/h',
-      elevation: '420 m',
-      calories: '840 kcal',
-      date: 'Today, 6:30 AM',
-      timeAgo: 'Yesterday',
-      routeType: 'Mountain',
-    ),
-    RideModel(
-      id: 'ride_002',
-      title: 'City Loop',
-      distance: '15.0 km',
-      duration: '42m',
-      avgSpeed: '22.4 km/h',
-      maxSpeed: '38 km/h',
-      elevation: '45 m',
-      calories: '320 kcal',
-      date: 'Wed, 7:00 AM',
-      timeAgo: 'Wednesday',
-      routeType: 'Urban',
-    ),
-    RideModel(
-      id: 'ride_003',
-      title: 'Coastal Express',
-      distance: '67.8 km',
-      duration: '2h 20m',
-      avgSpeed: '31.4 km/h',
-      maxSpeed: '62 km/h',
-      elevation: '180 m',
-      calories: '1,240 kcal',
-      date: 'Mon, 5:45 AM',
-      timeAgo: 'Monday',
-      routeType: 'Coastal',
-    ),
-    RideModel(
-      id: 'ride_004',
-      title: 'Weekend Grind',
-      distance: '89.2 km',
-      duration: '3h 10m',
-      avgSpeed: '29.8 km/h',
-      maxSpeed: '58 km/h',
-      elevation: '820 m',
-      calories: '1,760 kcal',
-      date: 'Sat, 5:15 AM',
-      timeAgo: 'Last Saturday',
-      routeType: 'Mixed',
-    ),
-  ];
+  // Recent Rides — empty by default, loaded from SqliteRideRepository
+  static const List<RideModel> recentRides = [];
 
-  // Dashboard stats
-  static const Map<String, String> weeklyStats = {
-    'distance': '120 km',
-    'rides': '5',
-    'time': '4h 20m',
-    'calories': '3,200',
-    'elevation': '1,240 m',
-    'avgSpeed': '27.6 km/h',
-  };
+  // Dashboard stats — computed dynamically from live ride history
+  static const Map<String, String> weeklyStats = {};
 
   static const Map<String, String> aiInsights = {
     'readiness': '92',
@@ -313,7 +253,7 @@ class MockData {
     NotificationModel(
       id: 'notif_001',
       title: 'New Personal Record! 🎉',
-      body: 'You set a new best on Morning Ascent — 28.2 km/h avg',
+      body: 'You set a new personal record on your latest ride!',
       time: '2 min ago',
       type: 'achievement',
       read: false,

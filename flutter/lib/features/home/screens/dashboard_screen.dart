@@ -18,6 +18,8 @@ import '../../../core/router/app_router.dart';
 import '../../profile/controllers/profile_controller.dart';
 import '../../ai/controllers/ai_controller.dart';
 import '../../weather/controllers/weather_controller.dart';
+import '../../rides/controllers/ride_controller.dart';
+import '../../rides/models/ride_engine_model.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -29,15 +31,52 @@ class DashboardScreen extends StatelessWidget {
     return 'GOOD EVENING';
   }
 
+  String _formatRideDate(DateTime dt) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final rideDate = DateTime(dt.year, dt.month, dt.day);
+    final diff = today.difference(rideDate).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
+    if (diff < 7) {
+      const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      return weekdays[dt.weekday - 1];
+    }
+    return '${dt.day}/${dt.month}/${dt.year}';
+  }
+
+  RideModel _toRideModel(RideEngineModel r) {
+    final durationMins = r.duration.inMinutes;
+    final hours = durationMins ~/ 60;
+    final mins = durationMins % 60;
+    final durationStr = hours > 0 ? '${hours}h ${mins}m' : '${mins}m';
+
+    return RideModel(
+      id: r.id,
+      title: r.title.isNotEmpty ? r.title : 'Ride on ${_formatRideDate(r.startTime)}',
+      distance: '${r.distanceKm.toStringAsFixed(1)} km',
+      duration: durationStr,
+      avgSpeed: '${r.averageSpeedKmh.toStringAsFixed(1)} km/h',
+      maxSpeed: '${r.maxSpeedKmh.toStringAsFixed(1)} km/h',
+      elevation: '${r.elevationMeters.toStringAsFixed(0)} m',
+      calories: '${r.caloriesBurned} kcal',
+      date: _formatRideDate(r.startTime),
+      timeAgo: _formatRideDate(r.startTime),
+      routeType: r.rideMode == 'group' ? 'Group' : 'Solo',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileController = context.watch<ProfileController>();
     final aiController = context.watch<AiController>();
     final weatherController = context.watch<WeatherController>();
+    final rideController = context.watch<RideController>();
 
     final user = profileController.userOrDefault;
     final userName = user.fullName.isNotEmpty ? user.fullName.split(' ')[0] : 'Rider';
     final weather = weatherController.weather;
+    final rides = rideController.rides;
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -152,10 +191,16 @@ class DashboardScreen extends StatelessWidget {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(Icons.light_mode, color: AppColors.softOrange, size: 14),
+                                        Icon(
+                                          weather != null ? Icons.light_mode : Icons.cloud_outlined,
+                                          color: weather != null ? AppColors.softOrange : AppColors.onSurfaceVariant,
+                                          size: 14,
+                                        ),
                                         const SizedBox(width: 4),
-                                        Text('${weather.temperatureC.toStringAsFixed(0)}°',
-                                            style: AppTextStyles.statLabel(color: AppColors.onSurface)),
+                                        Text(
+                                          weather != null ? '${weather.temperatureC.toStringAsFixed(0)}°' : 'Weather',
+                                          style: AppTextStyles.statLabel(color: AppColors.onSurface),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -421,41 +466,89 @@ class DashboardScreen extends StatelessWidget {
                         // ── Recent Rides ─────────────────────────────────────
                         Text('RECENT RIDES', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
                         const SizedBox(height: AppSpacing.sm),
-                        SizedBox(
-                          height: 180,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: MockData.recentRides.length,
-                            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-                            itemBuilder: (context, index) {
-                              final ride = MockData.recentRides[index];
-                              return RideCard(
-                                ride: ride,
-                                onTap: () => context.push(AppRoutes.rideSummary),
-                              );
-                            },
-                          ),
-                        ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1),
+                        if (rides.isEmpty)
+                          GlassCard(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.circuitOrange.withValues(alpha: 0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.two_wheeler, color: AppColors.circuitOrange, size: 24),
+                                ),
+                                const SizedBox(width: AppSpacing.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('No rides recorded yet', style: AppTextStyles.statLabel(color: AppColors.onSurface)),
+                                      const SizedBox(height: 2),
+                                      Text('Start your first ride above to track telemetry.', style: AppTextStyles.caption(color: AppColors.onSurfaceVariant)),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1)
+                        else
+                          SizedBox(
+                            height: 180,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: rides.length,
+                              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
+                              itemBuilder: (context, index) {
+                                final engineRide = rides[index];
+                                final ride = _toRideModel(engineRide);
+                                return RideCard(
+                                  ride: ride,
+                                  onTap: () {
+                                    rideController.selectRide(engineRide);
+                                    context.push(AppRoutes.rideSummary);
+                                  },
+                                );
+                              },
+                            ),
+                          ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1),
 
                         const SizedBox(height: AppSpacing.lg),
 
                         // ── Weekly Overview Stats ────────────────────────────
                         Text('WEEKLY OVERVIEW', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
                         const SizedBox(height: AppSpacing.sm),
-                        GridView.count(
-                          crossAxisCount: 2,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          mainAxisSpacing: AppSpacing.sm,
-                          crossAxisSpacing: AppSpacing.sm,
-                          childAspectRatio: 1.15,
-                          children: const [
-                            StatsCard(label: 'Total Distance', value: '128.4', unit: 'KM', icon: Icons.map_outlined),
-                            StatsCard(label: 'Total Rides', value: '5', unit: 'RIDES', icon: Icons.two_wheeler),
-                            StatsCard(label: 'Ride Time', value: '4h 12m', unit: 'TIME', icon: Icons.timer_outlined),
-                            StatsCard(label: 'Avg Speed', value: '31.2', unit: 'KM/H', icon: Icons.speed),
-                          ],
-                        ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1),
+                        Builder(builder: (context) {
+                          final now = DateTime.now();
+                          final sevenDaysAgo = now.subtract(const Duration(days: 7));
+                          final weeklyRides = rides.where((r) => r.startTime.isAfter(sevenDaysAgo)).toList();
+
+                          final weeklyDistance = weeklyRides.fold<double>(0.0, (sum, r) => sum + r.distanceKm);
+                          final weeklyRideCount = weeklyRides.length;
+                          final weeklyDurationMinutes = weeklyRides.fold<int>(0, (sum, r) => sum + r.duration.inMinutes);
+                          final weeklyHours = weeklyDurationMinutes ~/ 60;
+                          final weeklyRemainingMins = weeklyDurationMinutes % 60;
+                          final weeklyTimeStr = weeklyHours > 0 ? '${weeklyHours}h ${weeklyRemainingMins}m' : '${weeklyRemainingMins}m';
+                          final weeklyAvgSpeed = weeklyDistance > 0 && weeklyDurationMinutes > 0
+                              ? (weeklyDistance / (weeklyDurationMinutes / 60.0))
+                              : 0.0;
+
+                          return GridView.count(
+                            crossAxisCount: 2,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            mainAxisSpacing: AppSpacing.sm,
+                            crossAxisSpacing: AppSpacing.sm,
+                            childAspectRatio: 1.15,
+                            children: [
+                              StatsCard(label: 'Total Distance', value: weeklyDistance.toStringAsFixed(1), unit: 'KM', icon: Icons.map_outlined),
+                              StatsCard(label: 'Total Rides', value: '$weeklyRideCount', unit: 'RIDES', icon: Icons.two_wheeler),
+                              StatsCard(label: 'Ride Time', value: weeklyTimeStr, unit: 'TIME', icon: Icons.timer_outlined),
+                              StatsCard(label: 'Avg Speed', value: weeklyAvgSpeed > 0 ? weeklyAvgSpeed.toStringAsFixed(1) : '--', unit: 'KM/H', icon: Icons.speed),
+                            ],
+                          ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1);
+                        }),
 
                         // Bottom clearance for floating nav bar and FABs
                         const SizedBox(height: 120),

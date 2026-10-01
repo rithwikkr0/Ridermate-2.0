@@ -5,7 +5,8 @@ import '../services/weather_service.dart';
 /// RiderMate 2.0 — Weather Controller
 class WeatherController extends BaseController {
   final WeatherService weatherService;
-  WeatherModel weather = WeatherModel.mock();
+  WeatherModel? weather;
+  bool get isWeatherAvailable => weather != null;
 
   WeatherController(this.weatherService) {
     refreshWeather();
@@ -15,10 +16,10 @@ class WeatherController extends BaseController {
     setState(ViewState.loading);
     final res = await weatherService.getCurrentWeather(latitude: latitude, longitude: longitude);
     if (res.isSuccess) {
-      weather = res.dataOrNull ?? WeatherModel.mock();
+      weather = res.dataOrNull;
       setState(ViewState.success);
     } else {
-      weather = WeatherModel.mock();
+      weather = null;
       setState(ViewState.error, error: res.errorOrNull);
     }
   }

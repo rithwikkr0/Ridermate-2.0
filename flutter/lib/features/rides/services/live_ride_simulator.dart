@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import '../models/route_model.dart';
 
 class LiveRideState {
@@ -19,7 +20,7 @@ class LiveRideState {
   });
 }
 
-/// RiderMate 2.0 — Live Ride Simulator (Fake Coordinates Generator)
+/// RiderMate 2.0 — Live Ride Simulator (Debug Only Coordinates Generator)
 class LiveRideSimulator {
   Timer? _timer;
   bool _isPaused = false;
@@ -34,6 +35,7 @@ class LiveRideSimulator {
   Stream<LiveRideState> get stream => _controller.stream;
 
   void start() {
+    if (!kDebugMode) return;
     _isPaused = false;
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {

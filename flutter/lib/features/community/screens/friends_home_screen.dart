@@ -33,8 +33,15 @@ class _FriendsHomeScreenState extends State<FriendsHomeScreen> with SingleTicker
     super.initState();
     _tabController = TabController(length: 5, vsync: this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<CommunityController>().loadFriends();
-      context.read<CommunityController>().loadSuggestedUsers();
+      final auth = context.read<AuthController>();
+      final uid = auth.currentUser?.id ?? 'default_user';
+      final community = context.read<CommunityController>();
+      if (community.currentUserId.isEmpty || community.currentUserId != uid) {
+        community.refreshForUser(uid);
+      } else {
+        community.loadFriends();
+        community.loadSuggestedUsers();
+      }
     });
   }
 

@@ -171,26 +171,50 @@ class RideSummaryScreen extends StatelessWidget {
                   const SizedBox(height: AppSpacing.md),
                   
                   // AI Insights Panel
-                  GlassCard(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.psychology, color: AppColors.circuitOrange),
-                            const SizedBox(width: 8),
-                            Text('AI Analysis', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        Text(
-                          'Great performance! You maintained a higher average speed than your last 5 rides on this route.',
-                          style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ).animate().fadeIn(duration: 300.ms, delay: 300.ms).slideY(begin: 0.1),
+                  Builder(builder: (context) {
+                    final allRides = context.watch<RideController>().rides;
+                    final otherRides = allRides.where((r) => r.id != ride.id).toList();
+
+                    String aiAnalysisText;
+                    if (otherRides.isEmpty) {
+                      aiAnalysisText =
+                          'First ride baseline established! Complete more rides to unlock comparative AI performance insights.';
+                    } else {
+                      final avgSpeed = otherRides.fold<double>(0.0, (sum, r) => sum + r.averageSpeedKmh) / otherRides.length;
+                      final diff = ride.averageSpeedKmh - avgSpeed;
+                      if (diff > 1.0) {
+                        aiAnalysisText =
+                            'Strong ride! Your average speed of ${ride.averageSpeedKmh.toStringAsFixed(1)} km/h is ${diff.toStringAsFixed(1)} km/h faster than your previous average (${avgSpeed.toStringAsFixed(1)} km/h).';
+                      } else if (diff < -1.0) {
+                        aiAnalysisText =
+                            'Steady pace ride. Your average speed was ${(-diff).toStringAsFixed(1)} km/h below your previous average of ${avgSpeed.toStringAsFixed(1)} km/h.';
+                      } else {
+                        aiAnalysisText =
+                            'Consistent effort! Your average speed closely matches your historical baseline of ${avgSpeed.toStringAsFixed(1)} km/h.';
+                      }
+                    }
+
+                    return GlassCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.psychology, color: AppColors.circuitOrange),
+                              const SizedBox(width: 8),
+                              Text('AI Analysis', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            aiAnalysisText,
+                            style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ).animate().fadeIn(duration: 300.ms, delay: 300.ms).slideY(begin: 0.1);
+                  }),
                   
                   const SizedBox(height: AppSpacing.xl),
                   Row(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -8,12 +9,26 @@ import '../../../core/widgets/glass_card.dart';
 import '../../../core/router/app_router.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../controllers/ride_controller.dart';
 
 class SuccessRideSavedScreen extends StatelessWidget {
   const SuccessRideSavedScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final rideController = context.watch<RideController>();
+    final ride = rideController.selectedRide ??
+        (rideController.rides.isNotEmpty ? rideController.rides.first : null);
+
+    final distanceStr =
+        ride != null ? '${ride.distanceKm.toStringAsFixed(1)} km' : '--';
+    final totalMins = ride?.duration.inMinutes ?? 0;
+    final hours = totalMins ~/ 60;
+    final mins = totalMins % 60;
+    final durationStr = ride != null
+        ? (hours > 0 ? '${hours}h ${mins}m' : '${mins}m')
+        : '--';
+
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       body: Stack(
@@ -59,7 +74,7 @@ class SuccessRideSavedScreen extends StatelessWidget {
                           children: [
                             Text('DISTANCE', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
                             const SizedBox(height: 4),
-                            Text('42.5 km', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                            Text(distanceStr, style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
                           ],
                         ),
                         Container(width: 1, height: 40, color: AppColors.glassBorder),
@@ -67,7 +82,7 @@ class SuccessRideSavedScreen extends StatelessWidget {
                           children: [
                             Text('TIME', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
                             const SizedBox(height: 4),
-                            Text('1h 45m', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                            Text(durationStr, style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
                           ],
                         ),
                       ],
@@ -81,7 +96,10 @@ class SuccessRideSavedScreen extends StatelessWidget {
                         width: double.infinity,
                         child: PrimaryButton(
                           text: 'View Summary',
-                          onPressed: () => context.go(AppRoutes.rideSummary),
+                          onPressed: () {
+                            if (ride != null) rideController.selectRide(ride);
+                            context.go(AppRoutes.rideSummary);
+                          },
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
@@ -89,7 +107,10 @@ class SuccessRideSavedScreen extends StatelessWidget {
                         width: double.infinity,
                         child: SecondaryButton(
                           text: 'Share Story',
-                          onPressed: () => context.go(AppRoutes.rideStory),
+                          onPressed: () {
+                            if (ride != null) rideController.selectRide(ride);
+                            context.go(AppRoutes.rideStory);
+                          },
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),

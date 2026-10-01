@@ -1,15 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../controllers/ride_controller.dart';
 
 class RideHudScreen extends StatelessWidget {
   const RideHudScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final rideController = context.watch<RideController>();
+    final isTracking = rideController.isTracking;
+
+    final speedStr = isTracking ? rideController.currentSpeedKmh.toStringAsFixed(1) : '0.0';
+    final distanceStr = isTracking ? rideController.distanceKm.toStringAsFixed(1) : '0.0';
+
+    final d = isTracking ? rideController.duration : Duration.zero;
+    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final hours = d.inHours;
+    final durationStr = hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
+
+    final avgSpeedStr = isTracking ? rideController.averageSpeedKmh.toStringAsFixed(1) : '0.0';
+
+    final statusLabel = isTracking
+        ? (rideController.isPaused ? 'HUD Paused' : 'Performance Mode')
+        : 'HUD Standby';
+
     return Scaffold(
       backgroundColor: Colors.black, // Dark mode specifically for HUD
       body: SafeArea(
@@ -32,7 +52,7 @@ class RideHudScreen extends StatelessWidget {
                       color: AppColors.circuitOrange.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text('Performance Mode', style: AppTextStyles.labelCaps(color: AppColors.circuitOrange)),
+                    child: Text(statusLabel, style: AppTextStyles.labelCaps(color: AppColors.circuitOrange)),
                   ),
                   const SizedBox(width: 48), // Balance for close button
                 ],
@@ -42,7 +62,7 @@ class RideHudScreen extends StatelessWidget {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('42.5', style: const TextStyle(
+                  Text(speedStr, style: const TextStyle(
                     fontFamily: 'Hanken Grotesk',
                     fontSize: 120,
                     fontWeight: FontWeight.bold,
@@ -57,11 +77,11 @@ class RideHudScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _buildBottomStat('DISTANCE', '12.4', 'KM'),
+                  _buildBottomStat('DISTANCE', distanceStr, 'KM'),
                   Container(width: 1, height: 60, color: AppColors.glassBorder),
-                  _buildBottomStat('DURATION', '28:45', ''),
+                  _buildBottomStat('DURATION', durationStr, ''),
                   Container(width: 1, height: 60, color: AppColors.glassBorder),
-                  _buildBottomStat('POWER', '240', 'W'),
+                  _buildBottomStat('AVG SPEED', avgSpeedStr, 'KM/H'),
                 ],
               ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.2),
             ],
