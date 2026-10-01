@@ -10,6 +10,7 @@ import '../../auth/controllers/auth_controller.dart';
 import '../../safety/controllers/sos_controller.dart';
 import '../../safety/models/emergency_contact_model.dart';
 import '../../safety/repositories/emergency_repository.dart';
+import '../../safety/utils/phone_number_utils.dart';
 
 class AddEditEmergencyContactScreen extends StatefulWidget {
   final EmergencyContact? contact;
@@ -70,7 +71,7 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
       id: widget.contact?.id ?? 'contact_${DateTime.now().millisecondsSinceEpoch}',
       userId: userId,
       name: _nameController.text.trim(),
-      phoneNumber: _phoneController.text.trim(),
+      phoneNumber: PhoneNumberUtils.normalize(_phoneController.text.trim()),
       relationship: _selectedRelationship,
       isPrimary: _isPrimary,
       createdAt: widget.contact?.createdAt ?? DateTime.now(),

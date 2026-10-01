@@ -1,7 +1,10 @@
 import 'dart:async';
 import '../../../providers/base_controller.dart';
+import '../../../core/errors/result.dart';
+import '../../../core/errors/app_error.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/services/shared_preferences_storage_service.dart';
+import '../../../core/services/database_service.dart';
 import '../models/emergency_timeline.dart';
 import '../models/emergency_contact_model.dart';
 import '../models/sos_event_model.dart';
@@ -9,6 +12,8 @@ import '../repositories/emergency_repository.dart';
 import '../services/emergency_call_service.dart';
 import '../services/emergency_sms_service.dart';
 import '../services/emergency_sync_service.dart';
+import '../services/emergency_message_builder.dart';
+import '../utils/phone_number_utils.dart';
 import '../../../core/notifications/services/notification_service.dart';
 
 enum SosState { idle, countdown, activeEmergency, cancelled, resolved, failed }
@@ -19,7 +24,7 @@ class SosController extends BaseController {
   final EmergencyCallService _callService;
   final EmergencySmsService _smsService;
   final EmergencySyncService _syncService;
-  final DeviceLocationService _locationService;
+  final LocationService _locationService;
   final SharedPreferencesStorageService _storageService;
 
   SosState sosState = SosState.idle;
@@ -35,13 +40,14 @@ class SosController extends BaseController {
   bool _isDisposed = false;
   String _cachedUserId = 'user_guest';
   String _cachedUserName = 'Rider';
+  bool isActionInProgress = false;
 
   SosController({
     EmergencyRepository? repository,
     EmergencyCallService? callService,
     EmergencySmsService? smsService,
     EmergencySyncService? syncService,
-    DeviceLocationService? locationService,
+    LocationService? locationService,
     SharedPreferencesStorageService? storageService,
   })  : _repository = repository ?? SqliteEmergencyRepository(),
         _callService = callService ?? const EmergencyCallService(),
@@ -61,15 +67,50 @@ class SosController extends BaseController {
     if (uid != null && uid.isNotEmpty) _cachedUserId = uid;
     if (uname != null && uname.isNotEmpty) _cachedUserName = uname;
 
+    await _refreshUserName();
     await loadContacts();
+  }
+
+  /// Attempts to fetch the real user profile name from SQLite if available.
+  Future<void> _refreshUserName() async {
+    if (_cachedUserId.isEmpty || _cachedUserId == 'user_guest') return;
+    try {
+      final db = await DatabaseService.instance.database;
+      final rows = await db.query(
+        'users',
+        columns: ['full_name', 'username'],
+        where: 'id = ?',
+        whereArgs: [_cachedUserId],
+        limit: 1,
+      );
+      if (rows.isNotEmpty) {
+        final fullName = rows.first['full_name'] as String?;
+        if (fullName != null && fullName.trim().isNotEmpty) {
+          _cachedUserName = fullName.trim();
+          await _storageService.setString('user_name', _cachedUserName);
+          return;
+        }
+        final username = rows.first['username'] as String?;
+        if (username != null && username.trim().isNotEmpty) {
+          _cachedUserName = username.trim();
+          await _storageService.setString('user_name', _cachedUserName);
+          return;
+        }
+      }
+    } catch (_) {}
   }
 
   String get currentUserId => _cachedUserId;
   String get currentUserName => _cachedUserName;
 
   /// Updates the cached user and reloads emergency contacts from SQLite.
-  void refreshForUser(String userId) {
+  void refreshForUser(String userId, {String? userName}) {
     _cachedUserId = userId.isNotEmpty ? userId : 'user_guest';
+    if (userName != null && userName.isNotEmpty) {
+      _cachedUserName = userName;
+    } else {
+      _refreshUserName();
+    }
     loadContacts();
   }
 
@@ -173,7 +214,7 @@ class SosController extends BaseController {
       rideId: rideId,
     );
 
-    // 1. Obtain best available GPS location
+    // 1. Obtain best available GPS location without inventing fake coordinates
     double? lat;
     double? lng;
     double? accuracy;
@@ -187,30 +228,38 @@ class SosController extends BaseController {
         lng = loc.longitude;
         accuracy = loc.accuracy;
         locTime = DateTime.fromMillisecondsSinceEpoch(loc.timestamp);
+        // Privacy: Do not log raw GPS in production timeline
         timeline.logEvent(
           'GPS Location Acquired',
-          'Lat: ${lat.toStringAsFixed(5)}, Lng: ${lng.toStringAsFixed(5)} (±${accuracy.toStringAsFixed(1)}m)',
+          'GPS fix acquired with valid coordinates',
+          'location_icon',
+        );
+      } else {
+        timeline.logEvent(
+          'GPS Location Unavailable',
+          'Sensor did not return valid coordinates',
           'location_icon',
         );
       }
-    } catch (_) {}
+    } catch (_) {
+      timeline.logEvent(
+        'GPS Location Unavailable',
+        'Could not obtain device location',
+        'location_icon',
+      );
+    }
 
     // Load latest contacts
     await loadContacts();
     final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
 
-    // 2. Create canonical SOS event
+    // 2. Create canonical SOS event with central builder
     final String eventId = 'sos_${DateTime.now().millisecondsSinceEpoch}';
-    final emergencyMessage = _smsService.buildEmergencyMessage(
+    final emergencyMessage = EmergencyMessageBuilder.build(
       riderName: _cachedUserName,
       latitude: lat,
       longitude: lng,
       timestamp: DateTime.now(),
-      emergencyContactName: targetContact?.name,
-      emergencyContactPhone: targetContact?.phoneNumber,
-      emergencyContactRelationship: targetContact?.relationship,
-      rideDistanceKm: rideDistanceKm,
-      rideDuration: rideDuration,
     );
 
     final event = SosEventModel(
@@ -235,24 +284,25 @@ class SosController extends BaseController {
     // 4. Contact emergency contact
     List<String> attempts = [];
     if (targetContact != null) {
+      final normalizedPhone = PhoneNumberUtils.normalize(targetContact.phoneNumber);
       if (viaWhatsApp) {
-        final waRes = await _smsService.sendWhatsApp(targetContact.phoneNumber, event.message);
-        final waStatus = waRes.isSuccess ? 'WhatsApp dispatch launched' : 'WhatsApp launch failed';
-        attempts.add('${targetContact.name} (${targetContact.phoneNumber}): $waStatus');
-        timeline.logEvent('Emergency WhatsApp', '${targetContact.name} (${targetContact.phoneNumber})', 'sms_icon');
+        final waRes = await _smsService.sendWhatsApp(normalizedPhone, event.message);
+        final waStatus = waRes.isSuccess ? 'WhatsApp opened' : 'WhatsApp open failed';
+        attempts.add('${targetContact.name}: $waStatus');
+        timeline.logEvent('Emergency WhatsApp', 'Launched for ${targetContact.name}', 'sms_icon');
       } else {
         // Dispatch SMS Draft
-        final smsRes = await _smsService.sendSms(targetContact.phoneNumber, event.message);
-        final smsStatus = smsRes.isSuccess ? 'SMS draft launched' : 'SMS dispatch failed';
-        attempts.add('${targetContact.name} (${targetContact.phoneNumber}): $smsStatus');
-        timeline.logEvent('Emergency SMS', '${targetContact.name} (${targetContact.phoneNumber})', 'sms_icon');
+        final smsRes = await _smsService.sendSms(normalizedPhone, event.message);
+        final smsStatus = smsRes.isSuccess ? 'SMS composer opened' : 'SMS dispatch failed';
+        attempts.add('${targetContact.name}: $smsStatus');
+        timeline.logEvent('Emergency SMS', 'Launched for ${targetContact.name}', 'sms_icon');
       }
 
-      // Next redirect to direct phone call
-      final callRes = await _callService.placeCall(targetContact.phoneNumber);
-      final callStatus = callRes.isSuccess ? 'Call initiated' : 'Call failed';
-      attempts.add('${targetContact.name} (${targetContact.phoneNumber}): $callStatus');
-      timeline.logEvent('Emergency Call', '${targetContact.name} (${targetContact.phoneNumber})', 'phone_icon');
+      // Next initiate native phone call
+      final callRes = await _callService.placeCall(normalizedPhone);
+      final callStatus = callRes.isSuccess ? 'Call initiated' : 'Call failed: ${callRes.error?.message}';
+      attempts.add('${targetContact.name}: $callStatus');
+      timeline.logEvent('Emergency Call', 'Initiated for ${targetContact.name}', 'phone_icon');
     } else {
       timeline.logEvent('No Emergency Contact', 'No contacts configured by rider', 'warning_icon');
       attempts.add('No contacts configured');
@@ -274,11 +324,22 @@ class SosController extends BaseController {
   }
 
   /// Dispatches instant draft SMS to primary emergency contact with live location and details,
-  /// then immediately redirects to the phone call dialer.
-  Future<void> dispatchEmergencyDraftAndCall({bool viaWhatsApp = false}) async {
+  /// then immediately initiates the phone call.
+  Future<Result<String>> dispatchEmergencyDraftAndCall({bool viaWhatsApp = false}) async {
     await loadContacts();
     final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
-    if (targetContact == null) return;
+    if (targetContact == null) {
+      return Result.failure(
+        const ValidationError('No emergency contact configured. Please add one.'),
+      );
+    }
+
+    final normalized = PhoneNumberUtils.normalize(targetContact.phoneNumber);
+    if (!PhoneNumberUtils.isValid(normalized)) {
+      return Result.failure(
+        const ValidationError('Invalid emergency phone number'),
+      );
+    }
 
     double? lat = currentSosEvent?.latitude;
     double? lng = currentSosEvent?.longitude;
@@ -290,69 +351,169 @@ class SosController extends BaseController {
       }
     } catch (_) {}
 
-    final msg = _smsService.buildEmergencyMessage(
+    final msg = EmergencyMessageBuilder.build(
       riderName: _cachedUserName,
       latitude: lat,
       longitude: lng,
       timestamp: DateTime.now(),
-      emergencyContactName: targetContact.name,
-      emergencyContactPhone: targetContact.phoneNumber,
-      emergencyContactRelationship: targetContact.relationship,
     );
 
     if (viaWhatsApp) {
-      await _smsService.sendWhatsApp(targetContact.phoneNumber, msg);
+      final waRes = await _smsService.sendWhatsApp(normalized, msg);
+      if (!waRes.isSuccess) {
+        return Result.failure(waRes.error ?? const UnknownError('Failed to open WhatsApp'));
+      }
     } else {
-      await _smsService.sendSms(targetContact.phoneNumber, msg);
+      final smsRes = await _smsService.sendSms(normalized, msg);
+      if (!smsRes.isSuccess) {
+        return Result.failure(smsRes.error ?? const UnknownError('Failed to open SMS composer'));
+      }
     }
 
-    await _callService.placeCall(targetContact.phoneNumber);
-  }
-
-  /// One-click draft SMS dispatch (falls back to 112 if no contact configured)
-  Future<void> dispatchSmsOnly() async {
-    await loadContacts();
-    final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
-    final phone = targetContact?.phoneNumber ?? '112';
-
-    final msg = _smsService.buildEmergencyMessage(
-      riderName: _cachedUserName,
-      latitude: currentSosEvent?.latitude,
-      longitude: currentSosEvent?.longitude,
-      timestamp: DateTime.now(),
-      emergencyContactName: targetContact?.name ?? 'Emergency Dispatch',
-      emergencyContactPhone: phone,
-      emergencyContactRelationship: targetContact?.relationship ?? 'Emergency Services',
-    );
-    await _smsService.sendSms(phone, msg);
-  }
-
-  /// One-click WhatsApp dispatch
-  Future<void> dispatchWhatsAppOnly() async {
-    await loadContacts();
-    final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
-    final phone = targetContact?.phoneNumber ?? '';
-
-    final msg = _smsService.buildEmergencyMessage(
-      riderName: _cachedUserName,
-      latitude: currentSosEvent?.latitude,
-      longitude: currentSosEvent?.longitude,
-      timestamp: DateTime.now(),
-      emergencyContactName: targetContact?.name ?? 'Emergency Dispatch',
-      emergencyContactPhone: phone.isNotEmpty ? phone : '112',
-      emergencyContactRelationship: targetContact?.relationship ?? 'Emergency Services',
-    );
-    if (phone.isNotEmpty) {
-      await _smsService.sendWhatsApp(phone, msg);
+    final callRes = await _callService.placeCall(normalized);
+    if (callRes.isSuccess) {
+      return Result.success('Calling ${targetContact.name}');
     } else {
-      await _smsService.sendSms('112', msg);
+      return Result.failure(callRes.error ?? const UnknownError('Unable to start call'));
     }
   }
 
-  /// One-click direct call
-  Future<void> dispatchCallOnly({String? overridePhone}) async {
-    final phone = overridePhone ?? primaryContact?.phoneNumber ?? (contacts.isNotEmpty ? contacts.first.phoneNumber : '112');
-    await _callService.placeCall(phone);
+  /// One-click draft SMS dispatch for trusted contact.
+  /// If no contact is configured, returns a failure without inventing fake numbers.
+  Future<Result<String>> dispatchSmsOnly() async {
+    isActionInProgress = true;
+    notifyListeners();
+    try {
+      await loadContacts();
+      final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
+      if (targetContact == null) {
+        return Result.failure(
+          const ValidationError('No emergency contact configured. Please add one.'),
+        );
+      }
+
+      final normalized = PhoneNumberUtils.normalize(targetContact.phoneNumber);
+      if (!PhoneNumberUtils.isValid(normalized)) {
+        return Result.failure(
+          const ValidationError('Invalid emergency phone number'),
+        );
+      }
+
+      double? lat = currentSosEvent?.latitude;
+      double? lng = currentSosEvent?.longitude;
+      try {
+        final locRes = await _locationService.getCurrentLocation();
+        if (locRes.isSuccess && locRes.data != null) {
+          lat = locRes.data!.latitude;
+          lng = locRes.data!.longitude;
+        }
+      } catch (_) {}
+
+      final msg = EmergencyMessageBuilder.build(
+        riderName: _cachedUserName,
+        latitude: lat,
+        longitude: lng,
+        timestamp: DateTime.now(),
+      );
+
+      final res = await _smsService.sendSms(normalized, msg);
+      if (res.isSuccess) {
+        return Result.success('SMS composer opened');
+      } else {
+        return Result.failure(res.error ?? const UnknownError('Failed to open SMS composer'));
+      }
+    } finally {
+      isActionInProgress = false;
+      if (!_isDisposed) notifyListeners();
+    }
+  }
+
+  /// One-click WhatsApp dispatch for trusted contact.
+  /// If WhatsApp is not installed, returns an error without crashing.
+  Future<Result<String>> dispatchWhatsAppOnly() async {
+    isActionInProgress = true;
+    notifyListeners();
+    try {
+      await loadContacts();
+      final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
+      if (targetContact == null) {
+        return Result.failure(
+          const ValidationError('No emergency contact configured. Please add one.'),
+        );
+      }
+
+      final normalized = PhoneNumberUtils.normalize(targetContact.phoneNumber);
+      if (!PhoneNumberUtils.isValid(normalized)) {
+        return Result.failure(
+          const ValidationError('Invalid emergency phone number for WhatsApp'),
+        );
+      }
+
+      double? lat = currentSosEvent?.latitude;
+      double? lng = currentSosEvent?.longitude;
+      try {
+        final locRes = await _locationService.getCurrentLocation();
+        if (locRes.isSuccess && locRes.data != null) {
+          lat = locRes.data!.latitude;
+          lng = locRes.data!.longitude;
+        }
+      } catch (_) {}
+
+      final msg = EmergencyMessageBuilder.build(
+        riderName: _cachedUserName,
+        latitude: lat,
+        longitude: lng,
+        timestamp: DateTime.now(),
+      );
+
+      final res = await _smsService.sendWhatsApp(normalized, msg);
+      if (res.isSuccess) {
+        return Result.success('WhatsApp opened');
+      } else {
+        return Result.failure(res.error ?? const UnknownError('Failed to open WhatsApp'));
+      }
+    } finally {
+      isActionInProgress = false;
+      if (!_isDisposed) notifyListeners();
+    }
+  }
+
+  /// One-click direct phone call.
+  /// Uses Android native CALL_PHONE intent when permission is granted.
+  Future<Result<String>> dispatchCallOnly({String? overridePhone}) async {
+    isActionInProgress = true;
+    notifyListeners();
+    try {
+      await loadContacts();
+      final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
+      final rawPhone = overridePhone ?? targetContact?.phoneNumber;
+
+      if (rawPhone == null || rawPhone.trim().isEmpty) {
+        return Result.failure(
+          const ValidationError('No emergency contact configured. Please add one.'),
+        );
+      }
+
+      final normalized = PhoneNumberUtils.normalize(rawPhone);
+      if (!PhoneNumberUtils.isValid(normalized)) {
+        return Result.failure(
+          const ValidationError('Invalid emergency phone number'),
+        );
+      }
+
+      final res = await _callService.placeCall(normalized);
+      if (res.isSuccess) {
+        final displayName = targetContact != null && targetContact.phoneNumber == rawPhone
+            ? targetContact.name
+            : PhoneNumberUtils.formatDisplay(normalized);
+        return Result.success('Calling $displayName');
+      } else {
+        return Result.failure(res.error ?? const UnknownError('Unable to start call'));
+      }
+    } finally {
+      isActionInProgress = false;
+      if (!_isDisposed) notifyListeners();
+    }
   }
 
   /// Starts live periodic GPS location tracking while emergency is active.
@@ -379,7 +540,7 @@ class SosController extends BaseController {
           _syncService.syncSosEvent(updated);
           timeline.logEvent(
             'Location Updated',
-            'Lat: ${loc.latitude.toStringAsFixed(5)}, Lng: ${loc.longitude.toStringAsFixed(5)}',
+            'GPS coordinates refreshed',
             'refresh_icon',
           );
           if (!_isDisposed) notifyListeners();

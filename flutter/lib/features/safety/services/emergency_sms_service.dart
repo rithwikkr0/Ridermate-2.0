@@ -1,12 +1,14 @@
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/errors/result.dart';
+import '../utils/phone_number_utils.dart';
+import 'emergency_message_builder.dart';
 
 /// RiderMate 2.0 — Real Android Emergency SMS & WhatsApp Dispatch Service
 class EmergencySmsService {
   const EmergencySmsService();
 
-  /// Generates distress message with live location link, rider identity, and emergency contact details
+  /// Generates the canonical emergency distress message using the central builder.
   String buildEmergencyMessage({
     required String riderName,
     String? riderPhone,
@@ -19,53 +21,25 @@ class EmergencySmsService {
     double? rideDistanceKm,
     Duration? rideDuration,
   }) {
-    final String locationUrl = (latitude != null && longitude != null)
-        ? 'https://maps.google.com/?q=${latitude.toStringAsFixed(6)},${longitude.toStringAsFixed(6)}'
-        : 'Location unavailable';
-
-    final localTime = timestamp.toLocal();
-    final timeStr = '${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}';
-
-    final buffer = StringBuffer()
-      ..writeln('🚨 RIDERMATE EMERGENCY DISTRESS ALERT 🚨')
-      ..writeln('IN AN EMERGENCY! Please call or contact me immediately with my live location & details below.')
-      ..writeln()
-      ..writeln('👤 Rider: $riderName');
-
-    if (riderPhone != null && riderPhone.isNotEmpty) {
-      buffer.writeln('📞 Rider Phone: $riderPhone');
-    }
-
-    buffer.writeln('📍 Live Location: $locationUrl');
-    if (latitude != null && longitude != null) {
-      buffer.writeln('🗺 Coordinates: ${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}');
-    }
-    buffer.writeln('⏰ Time: $timeStr');
-
-    if (emergencyContactName != null && emergencyContactName.isNotEmpty) {
-      buffer.writeln('🆘 Emergency Contact: $emergencyContactName (${emergencyContactRelationship ?? "Contact"}) $emergencyContactPhone');
-    }
-
-    if (rideDistanceKm != null && rideDistanceKm > 0) {
-      buffer.writeln('🏍 Ride Distance: ${rideDistanceKm.toStringAsFixed(1)} km');
-    }
-
-    buffer.writeln();
-    buffer.write('⚡ Please check on me or notify emergency responders immediately.');
-
-    return buffer.toString();
+    return EmergencyMessageBuilder.build(
+      riderName: riderName,
+      latitude: latitude,
+      longitude: longitude,
+      timestamp: timestamp,
+    );
   }
 
-  /// Dispatches SMS distress message to [phoneNumber] via native draft SMS.
+  /// Dispatches SMS distress message to [phoneNumber] via native SMS composer.
+  /// The draft is prefilled and the contact is selected so the user can verify before sending.
   Future<Result<bool>> sendSms(String phoneNumber, String message) async {
-    final cleaned = phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
-    if (cleaned.isEmpty) {
+    final normalized = PhoneNumberUtils.normalize(phoneNumber);
+    if (!PhoneNumberUtils.isValid(normalized)) {
       return Result.failure(const ValidationError('Invalid emergency phone number'));
     }
 
     final Uri smsUri = Uri(
       scheme: 'sms',
-      path: cleaned,
+      path: normalized,
       queryParameters: <String, String>{
         'body': message,
       },
@@ -76,30 +50,60 @@ class EmergencySmsService {
         smsUri,
         mode: LaunchMode.externalApplication,
       );
-      return Result.success(launched);
+      if (launched) {
+        return Result.success(true);
+      }
+      return Result.failure(const UnknownError('Failed to open SMS composer'));
     } catch (e) {
       return Result.failure(NetworkError('Failed to dispatch SMS alert: $e'));
     }
   }
 
   /// Dispatches WhatsApp distress message to [phoneNumber].
+  /// Opens WhatsApp for the trusted contact with the emergency message prefilled.
+  /// If WhatsApp is not installed, returns a clear fallback error without crashing.
   Future<Result<bool>> sendWhatsApp(String phoneNumber, String message) async {
-    final cleaned = phoneNumber.replaceAll(RegExp(r'[^\d]'), '');
-    if (cleaned.isEmpty) {
-      return Result.failure(const ValidationError('Invalid emergency phone number for WhatsApp'));
+    final normalized = PhoneNumberUtils.normalize(phoneNumber);
+    if (!PhoneNumberUtils.isValid(normalized)) {
+      return Result.failure(
+        const ValidationError('Invalid emergency phone number for WhatsApp'),
+      );
+    }
+
+    // Extract digits only for WhatsApp (E.164 without '+')
+    final waDigits = normalized.replaceAll(RegExp(r'\D'), '');
+    if (waDigits.length < 7) {
+      return Result.failure(
+        const ValidationError('Invalid emergency phone number for WhatsApp'),
+      );
     }
 
     final encodedMsg = Uri.encodeComponent(message);
-    final Uri waUri = Uri.parse('https://wa.me/$cleaned?text=$encodedMsg');
+    final Uri waUri = Uri.parse('whatsapp://send?phone=$waDigits&text=$encodedMsg');
 
     try {
+      final canLaunch = await canLaunchUrl(waUri);
+      if (!canLaunch) {
+        return Result.failure(
+          const UnknownError(
+            'WhatsApp is not installed on this device',
+            code: 'whatsapp_not_installed',
+          ),
+        );
+      }
+
       final launched = await launchUrl(
         waUri,
         mode: LaunchMode.externalApplication,
       );
-      return Result.success(launched);
+      if (launched) {
+        return Result.success(true);
+      }
+      return Result.failure(const UnknownError('Failed to open WhatsApp'));
     } catch (e) {
-      return Result.failure(NetworkError('Failed to launch WhatsApp distress message: $e'));
+      return Result.failure(
+        NetworkError('Failed to launch WhatsApp distress message: $e'),
+      );
     }
   }
 }
