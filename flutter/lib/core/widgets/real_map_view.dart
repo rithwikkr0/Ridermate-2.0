@@ -25,6 +25,9 @@ class RealMapView extends StatefulWidget {
   final Widget? overlayChild;
   final List<LatLng>? polylinePoints;
   final List<Marker>? extraMarkers;
+  final MapController? mapController;
+  final LatLng? initialCenter;
+  final bool disableRotation;
 
   const RealMapView({
     super.key,
@@ -35,15 +38,18 @@ class RealMapView extends StatefulWidget {
     this.overlayChild,
     this.polylinePoints,
     this.extraMarkers,
+    this.mapController,
+    this.initialCenter,
+    this.disableRotation = true,
   });
-
 
   @override
   State<RealMapView> createState() => _RealMapViewState();
 }
 
 class _RealMapViewState extends State<RealMapView> with WidgetsBindingObserver {
-  final MapController _mapController = MapController();
+  late final MapController _internalMapController;
+  MapController get _mapController => widget.mapController ?? _internalMapController;
   final DeviceLocationService _locationService = const DeviceLocationService();
 
   StreamSubscription<RidePointModel>? _locationSubscription;
@@ -59,6 +65,7 @@ class _RealMapViewState extends State<RealMapView> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _internalMapController = MapController();
     WidgetsBinding.instance.addObserver(this);
     _isFollowingUser = widget.followUserLocation;
     _initializeLocation();
@@ -68,7 +75,9 @@ class _RealMapViewState extends State<RealMapView> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _locationSubscription?.cancel();
-    _mapController.dispose();
+    if (widget.mapController == null) {
+      _internalMapController.dispose();
+    }
     super.dispose();
   }
 
@@ -205,10 +214,16 @@ class _RealMapViewState extends State<RealMapView> with WidgetsBindingObserver {
         FlutterMap(
           mapController: _mapController,
           options: MapOptions(
-            initialCenter: initialCenter,
+            initialCenter: widget.initialCenter ?? initialCenter,
             initialZoom: widget.initialZoom,
             minZoom: 3.0,
             maxZoom: 18.0,
+            backgroundColor: const Color(0xFF141416),
+            interactionOptions: InteractionOptions(
+              flags: widget.disableRotation
+                  ? (InteractiveFlag.all & ~InteractiveFlag.rotate)
+                  : InteractiveFlag.all,
+            ),
             onPositionChanged: (position, hasGesture) {
               if (hasGesture && _isFollowingUser) {
                 setState(() {
