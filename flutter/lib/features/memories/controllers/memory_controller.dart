@@ -1,6 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:image/image.dart' as img;
 import '../../../core/errors/result.dart';
 import '../../../core/services/location_service.dart';
 import '../../../providers/base_controller.dart';
@@ -13,9 +18,13 @@ enum MemoryState { idle, loading, creating, saving, loaded, error }
 class MemoryController extends BaseController {
   final MemoryRepository repository;
   final LocationService locationService;
-  final ImagePicker _picker = ImagePicker();
+  final ImagePicker _picker;
 
-  MemoryController(this.repository, this.locationService);
+  MemoryController(
+    this.repository,
+    this.locationService, {
+    ImagePicker? picker,
+  }) : _picker = picker ?? ImagePicker();
 
   MemoryState _memoryState = MemoryState.idle;
   MemoryState get memoryState => _memoryState;
@@ -31,6 +40,7 @@ class MemoryController extends BaseController {
   // ── Draft State for Create / Edit ───────────────────────────────────────
   String? draftId;
   String? draftImagePath;
+  String? draftThumbnailPath;
   String draftCaption = '';
   double? draftLatitude;
   double? draftLongitude;
@@ -43,9 +53,14 @@ class MemoryController extends BaseController {
   bool _isLocating = false;
   bool get isLocating => _isLocating;
 
-  bool get canSaveDraft =>
+  bool get hasActiveDraft =>
       (draftImagePath != null && draftImagePath!.isNotEmpty) ||
-      draftCaption.trim().isNotEmpty;
+      draftCaption.trim().isNotEmpty ||
+      draftLatitude != null ||
+      draftRideId != null;
+
+  bool get canSaveDraft =>
+      draftImagePath != null && draftImagePath!.trim().isNotEmpty;
 
   // ── Load Feed ────────────────────────────────────────────────────────────
   Future<void> loadMemories(String userId) async {
@@ -68,6 +83,7 @@ class MemoryController extends BaseController {
   void resetDraft() {
     draftId = null;
     draftImagePath = null;
+    draftThumbnailPath = null;
     draftCaption = '';
     draftLatitude = null;
     draftLongitude = null;
@@ -85,6 +101,7 @@ class MemoryController extends BaseController {
   void initEditDraft(MemoryModel memory) {
     draftId = memory.id;
     draftImagePath = memory.imagePath;
+    draftThumbnailPath = memory.thumbnailPath;
     draftCaption = memory.caption;
     draftLatitude = memory.latitude;
     draftLongitude = memory.longitude;
@@ -99,8 +116,70 @@ class MemoryController extends BaseController {
     notifyListeners();
   }
 
+  // ── Image Processing: App Document Storage, Compression & Thumbnail ─────
+  /// Copies picked photo immediately to app document storage:
+  /// `memories/<userId>/<timestamp>.jpg` with compression (JPEG quality 85, max 1920x1920)
+  /// and generates thumbnail: `memories/<userId>/<timestamp>_thumb.jpg` (width 300, JPEG quality 75)
+  Future<void> processAndSetImage(XFile file, {required String userId}) async {
+    memoryError = null;
+    try {
+      Directory userMemoriesDir;
+      try {
+        final appDir = await getApplicationDocumentsDirectory();
+        userMemoriesDir = Directory(p.join(appDir.path, 'memories', userId));
+      } catch (_) {
+        userMemoriesDir = Directory(p.join(Directory.systemTemp.path, 'memories', userId));
+      }
+      if (!await userMemoriesDir.exists()) {
+        await userMemoriesDir.create(recursive: true);
+      }
+
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final targetImagePath = p.join(userMemoriesDir.path, '$timestamp.jpg');
+      final targetThumbPath = p.join(userMemoriesDir.path, '${timestamp}_thumb.jpg');
+
+      final bytes = await file.readAsBytes();
+
+      img.Image? decoded = img.decodeImage(bytes);
+      if (decoded != null) {
+        // Fix orientation from camera EXIF metadata
+        decoded = img.bakeOrientation(decoded);
+
+        // Compress main image (max dimension 1920)
+        if (decoded.width > 1920 || decoded.height > 1920) {
+          decoded = img.copyResize(
+            decoded,
+            width: decoded.width >= decoded.height ? 1920 : null,
+            height: decoded.height > decoded.width ? 1920 : null,
+          );
+        }
+
+        final compressedJpg = img.encodeJpg(decoded, quality: 85);
+        await File(targetImagePath).writeAsBytes(compressedJpg);
+
+        // Generate thumbnail (max width 300)
+        final thumbImage = img.copyResize(decoded, width: 300);
+        final thumbJpg = img.encodeJpg(thumbImage, quality: 75);
+        await File(targetThumbPath).writeAsBytes(thumbJpg);
+      } else {
+        // Fallback: direct copy if decoding is unsupported
+        await File(file.path).copy(targetImagePath);
+        await File(file.path).copy(targetThumbPath);
+      }
+
+      draftImagePath = targetImagePath;
+      draftThumbnailPath = targetThumbPath;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[MemoryController] processAndSetImage fallback: $e');
+      draftImagePath = file.path;
+      draftThumbnailPath = null;
+      notifyListeners();
+    }
+  }
+
   // ── Camera / Gallery Pickers ─────────────────────────────────────────────
-  Future<void> pickFromGallery() async {
+  Future<void> pickFromGallery({String userId = 'default_user'}) async {
     memoryError = null;
     try {
       final XFile? file = await _picker.pickImage(
@@ -110,8 +189,7 @@ class MemoryController extends BaseController {
         maxHeight: 1920,
       );
       if (file != null) {
-        draftImagePath = file.path;
-        notifyListeners();
+        await processAndSetImage(file, userId: userId);
       }
     } catch (e) {
       memoryError = 'Failed to select image from gallery: $e';
@@ -119,7 +197,7 @@ class MemoryController extends BaseController {
     }
   }
 
-  Future<void> captureFromCamera() async {
+  Future<void> captureFromCamera({String userId = 'default_user'}) async {
     memoryError = null;
     try {
       final XFile? file = await _picker.pickImage(
@@ -129,8 +207,7 @@ class MemoryController extends BaseController {
         maxHeight: 1920,
       );
       if (file != null) {
-        draftImagePath = file.path;
-        notifyListeners();
+        await processAndSetImage(file, userId: userId);
       }
     } catch (e) {
       memoryError = 'Failed to capture photo from camera: $e';
@@ -138,8 +215,27 @@ class MemoryController extends BaseController {
     }
   }
 
+  /// Recovers lost photo from Android activity recreation after camera/gallery pick
+  Future<bool> retrieveLostData({required String userId}) async {
+    try {
+      final response = await _picker.retrieveLostData();
+      if (response.isEmpty) return false;
+      if (response.file != null) {
+        await processAndSetImage(response.file!, userId: userId);
+        return true;
+      } else if (response.exception != null) {
+        memoryError = response.exception!.message;
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('[MemoryController] retrieveLostData failed: $e');
+    }
+    return false;
+  }
+
   void removeSelectedImage() {
     draftImagePath = null;
+    draftThumbnailPath = null;
     notifyListeners();
   }
 
@@ -230,7 +326,7 @@ class MemoryController extends BaseController {
 
   // ── Save Memory ──────────────────────────────────────────────────────────
   Future<bool> saveMemory(String userId) async {
-    if (draftImagePath == null || draftImagePath!.isEmpty) {
+    if (!canSaveDraft) {
       memoryError = 'Please select or capture a photo';
       notifyListeners();
       return false;
@@ -247,7 +343,7 @@ class MemoryController extends BaseController {
       userId: userId,
       rideId: draftRideId,
       imagePath: draftImagePath!,
-      thumbnailPath: null,
+      thumbnailPath: draftThumbnailPath,
       caption: draftCaption.trim(),
       latitude: draftLatitude,
       longitude: draftLongitude,

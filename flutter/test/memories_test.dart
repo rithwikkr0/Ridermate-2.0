@@ -1,7 +1,10 @@
 // ignore_for_file: invalid_use_of_protected_member
 
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 import 'package:ridermate/core/errors/result.dart';
 import 'package:ridermate/core/errors/app_error.dart';
 import 'package:ridermate/core/models/ride_point_model.dart';
@@ -126,6 +129,8 @@ class _TestLocationService implements LocationService {
 // ─────────────────────────────────────────────────────────────────────────────
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('1. MemoryModel — Serialization & Enums', () {
     test('MemoryPrivacy enum values are private, friends, public', () {
       expect(MemoryPrivacy.values, contains(MemoryPrivacy.private));
@@ -521,6 +526,110 @@ void main() {
       controller.selectMemory(mem);
       expect(controller.selectedMemory?.id, 'm_select');
       expect(controller.selectedMemory?.caption, 'Selected memory');
+    });
+  });
+
+  group('4. Step 4 — Verification: Validation, Draft Recovery, Thumbnails & Sync', () {
+    late _TestMemoryRepository repository;
+    late _TestLocationService locationService;
+    late MemoryController controller;
+
+    setUp(() {
+      repository = _TestMemoryRepository();
+      locationService = _TestLocationService();
+      controller = MemoryController(repository, locationService);
+    });
+
+    test('canSaveDraft and saveMemory enforce identical validation rules (require image)', () async {
+      // 1. Initial empty draft -> invalid
+      expect(controller.canSaveDraft, isFalse);
+      var saveResult = await controller.saveMemory('user_test');
+      expect(saveResult, isFalse);
+      expect(controller.memoryError, 'Please select or capture a photo');
+
+      // 2. Draft with caption only -> must still be invalid!
+      controller.setCaption('Just a caption with no photo');
+      expect(controller.canSaveDraft, isFalse);
+      saveResult = await controller.saveMemory('user_test');
+      expect(saveResult, isFalse);
+      expect(controller.memoryError, 'Please select or capture a photo');
+
+      // 3. Draft with image -> valid!
+      controller.draftImagePath = '/storage/test_img.jpg';
+      expect(controller.canSaveDraft, isTrue);
+      saveResult = await controller.saveMemory('user_test');
+      expect(saveResult, isTrue);
+      expect(controller.memoryError, isNull);
+    });
+
+    test('hasActiveDraft tracks whether draft has pending content', () {
+      expect(controller.hasActiveDraft, isFalse);
+
+      controller.setCaption('Working on a ride note');
+      expect(controller.hasActiveDraft, isTrue);
+
+      controller.resetDraft();
+      expect(controller.hasActiveDraft, isFalse);
+
+      controller.draftImagePath = '/path/to/pic.jpg';
+      expect(controller.hasActiveDraft, isTrue);
+
+      controller.resetDraft();
+      expect(controller.hasActiveDraft, isFalse);
+    });
+
+    test('saveMemory attaches draftThumbnailPath to MemoryModel', () async {
+      controller.draftImagePath = '/storage/memories/u1/photo.jpg';
+      controller.draftThumbnailPath = '/storage/memories/u1/photo_thumb.jpg';
+      controller.setCaption('Touring with thumbnail');
+
+      final success = await controller.saveMemory('u1');
+      expect(success, isTrue);
+
+      final saved = repository._memories.first;
+      expect(saved.thumbnailPath, '/storage/memories/u1/photo_thumb.jpg');
+    });
+
+    test('initEditDraft populates draftThumbnailPath from existing memory', () {
+      final now = DateTime.now();
+      final memory = MemoryModel(
+        id: 'mem_with_thumb',
+        userId: 'u1',
+        imagePath: '/path/full.jpg',
+        thumbnailPath: '/path/thumb.jpg',
+        caption: 'Has thumb',
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      controller.initEditDraft(memory);
+      expect(controller.draftImagePath, '/path/full.jpg');
+      expect(controller.draftThumbnailPath, '/path/thumb.jpg');
+    });
+
+    test('processAndSetImage creates image and thumbnail in user-scoped directory', () async {
+      final tempDir = Directory.systemTemp.createTempSync('mem_test_');
+      final tempFile = File('${tempDir.path}/raw.jpg');
+      final imgObj = img.Image(width: 50, height: 50);
+      tempFile.writeAsBytesSync(img.encodeJpg(imgObj));
+
+      final xFile = XFile(tempFile.path);
+      await controller.processAndSetImage(xFile, userId: 'rider_42');
+
+      expect(controller.draftImagePath, isNotNull);
+      expect(controller.draftThumbnailPath, isNotNull);
+      expect(controller.draftImagePath, contains('rider_42'));
+      expect(controller.draftThumbnailPath, contains('rider_42'));
+      expect(controller.draftThumbnailPath, contains('_thumb.jpg'));
+      expect(File(controller.draftImagePath!).existsSync(), isTrue);
+      expect(File(controller.draftThumbnailPath!).existsSync(), isTrue);
+
+      tempDir.deleteSync(recursive: true);
+    });
+
+    test('retrieveLostData handles empty response gracefully', () async {
+      final recovered = await controller.retrieveLostData(userId: 'u1');
+      expect(recovered, isFalse);
     });
   });
 }

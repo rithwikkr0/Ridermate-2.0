@@ -1,4 +1,4 @@
-﻿name: ridermate
+name: ridermate
 description: "RiderMate 2.0 â€” Premium Mobility Platform"
 publish_to: 'none'
 
@@ -24,6 +24,7 @@ dependencies:
   cached_network_image: ^3.4.1
   image_picker: ^1.1.2
   path_provider: ^2.1.5
+  image: ^4.9.1
 
   # State (for theme toggle)
   provider: ^6.1.2

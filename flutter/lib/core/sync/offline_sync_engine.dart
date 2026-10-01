@@ -266,6 +266,36 @@ class OfflineSyncEngine extends ChangeNotifier {
               if (!success) errorMessage = res.error?.message ?? 'Safety analysis failed';
               break;
 
+            case 'create_memory':
+              final res = await _apiClient.createMemory(
+                memoryData: payload,
+                authToken: authToken,
+                idempotencyKey: idempotencyKey,
+              );
+              success = res.isSuccess;
+              if (!success) errorMessage = res.error?.message ?? 'Create memory failed';
+              break;
+
+            case 'update_memory':
+              final res = await _apiClient.updateMemory(
+                memoryId: payload['id']?.toString() ?? '',
+                memoryData: payload,
+                authToken: authToken,
+                idempotencyKey: idempotencyKey,
+              );
+              success = res.isSuccess;
+              if (!success) errorMessage = res.error?.message ?? 'Update memory failed';
+              break;
+
+            case 'delete_memory':
+              final res = await _apiClient.deleteMemory(
+                memoryId: payload['memory_id']?.toString() ?? '',
+                authToken: authToken,
+              );
+              success = res.isSuccess;
+              if (!success) errorMessage = res.error?.message ?? 'Delete memory failed';
+              break;
+
             default:
               final health = await _apiClient.checkHealth();
               success = health.isSuccess;

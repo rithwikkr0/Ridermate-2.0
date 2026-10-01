@@ -201,6 +201,41 @@ class AzureApiClient {
     return _delete('/v1/community/posts/$postId/save', authToken: authToken);
   }
 
+  // ── Memories ─────────────────────────────────────────────────────────────
+  Future<Result<Map<String, dynamic>>> createMemory({
+    required Map<String, dynamic> memoryData,
+    String? authToken,
+    String? idempotencyKey,
+  }) async {
+    return _post(
+      '/v1/memories',
+      body: memoryData,
+      authToken: authToken,
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  Future<Result<Map<String, dynamic>>> updateMemory({
+    required String memoryId,
+    required Map<String, dynamic> memoryData,
+    String? authToken,
+    String? idempotencyKey,
+  }) async {
+    return _post(
+      '/v1/memories/$memoryId',
+      body: memoryData,
+      authToken: authToken,
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  Future<Result<Map<String, dynamic>>> deleteMemory({
+    required String memoryId,
+    String? authToken,
+  }) async {
+    return _delete('/v1/memories/$memoryId', authToken: authToken);
+  }
+
   // ── Friends & Squads ───────────────────────────────────────────────────
   Future<Result<Map<String, dynamic>>> sendFriendRequest({
     required String receiverId,

@@ -1,10 +1,12 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../../core/errors/result.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/services/database_service.dart';
+import '../../../core/sync/offline_sync_engine.dart';
 import '../models/memory_model.dart';
 
 abstract class MemoryRepository {
@@ -21,14 +23,19 @@ abstract class MemoryRepository {
 class SqliteMemoryRepository implements MemoryRepository {
   Future<Database> get _db async => DatabaseService.instance.database;
 
-  /// Copies an image file to app document directory (`memories/memory_<id>.<ext>`)
-  Future<String> saveImageToLocalStorage(String sourcePath, String memoryId) async {
+  /// Copies an image file to app document directory (`memories/<userId>/memory_<id>.<ext>`)
+  Future<String> saveImageToLocalStorage(String sourcePath, String memoryId, {String userId = 'default_user'}) async {
     final file = File(sourcePath);
     if (!await file.exists()) {
       return sourcePath; // fallback to given path if not a local file
     }
-    final appDir = await getApplicationDocumentsDirectory();
-    final memoriesDir = Directory(p.join(appDir.path, 'memories'));
+    Directory memoriesDir;
+    try {
+      final appDir = await getApplicationDocumentsDirectory();
+      memoriesDir = Directory(p.join(appDir.path, 'memories', userId));
+    } catch (_) {
+      memoriesDir = Directory(p.join(Directory.systemTemp.path, 'memories', userId));
+    }
     if (!await memoriesDir.exists()) {
       await memoriesDir.create(recursive: true);
     }
@@ -57,19 +64,48 @@ class SqliteMemoryRepository implements MemoryRepository {
     try {
       final db = await _db;
 
-      // Copy image to persistent app storage
+      // Copy image to persistent app storage if not already there
       String persistentImagePath = memory.imagePath;
       if (!memory.imagePath.startsWith('assets/')) {
-        persistentImagePath = await saveImageToLocalStorage(memory.imagePath, memory.id);
+        persistentImagePath = await saveImageToLocalStorage(
+          memory.imagePath,
+          memory.id,
+          userId: memory.userId,
+        );
       }
 
-      final savedMemory = memory.copyWith(imagePath: persistentImagePath);
+      String? persistentThumbPath = memory.thumbnailPath;
+      if (memory.thumbnailPath != null && !memory.thumbnailPath!.startsWith('assets/')) {
+        persistentThumbPath = await saveImageToLocalStorage(
+          memory.thumbnailPath!,
+          '${memory.id}_thumb',
+          userId: memory.userId,
+        );
+      }
+
+      final savedMemory = memory.copyWith(
+        imagePath: persistentImagePath,
+        thumbnailPath: persistentThumbPath,
+      );
 
       await db.insert(
         'memories',
         savedMemory.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+
+      // Queue into offline sync queue for backend cloud sync
+      try {
+        await OfflineSyncEngine.instance.queueAction(
+          userId: savedMemory.userId,
+          actionType: 'create_memory',
+          payload: savedMemory.toMap(),
+          idempotencyKey: 'mem_${savedMemory.id}',
+        );
+      } catch (e) {
+        debugPrint('[SqliteMemoryRepository] Failed to queue sync action: $e');
+      }
+
       return Result.success(savedMemory);
     } catch (e) {
       return Result.failure(StorageError('Failed to create memory: $e'));
@@ -120,6 +156,18 @@ class SqliteMemoryRepository implements MemoryRepository {
         where: 'id = ? AND user_id = ?',
         whereArgs: [memory.id, memory.userId],
       );
+
+      try {
+        await OfflineSyncEngine.instance.queueAction(
+          userId: updatedMemory.userId,
+          actionType: 'update_memory',
+          payload: updatedMemory.toMap(),
+          idempotencyKey: 'mem_upd_${updatedMemory.id}_${updatedMemory.updatedAt.millisecondsSinceEpoch}',
+        );
+      } catch (e) {
+        debugPrint('[SqliteMemoryRepository] Failed to queue update sync action: $e');
+      }
+
       return Result.success(updatedMemory);
     } catch (e) {
       return Result.failure(StorageError('Failed to update memory: $e'));
@@ -149,6 +197,20 @@ class SqliteMemoryRepository implements MemoryRepository {
         where: 'id = ? AND user_id = ?',
         whereArgs: [id, userId],
       );
+
+      if (count > 0) {
+        try {
+          await OfflineSyncEngine.instance.queueAction(
+            userId: userId,
+            actionType: 'delete_memory',
+            payload: {'memory_id': id, 'user_id': userId},
+            idempotencyKey: 'mem_del_$id',
+          );
+        } catch (e) {
+          debugPrint('[SqliteMemoryRepository] Failed to queue delete sync action: $e');
+        }
+      }
+
       return Result.success(count > 0);
     } catch (e) {
       return Result.failure(StorageError('Failed to delete memory: $e'));

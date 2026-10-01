@@ -23,15 +23,17 @@ class CreateMemoryScreen extends StatefulWidget {
   State<CreateMemoryScreen> createState() => _CreateMemoryScreenState();
 }
 
-class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
+class _CreateMemoryScreenState extends State<CreateMemoryScreen>
+    with WidgetsBindingObserver {
   late TextEditingController _captionController;
   late TextEditingController _locationNameController;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     final memoryCtrl = context.read<MemoryController>();
-    if (memoryCtrl.draftId == null) {
+    if (!memoryCtrl.hasActiveDraft && memoryCtrl.draftId == null) {
       memoryCtrl.resetDraft();
     }
     _captionController = TextEditingController(text: memoryCtrl.draftCaption);
@@ -39,11 +41,24 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
         TextEditingController(text: memoryCtrl.draftLocationName ?? '');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<RideController>().loadHistory();
+      final authCtrl = context.read<AuthController>();
+      final userId = authCtrl.currentUser?.id ?? 'default_user';
+      context.read<MemoryController>().retrieveLostData(userId: userId);
     });
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      final authCtrl = context.read<AuthController>();
+      final userId = authCtrl.currentUser?.id ?? 'default_user';
+      context.read<MemoryController>().retrieveLostData(userId: userId);
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _captionController.dispose();
     _locationNameController.dispose();
     super.dispose();
@@ -142,7 +157,7 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                   ),
                                   icon: const Icon(Icons.camera_alt, size: 18),
                                   label: const Text('Take Photo'),
-                                  onPressed: () => memoryCtrl.captureFromCamera(),
+                                  onPressed: () => memoryCtrl.captureFromCamera(userId: userId),
                                 ),
                                 const SizedBox(width: 12),
                                 OutlinedButton.icon(
@@ -155,7 +170,7 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                   ),
                                   icon: const Icon(Icons.photo_library, size: 18),
                                   label: const Text('Gallery'),
-                                  onPressed: () => memoryCtrl.pickFromGallery(),
+                                  onPressed: () => memoryCtrl.pickFromGallery(userId: userId),
                                 ),
                               ],
                             ),
@@ -201,7 +216,7 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                   backgroundColor: Colors.black.withValues(alpha: 0.7),
                                   child: IconButton(
                                     icon: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
-                                    onPressed: () => memoryCtrl.captureFromCamera(),
+                                    onPressed: () => memoryCtrl.captureFromCamera(userId: userId),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -209,7 +224,7 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                   backgroundColor: Colors.black.withValues(alpha: 0.7),
                                   child: IconButton(
                                     icon: const Icon(Icons.photo_library, color: Colors.white, size: 18),
-                                    onPressed: () => memoryCtrl.pickFromGallery(),
+                                    onPressed: () => memoryCtrl.pickFromGallery(userId: userId),
                                   ),
                                 ),
                               ],
