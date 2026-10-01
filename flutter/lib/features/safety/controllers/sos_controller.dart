@@ -40,6 +40,7 @@ class SosController extends BaseController {
   bool _isDisposed = false;
   String _cachedUserId = 'user_guest';
   String _cachedUserName = 'Rider';
+  bool _isUserExplicitlySet = false;
   bool isActionInProgress = false;
 
   SosController({
@@ -62,10 +63,13 @@ class SosController extends BaseController {
   }
 
   Future<void> _initUserAndContacts() async {
-    final uid = await _storageService.getString('user_id');
+    final uid = (await _storageService.getString('user_id')) ??
+        (await _storageService.getString('session_user_id'));
     final uname = await _storageService.getString('user_name');
-    if (uid != null && uid.isNotEmpty) _cachedUserId = uid;
-    if (uname != null && uname.isNotEmpty) _cachedUserName = uname;
+    if (!_isUserExplicitlySet) {
+      if (uid != null && uid.isNotEmpty) _cachedUserId = uid;
+      if (uname != null && uname.isNotEmpty) _cachedUserName = uname;
+    }
 
     await _refreshUserName();
     await loadContacts();
@@ -105,6 +109,7 @@ class SosController extends BaseController {
 
   /// Updates the cached user and reloads emergency contacts from SQLite.
   void refreshForUser(String userId, {String? userName}) {
+    _isUserExplicitlySet = true;
     _cachedUserId = userId.isNotEmpty ? userId : 'user_guest';
     if (userName != null && userName.isNotEmpty) {
       _cachedUserName = userName;
@@ -116,6 +121,13 @@ class SosController extends BaseController {
 
   /// Loads emergency contacts for the authenticated user from SQLite.
   Future<void> loadContacts() async {
+    if (!_isUserExplicitlySet && (_cachedUserId == 'user_guest' || _cachedUserId.isEmpty)) {
+      final uid = (await _storageService.getString('user_id')) ??
+          (await _storageService.getString('session_user_id'));
+      if (uid != null && uid.isNotEmpty) {
+        _cachedUserId = uid;
+      }
+    }
     final res = await _repository.getContacts(userId: _cachedUserId);
     if (res.isSuccess && res.data != null) {
       contacts = res.data!;

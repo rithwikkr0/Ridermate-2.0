@@ -55,7 +55,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       final authUserId = context.read<AuthController>().currentUser?.id;
       final userId = (authUserId != null && authUserId.isNotEmpty)
           ? authUserId
-          : ((await SharedPreferencesStorageService().getString('user_id')) ?? 'user_guest');
+          : ((await SharedPreferencesStorageService().getString('user_id')) ??
+             (await SharedPreferencesStorageService().getString('session_user_id')) ??
+             'user_guest');
       final repo = SqliteEmergencyRepository();
       await repo.deleteContact(contact.id, userId: userId);
       if (mounted) {
@@ -71,7 +73,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final authUserId = context.read<AuthController>().currentUser?.id;
     final userId = (authUserId != null && authUserId.isNotEmpty)
         ? authUserId
-        : ((await SharedPreferencesStorageService().getString('user_id')) ?? 'user_guest');
+        : ((await SharedPreferencesStorageService().getString('user_id')) ??
+           (await SharedPreferencesStorageService().getString('session_user_id')) ??
+           'user_guest');
     final repo = SqliteEmergencyRepository();
     await repo.setPrimaryContact(contact.id, userId: userId);
     if (mounted) {

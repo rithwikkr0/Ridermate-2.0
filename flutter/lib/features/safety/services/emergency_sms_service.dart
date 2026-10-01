@@ -71,7 +71,11 @@ class EmergencySmsService {
     }
 
     // Extract digits only for WhatsApp (E.164 without '+')
-    final waDigits = normalized.replaceAll(RegExp(r'\D'), '');
+    var waDigits = normalized.replaceAll(RegExp(r'\D'), '');
+    // Ensure Indian numbers have 91 country code prefix for WhatsApp
+    if (waDigits.length == 10) {
+      waDigits = '91$waDigits';
+    }
     if (waDigits.length < 7) {
       return Result.failure(
         const ValidationError('Invalid emergency phone number for WhatsApp'),
@@ -80,6 +84,7 @@ class EmergencySmsService {
 
     final encodedMsg = Uri.encodeComponent(message);
     final Uri waUri = Uri.parse('whatsapp://send?phone=$waDigits&text=$encodedMsg');
+    final Uri waMeUri = Uri.parse('https://wa.me/$waDigits?text=$encodedMsg');
 
     try {
       final canLaunch = await canLaunchUrl(waUri);
@@ -99,6 +104,16 @@ class EmergencySmsService {
       if (launched) {
         return Result.success(true);
       }
+
+      // Fallback to wa.me if custom scheme does not launch
+      try {
+        final fallbackLaunched = await launchUrl(
+          waMeUri,
+          mode: LaunchMode.externalNonBrowserApplication,
+        );
+        if (fallbackLaunched) return Result.success(true);
+      } catch (_) {}
+
       return Result.failure(const UnknownError('Failed to open WhatsApp'));
     } catch (e) {
       return Result.failure(

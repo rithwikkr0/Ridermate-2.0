@@ -42,7 +42,11 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.contact?.name ?? '');
-    _phoneController = TextEditingController(text: widget.contact?.phoneNumber ?? '');
+    _phoneController = TextEditingController(
+      text: widget.contact?.phoneNumber.isNotEmpty == true
+          ? widget.contact!.phoneNumber
+          : '+91 ',
+    );
     _selectedRelationship = widget.contact?.relationship ?? 'Parent';
     if (!_relationships.contains(_selectedRelationship)) {
       _selectedRelationship = 'Other';
@@ -64,7 +68,9 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
     final authUserId = context.read<AuthController>().currentUser?.id;
     final userId = (authUserId != null && authUserId.isNotEmpty)
         ? authUserId
-        : ((await SharedPreferencesStorageService().getString('user_id')) ?? 'user_guest');
+        : ((await SharedPreferencesStorageService().getString('user_id')) ??
+           (await SharedPreferencesStorageService().getString('session_user_id')) ??
+           'user_guest');
     final repo = SqliteEmergencyRepository();
 
     final contact = EmergencyContact(
@@ -83,7 +89,7 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
 
     if (mounted) {
       if (res.isSuccess) {
-        context.read<SosController>().loadContacts();
+        context.read<SosController>().refreshForUser(userId);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(widget.contact == null ? 'Contact Added' : 'Contact Updated'),

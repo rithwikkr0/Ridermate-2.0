@@ -22,6 +22,7 @@ class SharedPreferencesSessionService implements SessionService {
     await storage.setString(_keyAccessToken, accessToken);
     await storage.setString(_keyRefreshToken, refreshToken);
     await storage.setString(_keyUserId, userId);
+    await storage.setString('user_id', userId);
   }
 
   @override
@@ -29,12 +30,14 @@ class SharedPreferencesSessionService implements SessionService {
       storage.getString(_keyAccessToken);
 
   @override
-  Future<String?> getUserId() async => storage.getString(_keyUserId);
+  Future<String?> getUserId() async =>
+      (await storage.getString(_keyUserId)) ?? (await storage.getString('user_id'));
 
   @override
   Future<void> clearSession() async {
     await storage.remove(_keyAccessToken);
     await storage.remove(_keyRefreshToken);
     await storage.remove(_keyUserId);
+    await storage.remove('user_id');
   }
 }

@@ -309,7 +309,11 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                             icon: const Icon(Icons.phone_in_talk, size: 16),
-                            label: const Text('Call 112', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            label: Text(
+                              primary != null ? 'Call ${primary.name}' : 'Call 112',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                             onPressed: () => sosController.dispatchCallOnly(),
                           ),
                         ),

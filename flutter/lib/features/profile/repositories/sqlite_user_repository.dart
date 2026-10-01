@@ -119,8 +119,8 @@ class SqliteUserRepository implements UserRepository {
       emergencyContacts: await _loadContacts(),
       vehicles: await _loadVehicles(),
       preferences: prefs,
-      createdAt: DateTime.parse(row['created_at'] as String),
-      updatedAt: DateTime.parse(row['updated_at'] as String),
+      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(row['updated_at']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 

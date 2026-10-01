@@ -9,6 +9,8 @@ import '../../../core/services/database_service.dart';
 import '../controllers/auth_controller.dart';
 import '../../profile/controllers/profile_controller.dart';
 import '../../profile/repositories/sqlite_user_repository.dart';
+import '../../safety/controllers/sos_controller.dart';
+import '../../../core/services/community_data_seeder.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -43,7 +45,12 @@ class _SplashScreenState extends State<SplashScreen> {
       profileController.updateRepository(
         SqliteUserRepository(DatabaseService.instance, userId: userId),
       );
-      context.go(AppRoutes.home);
+      context.read<SosController>().refreshForUser(
+        userId,
+        userName: authController.currentUser?.fullName,
+      );
+      await CommunityDataSeeder.seedAll(currentUserId: userId);
+      if (mounted) context.go(AppRoutes.home);
     } else {
       context.go(AppRoutes.onboarding);
     }

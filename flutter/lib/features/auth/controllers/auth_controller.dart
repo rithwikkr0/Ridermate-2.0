@@ -39,7 +39,7 @@ class AuthController extends BaseController {
       final userId = await sessionService.getUserId();
       final token = await sessionService.getAccessToken();
 
-      if (userId == null || userId.isEmpty || token == null || token.isEmpty) {
+      if (userId == null || userId.isEmpty) {
         stateModel = AuthState.unauthenticated();
         setState(ViewState.initial);
         return;
@@ -53,15 +53,16 @@ class AuthController extends BaseController {
         );
         final result = await repo.getCurrentUser();
         if (result.isSuccess && result.dataOrNull != null) {
-          stateModel = AuthState.loggedIn(result.dataOrNull!, token);
+          final effectiveToken = (token != null && token.isNotEmpty)
+              ? token
+              : _generateToken(userId);
+          stateModel = AuthState.loggedIn(result.dataOrNull!, effectiveToken);
           onUserChanged?.call(userId);
           setState(ViewState.success);
           return;
         }
       }
 
-      // Session exists but user not loadable — clear it safely
-      await sessionService.clearSession();
       stateModel = AuthState.unauthenticated();
       setState(ViewState.initial);
     } catch (_) {

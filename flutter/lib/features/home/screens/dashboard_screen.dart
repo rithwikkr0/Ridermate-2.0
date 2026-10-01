@@ -483,10 +483,11 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 FloatingActionButton(
+                  key: const ValueKey('home_sos_button'),
                   heroTag: 'sos_fab',
                   backgroundColor: AppColors.error,
                   elevation: 6,
-                  onPressed: () => context.push(AppRoutes.sos),
+                  onPressed: () => context.push(AppRoutes.safety),
                   child: const Icon(Icons.sos, color: Colors.white, size: 28),
                 ),
               ],

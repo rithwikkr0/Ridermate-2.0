@@ -29,8 +29,7 @@ class EmergencyMessageBuilder {
     if (hasValidGps) {
       final latStr = latitude.toStringAsFixed(6);
       final lngStr = longitude.toStringAsFixed(6);
-      locationSection =
-          'https://maps.google.com/?q=$latStr,$lngStr\nCoordinates: $latStr, $lngStr';
+      locationSection = 'https://maps.google.com/?q=$latStr,$lngStr';
     } else {
       locationSection = 'Location unavailable';
     }
@@ -44,7 +43,7 @@ class EmergencyMessageBuilder {
 
 Rider: $resolvedRiderName
 
-I may need emergency assistance.
+I need emergency assistance.
 
 Location:
 $locationSection
