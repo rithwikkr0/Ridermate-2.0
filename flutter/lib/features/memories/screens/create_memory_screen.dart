@@ -251,6 +251,15 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                         children: [
                           Row(
                             children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: AppColors.circuitOrange.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(Icons.location_on_outlined, size: 20, color: AppColors.circuitOrange),
+                              ),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,48 +270,60 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                               ? '${memoryCtrl.draftLatitude!.toStringAsFixed(4)}, ${memoryCtrl.draftLongitude!.toStringAsFixed(4)}'
                                               : 'No location selected'),
                                       style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    if (memoryCtrl.draftLatitude != null)
+                                    if (memoryCtrl.draftLatitude != null) ...[
+                                      const SizedBox(height: 2),
                                       Text(
                                         'GPS: ${memoryCtrl.draftLatitude!.toStringAsFixed(5)}, ${memoryCtrl.draftLongitude!.toStringAsFixed(5)}',
                                         style: AppTextStyles.labelCapsSm(
                                             color: AppColors.circuitOrange),
                                       ),
+                                    ],
                                   ],
                                 ),
                               ),
-                              ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.surfaceContainerHigh,
-                                  foregroundColor: AppColors.circuitOrange,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    side: BorderSide(color: AppColors.glassBorder),
-                                  ),
-                                ),
-                                icon: memoryCtrl.isLocating
-                                    ? const SizedBox(
-                                        width: 14,
-                                        height: 14,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppColors.circuitOrange,
-                                        ),
-                                      )
-                                    : const Icon(Icons.my_location, size: 16),
-                                label: Text(memoryCtrl.isLocating ? 'Locating...' : 'Use Current Location'),
-                                onPressed: memoryCtrl.isLocating
-                                    ? null
-                                    : () async {
-                                        await memoryCtrl.fetchCurrentLocation();
-                                        if (memoryCtrl.draftLocationName != null) {
-                                          _locationNameController.text =
-                                              memoryCtrl.draftLocationName!;
-                                        }
-                                      },
-                              ),
                             ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.surfaceContainerHigh,
+                                foregroundColor: AppColors.circuitOrange,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  side: BorderSide(color: AppColors.glassBorder),
+                                ),
+                              ),
+                              icon: memoryCtrl.isLocating
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.circuitOrange,
+                                      ),
+                                    )
+                                  : const Icon(Icons.my_location, size: 18),
+                              label: Text(
+                                memoryCtrl.isLocating ? 'Locating...' : 'Use Current Location',
+                                style: AppTextStyles.buttonSm(color: AppColors.circuitOrange),
+                              ),
+                              onPressed: memoryCtrl.isLocating
+                                  ? null
+                                  : () async {
+                                      await memoryCtrl.fetchCurrentLocation();
+                                      if (memoryCtrl.draftLocationName != null) {
+                                        _locationNameController.text =
+                                            memoryCtrl.draftLocationName!;
+                                      }
+                                    },
+                            ),
                           ),
                           const SizedBox(height: 12),
                           RmTextField(

@@ -7,6 +7,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/date_formatters.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../controllers/community_controller.dart';
 import '../models/post_model.dart';
@@ -100,12 +101,15 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.circuitOrange,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.edit_note, size: 22),
-        label: const Text('POST', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
-        onPressed: _openCreatePost,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 84),
+        child: FloatingActionButton.extended(
+          backgroundColor: AppColors.circuitOrange,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.edit_note, size: 22),
+          label: const Text('POST', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
+          onPressed: _openCreatePost,
+        ),
       ),
       body: Stack(
         children: [
@@ -291,7 +295,7 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.marginMobile, 0, AppSpacing.marginMobile, 80),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.marginMobile, 0, AppSpacing.marginMobile, 120),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
@@ -599,6 +603,6 @@ class _SocialFeedScreenState extends State<SocialFeedScreen> {
     if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
     if (diff.inHours < 24) return '${diff.inHours}h ago';
     if (diff.inDays < 7) return '${diff.inDays}d ago';
-    return '${dt.day}/${dt.month}/${dt.year}';
+    return DateFormatters.formatDate(dt);
   }
 }

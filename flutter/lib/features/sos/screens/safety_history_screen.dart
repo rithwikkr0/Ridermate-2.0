@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/utils/date_formatters.dart';
 import '../../../core/services/shared_preferences_storage_service.dart';
 import '../../safety/models/sos_event_model.dart';
 import '../../safety/repositories/emergency_repository.dart';
@@ -152,7 +153,7 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
     }
 
     final localTime = event.startedAt.toLocal();
-    final dateStr = '${localTime.day}/${localTime.month}/${localTime.year} at ${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}';
+    final dateStr = DateFormatters.formatDateTime(localTime);
 
     return GlassCard(
       child: Padding(

@@ -199,17 +199,20 @@ class _SquadsCommunityScreenState extends State<SquadsCommunityScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.circuitOrange,
-        onPressed: _showCreateSquadDialog,
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: Text('Create Squad', style: AppTextStyles.buttonSm(color: Colors.white)),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 84),
+        child: FloatingActionButton.extended(
+          backgroundColor: AppColors.circuitOrange,
+          onPressed: _showCreateSquadDialog,
+          icon: const Icon(Icons.add, color: Colors.white),
+          label: Text('Create Squad', style: AppTextStyles.buttonSm(color: Colors.white)),
+        ),
       ),
       body: RefreshIndicator(
         color: AppColors.circuitOrange,
         onRefresh: () => community.loadSquads(),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.marginMobile, AppSpacing.md, AppSpacing.marginMobile, 100),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.marginMobile, AppSpacing.md, AppSpacing.marginMobile, 130),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

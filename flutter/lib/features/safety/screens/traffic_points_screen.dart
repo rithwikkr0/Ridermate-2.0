@@ -236,9 +236,11 @@ class _TrafficPointsScreenState extends State<TrafficPointsScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+          Expanded(
+            child: Text(label, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+          ),
+          const SizedBox(width: AppSpacing.sm),
           Text(points, style: AppTextStyles.statLabel(color: color)),
         ],
       ),

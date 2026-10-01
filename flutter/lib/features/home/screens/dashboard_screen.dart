@@ -14,6 +14,7 @@ import '../../../core/widgets/real_map_view.dart';
 import '../../../core/widgets/rm_scroll_body.dart';
 import '../../../core/constants/mock_data.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/date_formatters.dart';
 
 import '../../profile/controllers/profile_controller.dart';
 import '../../ai/controllers/ai_controller.dart';
@@ -42,7 +43,7 @@ class DashboardScreen extends StatelessWidget {
       const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       return weekdays[dt.weekday - 1];
     }
-    return '${dt.day}/${dt.month}/${dt.year}';
+    return DateFormatters.formatDate(dt);
   }
 
   RideModel _toRideModel(RideEngineModel r) {
@@ -563,7 +564,7 @@ class DashboardScreen extends StatelessWidget {
           // ── Dual Floating Action Buttons: RiderMate AI & SOS Emergency ──────
           Positioned(
             right: AppSpacing.marginMobile,
-            bottom: 95,
+            bottom: AppSpacing.bottomNavBottom + AppSpacing.bottomNavHeight + 12,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -578,7 +579,7 @@ class DashboardScreen extends StatelessWidget {
                 FloatingActionButton(
                   key: const ValueKey('home_sos_button'),
                   heroTag: 'sos_fab',
-                  backgroundColor: AppColors.error,
+                  backgroundColor: AppColors.sosRed,
                   elevation: 6,
                   onPressed: () => context.push(AppRoutes.safety),
                   child: const Icon(Icons.sos, color: Colors.white, size: 28),

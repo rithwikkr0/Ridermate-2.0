@@ -42,13 +42,16 @@ class _JournalDashboardScreenState extends State<JournalDashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.circuitOrange,
-        onPressed: () {
-          memoryCtrl.resetDraft();
-          context.push(AppRoutes.createMemory);
-        },
-        child: const Icon(Icons.add_a_photo, color: Colors.white),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 84),
+        child: FloatingActionButton(
+          backgroundColor: AppColors.circuitOrange,
+          onPressed: () {
+            memoryCtrl.resetDraft();
+            context.push(AppRoutes.createMemory);
+          },
+          child: const Icon(Icons.add_a_photo, color: Colors.white),
+        ),
       ),
       body: Stack(
         children: [

@@ -2,6 +2,7 @@ import 'dart:async';
 import '../../../core/models/ride_point_model.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/utils/geo_utils.dart';
+import '../../../core/utils/date_formatters.dart';
 import '../../../providers/base_controller.dart';
 import '../models/ride_engine_model.dart';
 import '../models/route_model.dart';
@@ -518,9 +519,7 @@ class RideController extends BaseController {
   }
 
   String _formatDateTime(DateTime dt) {
-    final local = dt.toLocal();
-    return '${local.day}/${local.month}/${local.year} '
-        '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+    return DateFormatters.formatDateTime(dt);
   }
 
   @override

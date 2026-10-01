@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/errors/result.dart';
 import '../../../core/services/database_service.dart';
+import '../../../core/utils/date_formatters.dart';
 import '../models/garage_models.dart';
 import 'garage_repository.dart';
 export 'garage_repository.dart';
@@ -231,7 +232,7 @@ class SqliteGarageRepository implements GarageRepository {
             title: 'Service Due (${v.brand} ${v.model})',
             description: v.serviceKmRemaining <= 0
                 ? 'Scheduled service interval reached (${v.odometerKm.toStringAsFixed(0)} km).'
-                : 'Service due on ${v.calculatedNextServiceDate.day}/${v.calculatedNextServiceDate.month}/${v.calculatedNextServiceDate.year}',
+                : 'Service due on ${DateFormatters.formatDate(v.calculatedNextServiceDate)}',
             dueDate: v.calculatedNextServiceDate,
             isOverdue: DateTime.now().isAfter(v.calculatedNextServiceDate),
             category: 'service',

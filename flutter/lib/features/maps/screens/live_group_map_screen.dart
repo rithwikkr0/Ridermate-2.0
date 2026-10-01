@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/real_map_view.dart';
+import '../../../core/utils/date_formatters.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../community/controllers/community_controller.dart';
 import '../../community/models/friend_model.dart';
@@ -87,6 +88,9 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
         builder: (context, setModalState) => BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
           child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(ctx).size.height * 0.85,
+            ),
             padding: EdgeInsets.only(
               left: AppSpacing.marginMobile,
               right: AppSpacing.marginMobile,
@@ -299,18 +303,7 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
   }
 
   String _formatDateTime(DateTime dt) {
-    final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
-    final hour = dt.hour == 0
-        ? 12
-        : dt.hour > 12
-            ? dt.hour - 12
-            : dt.hour;
-    final min = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour < 12 ? 'AM' : 'PM';
-    return '${dt.day} ${months[dt.month - 1]} ${dt.year}  $hour:$min $period';
+    return DateFormatters.formatDateTime(dt);
   }
 
   // ── Map Markers ───────────────────────────────────────────────────────────
@@ -485,21 +478,28 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              activeRide != null
-                                  ? activeRide.title.toUpperCase()
-                                  : 'NO ACTIVE GROUP RIDE',
-                              style: AppTextStyles.labelCaps(
-                                  color: AppColors.circuitOrange),
+                            Expanded(
+                              child: Text(
+                                activeRide != null
+                                    ? activeRide.title.toUpperCase()
+                                    : 'NO ACTIVE GROUP RIDE',
+                                style: AppTextStyles.labelCaps(
+                                    color: AppColors.circuitOrange),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            if (activeRide != null)
+                            if (activeRide != null) ...[
+                              const SizedBox(width: AppSpacing.sm),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
                                     'LOCATION SHARING',
                                     style: AppTextStyles.labelCapsSm(
                                         color: AppColors.onSurfaceVariant),
                                   ),
+                                  const SizedBox(width: 4),
                                   Switch(
                                     value: _groupController.isLocationSharingEnabled,
                                     activeThumbColor: AppColors.circuitOrange,
@@ -508,6 +508,7 @@ class _LiveGroupMapScreenState extends State<LiveGroupMapScreen> {
                                   ),
                                 ],
                               ),
+                            ],
                           ],
                         ),
                         const SizedBox(height: AppSpacing.sm),

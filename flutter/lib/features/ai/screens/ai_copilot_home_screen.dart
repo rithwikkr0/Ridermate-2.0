@@ -9,7 +9,6 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/ai_chat_bubble.dart';
 import '../../../core/widgets/rm_scroll_body.dart';
-import '../../../core/widgets/rm_nav_controller.dart';
 import '../../../core/router/app_router.dart';
 import '../../../providers/base_controller.dart';
 import '../controllers/ai_controller.dart';
@@ -125,20 +124,23 @@ class _AiCopilotHomeScreenState extends State<AiCopilotHomeScreen> {
               ),
             ),
           ),
-          RmScrollBody(
-            child: SafeArea(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.marginMobile,
-                  AppSpacing.sm,
-                  AppSpacing.marginMobile,
-                  140, // Bottom clearance for input bar
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: RmScrollBody(
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.marginMobile,
+                        AppSpacing.sm,
+                        AppSpacing.marginMobile,
+                        AppSpacing.md,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                     // AI Status & Prompt Chips
                     Text('HIGH-PRECISION RIDING INTELLIGENCE',
                         style: AppTextStyles.labelCaps(color: AppColors.circuitOrange))
@@ -298,81 +300,68 @@ class _AiCopilotHomeScreenState extends State<AiCopilotHomeScreen> {
             ),
           ),
 
-          // Bottom Input Bar
-          Builder(
-            builder: (context) {
-              final isNavVisible = RmNavScope.maybeOf(context)?.visible ?? true;
-              return AnimatedPositioned(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOut,
-                bottom: isNavVisible ? 85 : 0,
-                left: 0,
-                right: 0,
-                child: ClipRRect(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.marginMobile,
-                        vertical: AppSpacing.md,
-                      ),
-                      color: AppColors.surfaceDark.withValues(alpha: 0.7),
-                      child: SafeArea(
-                        top: false,
-                        bottom: !isNavVisible,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceContainerHigh,
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: AppColors.glassBorder),
-                                ),
-                                child: TextField(
-                                  controller: _textController,
-                                  style: AppTextStyles.bodyMd(color: AppColors.onSurface),
-                                  decoration: InputDecoration(
-                                    hintText: 'Ask RiderMate AI anything...',
-                                    hintStyle: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
-                                    border: InputBorder.none,
-                                  ),
-                                  onSubmitted: (_) => _sendMessage(),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            GestureDetector(
-                              onTap: () => _sendMessage(),
-                              child: Container(
-                                width: 50,
-                                height: 50,
-                                decoration: const BoxDecoration(
-                                  gradient: AppColors.orangeGradient,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Color(0x66FF6B00),
-                                      blurRadius: 12,
-                                      offset: Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: const Icon(Icons.send_rounded, color: Colors.white, size: 22),
-                              ),
-                            ),
-                          ],
+          // Pinned Bottom Input Bar (always above keyboard)
+          ClipRRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.marginMobile,
+                  vertical: AppSpacing.sm,
+                ),
+                color: AppColors.surfaceDark.withValues(alpha: 0.85),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: AppColors.glassBorder),
+                        ),
+                        child: TextField(
+                          controller: _textController,
+                          style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+                          decoration: InputDecoration(
+                            hintText: 'Ask RiderMate AI anything...',
+                            hintStyle: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                            border: InputBorder.none,
+                          ),
+                          onSubmitted: (_) => _sendMessage(),
                         ),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: AppSpacing.sm),
+                    GestureDetector(
+                      onTap: () => _sendMessage(),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: const BoxDecoration(
+                          gradient: AppColors.orangeGradient,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x66FF6B00),
+                              blurRadius: 12,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.send_rounded, color: Colors.white, size: 22),
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ],
       ),
+    ),
+  ],
+),
     );
   }
 

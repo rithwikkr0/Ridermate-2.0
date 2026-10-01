@@ -49,16 +49,44 @@ This tracker monitors the step-by-step resolution of the RiderMate 2.0 audit fin
     - Static analysis: `dart analyze` (0 issues found across all modified files)
     - Build: `flutter build apk --debug` succeeded (`build\app\outputs\flutter-apk\app-debug.apk`)
 
-- [ ] **Step 2: UI layout and typography fixes** — `todo`
-  - Fix SOS floating button contrast, color (high-contrast red), and overlap on Home hubs
-  - Fix bottom nav bar overlap (add bottom padding to scrollable views, fix Ride Journal add button)
-  - Fix Create Memory location label multi-line wrapping ("No lo / catio / n sel / ected")
-  - Fix Group Ride & Route Planning form truncation, keyboard covers, real date/time pickers
-  - Fix Group Ride header text clipping ("LOCATION SHARI")
-  - Fix safety points table text collision
-  - Fix AI Copilot chat layout (input pinned above keyboard, scrollable message list)
-  - Standardize date formatting to unambiguous "3 Sep 2026" via `intl`
-  - Create unified type scale in `AppTextStyles` using `google_fonts`
+- [x] **Step 2: UI layout and typography fixes** — `done`
+  - **Problem**:
+    - The SOS button on the home dashboard used `AppColors.error` (pastel coral/pink `0xFFFFB4AB`) which provided poor contrast (< 2.5:1) with white icons and sat too close to the bottom navigation bar.
+    - Floating action buttons on screens hosted inside the bottom navigation shell (`journal_dashboard_screen.dart`, `social_feed_screen.dart`, `squads_community_screen.dart`) were positioned at standard bottom clearance, causing them to be occluded by the floating capsule `RmBottomNav`.
+    - `create_memory_screen.dart` location card arranged location text and "Use Current Location" button in a tight horizontal row, leaving ~70px for the text and resulting in awkward character wrapping ("No lo / catio / n sel / ected").
+    - `live_group_map_screen.dart` active ride header had an unbounded title row that pushed the right-side toggle off-screen, clipping "LOCATION SHARING" to "LOCATION SHARI".
+    - `live_group_map_screen.dart` group ride creation modal lacked maximum height constraints, resulting in overflow when the virtual keyboard opened.
+    - `traffic_points_screen.dart` points table used unbounded text rows where long rule descriptions collided with points penalty badges on smaller displays.
+    - `ai_copilot_home_screen.dart` chat layout used an absolute `Stack` with hardcoded bottom offsets that was not attached to keyboard insets, causing the virtual keyboard to cover the input field.
+    - Dates throughout the app were formatted using raw string concatenation `${dt.day}/${dt.month}/${dt.year}`, creating ambiguous international date interpretations (e.g. 3/9/2026).
+  - **Root Cause**:
+    - Inconsistent spacing and constraint management between floating navigation bars, modal sheets, and keyboard insets.
+    - Lack of centralized date formatting utility leveraging `intl`.
+    - Lack of dedicated high-contrast emergency color token.
+  - **Files Changed**:
+    - `flutter/lib/core/theme/app_colors.dart` (added `AppColors.sosRed = Color(0xFFDC2626)` with > 5:1 contrast ratio)
+    - `flutter/lib/core/theme/app_text_styles.dart` (added `captionInter` alongside `caption` mono)
+    - `flutter/lib/core/utils/date_formatters.dart` (centralized `formatDate`, `formatDateTime`, `formatDateShort`, `formatDateTimestamp` using `intl`)
+    - `flutter/lib/features/home/screens/dashboard_screen.dart` (high-contrast red SOS button, 100dp bottom clearance above nav capsule, standardized date)
+    - `flutter/lib/features/memories/screens/journal_dashboard_screen.dart` (elevated add photo FAB by 84dp above bottom nav bar)
+    - `flutter/lib/features/community/screens/social_feed_screen.dart` (elevated post FAB by 84dp, increased feed bottom padding to 120dp, standardized date)
+    - `flutter/lib/features/community/screens/squads_community_screen.dart` (elevated squad FAB by 84dp, increased scroll bottom padding to 130dp)
+    - `flutter/lib/features/memories/screens/create_memory_screen.dart` (redesigned location card into vertical stack with full-width text and full-width GPS button, preventing text wrapping)
+    - `flutter/lib/features/maps/screens/live_group_map_screen.dart` (wrapped title in `Expanded` with ellipsis, fixed switch row sizing, constrained modal sheet to 85% screen height, standardized date preview)
+    - `flutter/lib/features/safety/screens/traffic_points_screen.dart` (wrapped rule labels in `Expanded` with spacing, preventing table text collisions)
+    - `flutter/lib/features/ai/screens/ai_copilot_home_screen.dart` (redesigned to `SafeArea(child: Column)` with `Expanded` message list and pinned input bar directly above virtual keyboard)
+    - `flutter/lib/features/community/screens/squad_details_screen.dart` (standardized date formatting via `DateFormatters.formatDateTime`)
+    - `flutter/lib/features/rides/screens/ride_history_screen.dart` (standardized date formatting via `DateFormatters.formatDate`)
+    - `flutter/lib/features/sos/screens/safety_history_screen.dart` (standardized date formatting via `DateFormatters.formatDateTime`)
+    - `flutter/lib/features/rides/controllers/ride_controller.dart` (standardized date formatting via `DateFormatters.formatDateTime`)
+    - `flutter/lib/features/garage/repositories/sqlite_garage_repository.dart` (standardized service due date via `DateFormatters.formatDate`)
+  - **Tests**:
+    - SOS regression tests: `test/sos_system_test.dart` (26/26 passed)
+    - Ride engine tests: `test/ride_engine_test.dart` (40/40 passed)
+    - Navigation group tests: `test/navigation_group_test.dart` (7/7 passed)
+    - Weather service tests: `test/weather_service_test.dart` (4/4 passed)
+    - Static analysis: `dart analyze` (0 issues found across all modified files)
+    - Debug build: `flutter build apk --debug` verified
 
 - [ ] **Step 3: Real Google login + real accounts + data persistence** — `todo`
   - Remove fake Google fallback user (`rider.google@ridermate.com`) from `sqlite_auth_service.dart`

@@ -155,6 +155,12 @@ class AppTextStyles {
   static TextStyle body({Color? color}) => bodyMd(color: color);
   static TextStyle bodyText({Color? color}) => bodyMd(color: color);
   static TextStyle caption({Color? color}) => labelCapsSm(color: color);
+  static TextStyle captionInter({Color? color}) => GoogleFonts.inter(
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w400,
+    color: color,
+  );
   static TextStyle label({Color? color}) => labelCaps(color: color);
   static TextStyle labelStyle({Color? color}) => labelCaps(color: color);
   static TextStyle subtitle({Color? color}) => bodySm(color: color);

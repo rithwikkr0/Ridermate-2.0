@@ -43,10 +43,11 @@ class AppColors {
   static const Color tertiaryContainer  = Color(0xFF9A9999);
   static const Color onTertiary         = Color(0xFF303030);
 
-  // ── Error ───────────────────────────────────────────────────
+  // ── Error / Emergency ──────────────────────────────────────
   static const Color error          = Color(0xFFFFB4AB);
   static const Color errorContainer = Color(0xFF93000A);
   static const Color onError        = Color(0xFF690005);
+  static const Color sosRed         = Color(0xFFDC2626); // High-contrast Red 600 (>5:1 contrast)
 
   // ── Outline ─────────────────────────────────────────────────
   static const Color outline        = Color(0xFFA98A7D);

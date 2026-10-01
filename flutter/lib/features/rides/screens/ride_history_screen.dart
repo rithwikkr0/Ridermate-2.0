@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../controllers/ride_controller.dart';
 import '../../../core/utils/geo_utils.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/date_formatters.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -156,7 +157,7 @@ class RideHistoryScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(ride.title, style: AppTextStyles.statLabel(color: AppColors.onSurface)),
-                                  Text('${ride.startTime.day}/${ride.startTime.month}/${ride.startTime.year}', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                                  Text(DateFormatters.formatDate(ride.startTime), style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
                                 ],
                               ),
                               const SizedBox(height: AppSpacing.sm),
