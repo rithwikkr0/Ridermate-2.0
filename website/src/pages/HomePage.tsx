@@ -10,13 +10,13 @@ export function HomePage() {
       <section className="relative isolate flex min-h-[80vh] items-center justify-center overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 motion-reduce:hidden">
           <Hero3DCanvas />
-          <div className="absolute inset-0 bg-background/65" />
+          <div className="absolute inset-0 z-10 bg-background/65" />
         </div>
         <div className="mx-auto max-w-5xl px-6 pb-16 pt-32 text-center">
           <h1 className="mb-6 text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
             Smart ride safety for <span className="gradient-text">everyday commutes.</span>
           </h1>
-          <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-onSurfaceVariant">
+          <p className="mx-auto mb-8 max-w-2xl text-lg leading-relaxed text-onSurface">
             RiderMate 2.0 is an Android app and optional Bluetooth button for existing motorcycles and scooters.
             Help someone you trust know when you arrive or need help.
           </p>

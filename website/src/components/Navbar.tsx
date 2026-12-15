@@ -32,12 +32,11 @@ export const Navbar: React.FC = () => {
           <Link
             to="/"
             className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-circuitOrange rounded-lg p-1"
-            aria-label="RiderMate 2.0 Home"
           >
             <div className="w-10 h-10 rounded-xl overflow-hidden bg-surface p-0.5 border border-circuitOrange/40 shadow-lg shadow-circuitOrange/25 group-hover:scale-105 transition-transform duration-300">
               <img
                 src="/app_icon.png"
-                alt="RiderMate 2.0 App Icon"
+                alt=""
                 className="w-full h-full object-cover rounded-[8px]"
               />
             </div>
@@ -97,7 +96,7 @@ export const Navbar: React.FC = () => {
           <div className="hidden lg:flex items-center gap-3">
             <Link
               to="/download"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-circuitOrange to-circuitOrangeGlow hover:from-circuitOrangeGlow hover:to-circuitOrange shadow-lg shadow-circuitOrange/30 hover:shadow-circuitOrange/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-background bg-gradient-to-r from-circuitOrange to-circuitOrangeGlow hover:from-circuitOrangeGlow hover:to-circuitOrange shadow-lg shadow-circuitOrange/30 hover:shadow-circuitOrange/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             >
               <Download className="w-4 h-4" />
               <span>{getDownloadButtonLabel()}</span>
@@ -166,7 +165,7 @@ export const Navbar: React.FC = () => {
             <div className="pt-2 border-t border-white/10">
               <a
                 href={getActiveDownloadUrl()}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm text-white bg-circuitOrange shadow-lg shadow-circuitOrange/30"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm text-background bg-circuitOrange shadow-lg shadow-circuitOrange/30"
               >
                 <Download className="w-4 h-4" />
                 <span>{getDownloadButtonLabel()}</span>
