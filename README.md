@@ -4,7 +4,7 @@ RiderMate 2.0 is an Android app and optional low-cost Bluetooth device for exist
 
 [Smart Living Round 1 idea brief](docs/smart-living-idea.md) · [Project website](https://green-coast-00868c100.7.azurestaticapps.net) · [Android download](https://green-coast-00868c100.7.azurestaticapps.net/download)
 
-The Android 2.0.1 release candidate (version code 51530206) adds persistent on-device check-ins and explicit SOS sharing actions. The existing website APK remains 2.0.0 during validation.
+Android 2.0.1 (version code 51530206) adds persistent on-device check-ins and explicit SOS sharing actions. It also fixes ride recovery, plate handling, and onboarding on small screens. [Download the signed APK or read the release notes](https://github.com/rithwikkr0/Ridermate-2.0/releases/tag/v2.0.1).
 
 The Android phone manages contacts, GPS, check-in timing and sharing. The ESP32-C3 bench prototype requests SOS from the paired phone over Bluetooth Low Energy. The core phone experience works without the accessory.
 

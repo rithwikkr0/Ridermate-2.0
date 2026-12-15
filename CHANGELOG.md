@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.1 (51530206) release candidate
+## 2.0.1 (51530206)
 
 - Fixed active-ride recovery during controller shutdown and preserved the rider ID when saving a completed ride.
 - Kept short plates and Bharat Series support, and removed invented RTO records when lookup is unavailable.

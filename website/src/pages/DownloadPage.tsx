@@ -40,7 +40,8 @@ const steps = [
 ];
 
 const features = [
-  'Ride tracking and history',
+  'Ride tracking, recovery, and history',
+  'On-device arrival check-ins',
   'Manual SOS with SMS and WhatsApp handoff',
   'Maps and route information',
   'Group ride controls',
@@ -56,8 +57,7 @@ export const DownloadPage: React.FC = () => {
     setDownloading(true);
     setError(false);
 
-    // Primary: GitHub Release direct asset URL
-    const primaryUrl = downloadConfig.links.githubRelease;
+    const primaryUrl = getActiveDownloadUrl();
     // Fallback: GitHub release page (user can manually click)
     const fallbackUrl = downloadConfig.links.gitHubReleasePage;
 
@@ -95,7 +95,7 @@ export const DownloadPage: React.FC = () => {
           <p className="text-onSurfaceVariant text-lg">
             Public version {downloadConfig.version} · {downloadConfig.apkSizeMB} MB · Free
           </p>
-          <p className="text-sm text-onSurfaceVariant">The Android 2.0.1 candidate is under validation.</p>
+          <p className="text-sm text-onSurfaceVariant">This release adds arrival check-ins and clearer manual SOS sharing.</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">

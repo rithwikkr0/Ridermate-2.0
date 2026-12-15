@@ -6,7 +6,7 @@
 
 Students, daily commuters, delivery riders, and solo riders on motorcycles or scooters often have to remember to message someone when a ride ends. A delayed arrival may go unnoticed, and reaching for a phone to ask for help can be difficult. RiderMate gives riders a way to check in and to share their location with someone they trust.
 
-## Rider journey in the Android 2.0.1 release candidate
+## Rider journey in Android 2.0.1
 
 1. **Set an arrival check-in.** Choose a trusted contact and ETA. The app stores the check-in on the phone and restores it after restart. The rider can confirm arrival, extend the ETA, or cancel. The app shows an overdue check-in when running or on reopen. After a five-minute grace period the rider can open a manual missed-check-in draft. Automatic remote escalation needs an authorized delivery provider.
 2. **Trigger manual SOS.** The home and Safety Center entries share a configurable countdown. Choose a channel after the countdown or open the options immediately.
@@ -24,7 +24,7 @@ Students, daily commuters, delivery riders, and solo riders on motorcycles or sc
 
 ## Optional handlebar button (bench prototype)
 
-Fit a low-cost ESP32-C3 accessory to an existing motorcycle or scooter. The bench version uses Bluetooth Low Energy (BLE), a glove-friendly SOS button, and a status light. An optional motion sensor is planned for later evaluation. The paired Android phone receives the request, acknowledges it back to the device, and handles GPS and sharing. The light should distinguish a paired device, a request acknowledged by the phone, and a disconnected device. The Android candidate and ESP32-C3 bench firmware implement the protocol. Validate pairing, connection loss, acknowledgement and reconnection on physical hardware. The core phone experience works independently of the accessory.
+Fit a low-cost ESP32-C3 accessory to an existing motorcycle or scooter. The bench version uses Bluetooth Low Energy (BLE), a glove-friendly SOS button, and a status light. An optional motion sensor is planned for later evaluation. The paired Android phone receives the request, acknowledges it back to the device, and handles GPS and sharing. The light should distinguish a paired device, a request acknowledged by the phone, and a disconnected device. The Android app and ESP32-C3 bench firmware implement the protocol. Validate pairing, connection loss, acknowledgement and reconnection on physical hardware. The core phone experience works independently of the accessory.
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ Compare a simple rules baseline with a lightweight on-device model using phone a
 
 RiderMate 2.0 is an Android safety companion and optional Bluetooth button for existing motorcycles and scooters. It helps students, commuters, delivery riders, and solo riders check in when they arrive or reach someone they trust.
 
-In the Android 2.0.1 release candidate, a rider can choose a trusted contact and set an expected arrival time. The phone keeps the check-in after an app restart and lets the rider confirm arrival, extend the time, or cancel. An overdue check-in prompts the rider while the app is running or when it reopens. After a grace period, the rider can open a missed-check-in SMS draft. Automatic contact alerts require an authorized delivery provider.
+In Android 2.0.1, a rider can choose a trusted contact and set an expected arrival time. The phone keeps the check-in after an app restart and lets the rider confirm arrival, extend the time, or cancel. An overdue check-in prompts the rider while the app is running or when it reopens. After a grace period, the rider can open a missed-check-in SMS draft. Automatic contact alerts require an authorized delivery provider.
 
 Manual SOS prepares a Maps pin when a fix is available, labels a recent last-known fix with its capture time, and offers separate SMS, WhatsApp, and dialer actions. The rider completes sending or calling in the external app. Supporting features include ride tracking, navigation, ride insights, community, and the digital garage.
 

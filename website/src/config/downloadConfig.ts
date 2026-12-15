@@ -38,17 +38,17 @@ export const downloadConfig: DownloadConfig = {
   releaseDate: androidDistribution.releaseDate,
   apkSizeMB: Math.round(androidDistribution.sizeBytes / 1024 / 1024 * 10) / 10,
   sha256Checksum: androidDistribution.sha256.toUpperCase(),
-  minAndroidVersion: "Android 8.0 (Oreo) or higher",
+  minAndroidVersion: "Android 7.0 (API 24) or higher",
   
   // Hosted direct on the website
   activeDistribution: 'direct_apk',
 
   links: {
-    githubRelease: "/downloads/RiderMate-2.0.apk",
+    githubRelease: androidDistribution.sourceUrl,
     playStore: "https://play.google.com/store/apps/details?id=com.ridermate.ridermate",
     directApk: "/downloads/RiderMate-2.0.apk",
     gitHubRepo: "https://github.com/rithwikkr0/Ridermate-2.0",
-    gitHubReleasePage: "https://github.com/rithwikkr0/Ridermate-2.0/releases",
+    gitHubReleasePage: "https://github.com/rithwikkr0/Ridermate-2.0/releases/tag/" + androidDistribution.releaseTag,
   },
 
   referralBaseUrl: "https://green-coast-00868c100.7.azurestaticapps.net/join",

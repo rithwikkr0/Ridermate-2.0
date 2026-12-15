@@ -30,8 +30,7 @@ The RiderMate website is a high-performance single-page web portal designed to s
 
 ## 3. Single-Config Switch: GitHub Release ➔ Google Play Store
 
-All download URLs and distribution behaviors are controlled by a single configuration file:  
-**`website/src/config/downloadConfig.ts`**
+Release version, build number, asset source, size, and SHA-256 come from `website/src/config/androidDistribution.json`.
 
 The active distribution is the same-origin APK at `/downloads/RiderMate-2.0.apk`.
 
@@ -49,4 +48,4 @@ Checks deployed route and image responses and the public APK checksum. Pass a pr
 
 GitHub Actions builds from `website/` and deploys `website/dist/` to Azure Static Web Apps. Pushes to `main` deploy production. Pull requests to `main` deploy previews. Vite copies `website/public/staticwebapp.config.json` into the artifact for direct route access.
 
-The deployment job includes the existing production APK at its original path and validates its SHA-256 before uploading. Update the pinned checksum in the workflow and the download page metadata together when replacing the APK.
+The deployment job downloads the published GitHub release asset and verifies the manifest SHA-256 before uploading. The Azure download keeps its original path. For a new version, validate the signed APK, publish the release asset, update the manifest, and verify the preview download before merging.
