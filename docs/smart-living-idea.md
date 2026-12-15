@@ -14,17 +14,17 @@ Students, daily commuters, delivery riders, and solo riders on motorcycles or sc
 
 | Wider app feature | Status for Round 1 |
 | --- | --- |
-| Ride tracking and history | Implemented, runtime unverified. Ride recording and history screens exist. |
+| Ride tracking and history | Implemented, runtime unverified. The Android app can recover a persisted ride after reopening. |
 | Route information | Implemented, runtime unverified. Maps and routing code exist. |
 | Road hazard information | Planned. Validate collection and display of actionable road reports. |
 | Group rides | Implemented, runtime unverified. Group ride models and controller exist. |
 | Nearby assistance | Planned. Validate reliable local assistance listings. |
 | Ride insights | Implemented, runtime unverified. Ride summaries and insights screens exist. |
-| Digital garage | Vehicle records and service reminders are implemented, runtime unverified. Document expiry reminders are planned. |
+| Digital garage | The garage supports manual vehicle records and service reminders. Document expiry reminders are planned. |
 
 ## Optional handlebar button (bench prototype)
 
-Fit a low-cost ESP32-C3 accessory to an existing motorcycle or scooter. It includes Bluetooth Low Energy (BLE), a motion sensor, a glove-friendly SOS button, and a status light. The paired Android phone receives the request, acknowledges it back to the device, and handles GPS and sharing. The light should distinguish a paired device, a request acknowledged by the phone, and a disconnected device. The Android candidate and ESP32-C3 bench firmware implement the protocol. Validate pairing, connection loss, acknowledgement and reconnection on physical hardware. The core phone experience works independently of the accessory.
+Fit a low-cost ESP32-C3 accessory to an existing motorcycle or scooter. The bench version uses Bluetooth Low Energy (BLE), a glove-friendly SOS button, and a status light. An optional motion sensor is planned for later evaluation. The paired Android phone receives the request, acknowledges it back to the device, and handles GPS and sharing. The light should distinguish a paired device, a request acknowledged by the phone, and a disconnected device. The Android candidate and ESP32-C3 bench firmware implement the protocol. Validate pairing, connection loss, acknowledgement and reconnection on physical hardware. The core phone experience works independently of the accessory.
 
 ```mermaid
 flowchart LR
@@ -39,7 +39,7 @@ flowchart LR
 
 Compare a simple rules baseline with a lightweight on-device model using phone acceleration, rotation and GPS speed changes, with optional motion readings from the bike. Use safe recordings and bench tests to check whether the models distinguish ordinary road jolts from events that warrant a check-in. Measure false prompts per riding hour and the proportion of labelled test events missed. A suspected event would prompt the rider and show a cancellation countdown before any contact escalation. The existing experimental crash heuristics do not establish real-world detection accuracy.
 
-## Failure handling to prototype
+## Failure handling and field checks
 
 - **No fresh fix or location permission.** Allow an alert without a location. If a last-known fix is available, show its timestamp and label it as last known.
 - **Phone offline or sharing unavailable.** Show whether a draft opened or a send failed, and offer a retry when possible. Remote alerts depend on the phone being available, permissions, and connectivity.

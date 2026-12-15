@@ -4,29 +4,29 @@ const riderActions = [
   {
     icon: Clock3,
     title: 'Set an arrival check-in',
-    status: 'Android 2.0.1 candidate · On-device',
-    body: 'Pick a trusted contact and expected arrival time. Confirm arrival, extend, or cancel. If you miss the check-in, the app prompts you and offers a manual SMS draft after a grace period.',
+    status: 'Android 2.0.1 · On-device',
+    body: 'Pick a trusted contact and expected arrival time. Confirm arrival, extend, or cancel. If you miss your ETA, the app prompts you and offers a missed-check-in SMS draft after five minutes.',
   },
   {
     icon: BellRing,
     title: 'Trigger SOS',
-    status: 'Android 2.0.1 candidate · Device verification pending',
-    body: 'Start manual SOS from the app. The source includes a cancellable countdown and uses a saved emergency contact.',
+    status: 'Android 2.0.1 · Rider-confirmed',
+    body: 'Start from Home or Safety Center, cancel during the countdown, or open the sharing options immediately.',
   },
   {
     icon: MapPin,
     title: 'Share your location',
-    status: 'Android 2.0.1 candidate · Device verification pending',
-    body: 'When coordinates are available, RiderMate prepares a map link. SMS opens a draft and WhatsApp opens a prefilled link for you to send.',
+    status: 'Android 2.0.1 · Rider-confirmed',
+    body: 'When coordinates are available, RiderMate prepares a map link. Choose an SMS draft, a WhatsApp chat, or the dialer. You complete the action in the external app.',
   },
 ];
 
 const widerApp = [
-  ['Ride tracking and history', 'Implemented · Runtime unverified'],
+  ['Ride tracking and history', 'Resume an active ride after reopening the app'],
   ['Maps and route information', 'Implemented · Runtime unverified'],
   ['Group ride controls', 'Implemented · Runtime unverified'],
   ['Ride summaries and insights', 'Implemented · Runtime unverified'],
-  ['Digital garage and service reminders', 'Implemented · Runtime unverified'],
+  ['Digital garage and service reminders', 'Enter your vehicle details and track maintenance'],
   ['Road hazards, nearby assistance and document reminders', 'Planned'],
 ];
 
@@ -67,10 +67,10 @@ export function AppDeviceRoadmap() {
           <p className="mb-2 text-sm font-semibold text-circuitOrange">Bench prototype · Physical validation pending</p>
           <h2 id="ble-device" className="mb-3 text-2xl font-bold">An optional handlebar SOS button</h2>
           <p className="leading-relaxed text-onSurfaceVariant">
-            The low-cost design pairs an ESP32-C3 over Bluetooth Low Energy and adds a motion sensor,
+            The bench design pairs an ESP32-C3 over Bluetooth Low Energy and uses
             a glove-friendly button, and a status light. A press requests SOS from the paired phone,
             which supplies GPS and connectivity. The phone experience works on its own.
-            The candidate provides pairing, button acknowledgement, a disconnected state, and manual reconnection. Physical testing is pending.
+            The Android app provides pairing, button acknowledgement, a disconnected state, and manual reconnection. Physical testing is pending.
           </p>
         </section>
         <section className="glass rounded-2xl p-6" aria-labelledby="motion-ai">
@@ -84,11 +84,11 @@ export function AppDeviceRoadmap() {
         </section>
       </div>
       <section aria-labelledby="roadmap">
-        <h2 id="roadmap" className="mb-4 text-3xl font-bold">What we will prototype first</h2>
+        <h2 id="roadmap" className="mb-4 text-3xl font-bold">What comes next</h2>
         <ol className="list-decimal space-y-3 pl-6 leading-relaxed text-onSurfaceVariant">
-          <li>Validate trusted contacts, manual SOS, location sharing, and arrival check-ins on Android.</li>
-          <li>Bench-test BLE pairing, the physical SOS button, acknowledgement, disconnection, and reconnection.</li>
-          <li>Evaluate motion-event detection, then run a supervised pilot with consenting riders and clearly labelled test alerts.</li>
+          <li>Run two-phone checks for trusted contacts, location sharing, and message handoff before enabling any automatic delivery.</li>
+          <li>Bench-test a physical handlebar button for pairing, acknowledgement, disconnection, reconnection, and locked-phone use.</li>
+          <li>Compare the motion model to a rule-based baseline, then run a supervised pilot with consenting riders and labelled test alerts.</li>
         </ol>
       </section>
     </>

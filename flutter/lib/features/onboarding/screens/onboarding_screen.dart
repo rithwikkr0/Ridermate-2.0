@@ -20,26 +20,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<Map<String, String>> _slides = [
     {
-      'badge': 'KINETIC TELEMETRY',
-      'title': 'Track Every Watt',
+      'badge': 'RIDE TRACKING',
+      'title': 'Keep a ride record',
       'subtitle':
-          'Experience hyper-accurate telemetry, live lean angle gauges, dynamic G-force, and speed tracking in your high-performance cockpit.',
+          'Track your trip, review the route, and find past rides in your history.',
       'image': 'assets/images/onboard_telemetry.jpg',
       'icon': 'speed',
     },
     {
-      'badge': 'NEURAL AI COPILOT',
-      'title': 'AI Safety Vision',
+      'badge': 'ARRIVAL CHECK-IN',
+      'title': 'Check in on arrival',
       'subtitle':
-          'Optimal apex trajectory projection, real-time hazard detection, predictive cornering advice, and voice-guided safety coaching.',
+          'Pick a trusted contact and an ETA. Confirm, extend, or cancel your check-in from the app.',
       'image': 'assets/images/onboard_ai_coach.jpg',
       'icon': 'psychology',
     },
     {
-      'badge': 'SQUAD FORMATION',
-      'title': 'Ride Together',
+      'badge': 'MANUAL SOS',
+      'title': 'Reach a contact',
       'subtitle':
-          'Live squad radar, dynamic convoy beacon distance tracking, group crash detection, and instant offline SOS coordinates dispatch.',
+          'Prepare a location pin and open a draft, a chat, or your dialer. You choose when to share.',
       'image': 'assets/images/onboard_squad.jpg',
       'icon': 'groups',
     },
@@ -220,6 +220,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     // Title
                                     Text(
                                       slide['title']!,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                       style: AppTextStyles.headlineLg().copyWith(
                                         color: AppColors.onSurface,
                                         fontWeight: FontWeight.w800,
@@ -228,7 +230,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     const SizedBox(height: 6),
 
                                     // Subtitle
-                                    Text(
+                                    Flexible(child: Text(
                                       slide['subtitle']!,
                                       maxLines: 3,
                                       overflow: TextOverflow.ellipsis,
@@ -236,7 +238,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         color: AppColors.onSurfaceVariant,
                                         height: 1.35,
                                       ),
-                                    ),
+                                    )),
                                   ],
                                 );
                               },
