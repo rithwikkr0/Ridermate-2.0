@@ -6,11 +6,11 @@
 
 Students, daily commuters, delivery riders, and solo riders on motorcycles or scooters often have to remember to message someone when a ride ends. A delayed arrival may go unnoticed, and reaching for a phone to ask for help can be difficult. RiderMate gives riders a way to check in and to share their location with someone they trust.
 
-## Rider journey and current Android status
+## Rider journey in the Android 2.0.1 release candidate
 
-1. **Set an arrival check-in (planned).** Before departure, choose a trusted contact and set an expected arrival time. Confirm arrival to close the check-in. If the deadline passes, prompt the rider first. If the rider still does not respond after a grace period, the proposed flow can tell the contact the check-in was missed.
-2. **Trigger manual SOS (implemented, device behavior unverified).** The Flutter source has emergency contact management, SOS controls and a cancellable countdown. The activation flow selects the primary or first saved contact and attempts to obtain the phone's location.
-3. **Share location (implemented, device behavior unverified).** With coordinates the current code prepares a map link. SMS opens a draft and WhatsApp opens a prefilled link. The rider sends the message in the external app. SOS can also open the phone dialer. The message shows the time it was prepared, while the event stores the fix timestamp separately. Labelling a last-known location with its actual fix time in the outgoing message is a prototype requirement.
+1. **Set an arrival check-in.** Choose a trusted contact and ETA. The app stores the check-in on the phone and restores it after restart. The rider can confirm arrival, extend the ETA, or cancel. The app shows an overdue check-in when running or on reopen. After a five-minute grace period the rider can open a manual missed-check-in draft. Automatic remote escalation needs an authorized delivery provider.
+2. **Trigger manual SOS.** The home and Safety Center entries share a configurable countdown. Choose a channel after the countdown or open the options immediately.
+3. **Share location.** The app prepares a Maps pin when a fix is available. Recent last-known fixes include their capture time. SMS and WhatsApp open a prefilled draft or chat, and Call opens the dialer as a separate action. The rider completes sending or calling. Physical Android handoff and recipient delivery still need verification.
 
 | Wider app feature | Status for Round 1 |
 | --- | --- |
@@ -22,16 +22,16 @@ Students, daily commuters, delivery riders, and solo riders on motorcycles or sc
 | Ride insights | Implemented, runtime unverified. Ride summaries and insights screens exist. |
 | Digital garage | Vehicle records and service reminders are implemented, runtime unverified. Document expiry reminders are planned. |
 
-## Optional handlebar button (proposed)
+## Optional handlebar button (bench prototype)
 
-Fit a low-cost ESP32-C3 accessory to an existing motorcycle or scooter. It includes Bluetooth Low Energy (BLE), a motion sensor, a glove-friendly SOS button, and a status light. The paired Android phone receives the request, acknowledges it back to the device, and handles GPS and sharing. The light should distinguish a paired device, a request acknowledged by the phone, and a disconnected device. Bench-test first pairing, connection loss, and reconnection. The core phone experience works independently of the accessory.
+Fit a low-cost ESP32-C3 accessory to an existing motorcycle or scooter. It includes Bluetooth Low Energy (BLE), a motion sensor, a glove-friendly SOS button, and a status light. The paired Android phone receives the request, acknowledges it back to the device, and handles GPS and sharing. The light should distinguish a paired device, a request acknowledged by the phone, and a disconnected device. The Android candidate and ESP32-C3 bench firmware implement the protocol. Validate pairing, connection loss, acknowledgement and reconnection on physical hardware. The core phone experience works independently of the accessory.
 
 ```mermaid
 flowchart LR
     App["Manual SOS in Android app"] --> Phone["Android phone: contacts, GPS and sharing"]
     Button["Optional handlebar button"] -->|Proposed BLE SOS request| Phone
     Phone -->|Proposed button acknowledgement| Button
-    Phone -->|Current SMS or WhatsApp draft, rider sends| Contact["Trusted contact"]
+    Phone -->|SMS or WhatsApp draft, rider sends| Contact["Trusted contact"]
     Phone -->|Proposed missed check-in alert| Contact
 ```
 
@@ -63,10 +63,12 @@ Compare a simple rules baseline with a lightweight on-device model using phone a
 
 ## Paste-ready idea description
 
-RiderMate 2.0 is an Android app with an optional low-cost Bluetooth button for existing motorcycles and scooters. It helps students, daily commuters, delivery riders, and solo riders tell someone they trust when they arrive or need help.
+RiderMate 2.0 is an Android safety companion and optional Bluetooth button for existing motorcycles and scooters. It helps students, commuters, delivery riders, and solo riders check in when they arrive or reach someone they trust.
 
-Before leaving, a rider would choose a trusted contact and set an expected arrival time. If the rider misses the check-in, the app would prompt them first and could notify the contact if they still do not respond. The current manual SOS source prepares a map link when location is available and opens an SMS draft or a prefilled WhatsApp link for the rider to send. The prototype will label last-known fixes with their timestamps. The broader app covers ride tracking and history, routes, group rides, insights, and a digital garage. Road hazard information, nearby assistance, and document reminders are planned.
+In the Android 2.0.1 release candidate, a rider can choose a trusted contact and set an expected arrival time. The phone keeps the check-in after an app restart and lets the rider confirm arrival, extend the time, or cancel. An overdue check-in prompts the rider while the app is running or when it reopens. After a grace period, the rider can open a missed-check-in SMS draft. Automatic contact alerts require an authorized delivery provider.
 
-The proposed handlebar device uses an ESP32-C3, Bluetooth Low Energy, a motion sensor, a glove-friendly button, and a status light. A press requests SOS from the paired phone, which supplies GPS and connectivity. The phone can work on its own. Remote alerts depend on the phone, permissions, and connectivity.
+Manual SOS prepares a Maps pin when a fix is available, labels a recent last-known fix with its capture time, and offers separate SMS, WhatsApp, and dialer actions. The rider completes sending or calling in the external app. Supporting features include ride tracking, navigation, ride insights, community, and the digital garage.
 
-We will first validate contacts, manual SOS, location sharing, and arrival check-ins on Android. Next we will bench-test pairing, button acknowledgement, disconnection, and reconnection. Finally, using safe recordings and bench tests, we will compare simple motion rules with a lightweight on-device model using phone motion and speed changes, with optional bike sensor data. We will measure false alarms and missed events. A suspected event would prompt the rider with time to cancel before escalation. A supervised pilot would use consenting riders and clearly labelled test alerts.
+The optional ESP32-C3 bench button uses Bluetooth Low Energy and an LED. The paired phone handles GPS and connectivity. The button can request the same SOS flow and receive a phone acknowledgement. Test messages do not trigger SOS. Hardware, disconnection, background, and locked-phone behavior need physical validation.
+
+Motion detection remains experimental. We will compare a threshold baseline with a lightweight on-device model using phone motion, GPS speed changes, and optional bike IMU readings. We will measure false prompts and missed events on safe recorded data before any supervised pilot or unattended contact escalation.

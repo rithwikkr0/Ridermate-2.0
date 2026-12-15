@@ -4,19 +4,19 @@ const riderActions = [
   {
     icon: Clock3,
     title: 'Set an arrival check-in',
-    status: 'Planned',
-    body: 'Pick a trusted contact and expected arrival time. If you miss your check-in, RiderMate would prompt you first and could notify that contact after a grace period.',
+    status: 'Android 2.0.1 candidate · On-device',
+    body: 'Pick a trusted contact and expected arrival time. Confirm arrival, extend, or cancel. If you miss the check-in, the app prompts you and offers a manual SMS draft after a grace period.',
   },
   {
     icon: BellRing,
     title: 'Trigger SOS',
-    status: 'Implemented · Android behavior unverified',
+    status: 'Android 2.0.1 candidate · Device verification pending',
     body: 'Start manual SOS from the app. The source includes a cancellable countdown and uses a saved emergency contact.',
   },
   {
     icon: MapPin,
     title: 'Share your location',
-    status: 'Implemented · Android behavior unverified',
+    status: 'Android 2.0.1 candidate · Device verification pending',
     body: 'When coordinates are available, RiderMate prepares a map link. SMS opens a draft and WhatsApp opens a prefilled link for you to send.',
   },
 ];
@@ -64,13 +64,13 @@ export function AppDeviceRoadmap() {
       </section>
       <div className="grid gap-4 md:grid-cols-2">
         <section className="glass rounded-2xl p-6" aria-labelledby="ble-device">
-          <p className="mb-2 text-sm font-semibold text-circuitOrange">Proposed hardware</p>
+          <p className="mb-2 text-sm font-semibold text-circuitOrange">Bench prototype · Physical validation pending</p>
           <h2 id="ble-device" className="mb-3 text-2xl font-bold">An optional handlebar SOS button</h2>
           <p className="leading-relaxed text-onSurfaceVariant">
             The low-cost design pairs an ESP32-C3 over Bluetooth Low Energy and adds a motion sensor,
             a glove-friendly button, and a status light. A press requests SOS from the paired phone,
             which supplies GPS and connectivity. The phone experience works on its own.
-            Pairing, button acknowledgement, a clear disconnected state, and reconnection are prototype requirements.
+            The candidate provides pairing, button acknowledgement, a disconnected state, and manual reconnection. Physical testing is pending.
           </p>
         </section>
         <section className="glass rounded-2xl p-6" aria-labelledby="motion-ai">

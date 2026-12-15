@@ -149,7 +149,11 @@ void main() async {
 
   // Build the NotificationController and SosController so we can pass them to AuthController.
   final notificationController = NotificationController();
-  final sosController = SosController();
+  final sosController = SosController(onAccessorySos: () {
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      appRouter.push('/sos/countdown');
+    }
+  });
   final aiController = AiController(aiRepository);
 
   // Build AuthController with onUserChanged callback.

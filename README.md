@@ -4,12 +4,14 @@ RiderMate 2.0 is an Android app and optional low-cost Bluetooth device for exist
 
 [Smart Living Round 1 idea brief](docs/smart-living-idea.md) · [Project website](https://green-coast-00868c100.7.azurestaticapps.net) · [Android download](https://green-coast-00868c100.7.azurestaticapps.net/download)
 
-The Android phone manages contacts, GPS, check-in timing and sharing. The proposed ESP32-C3 handlebar button would request SOS from the paired phone over Bluetooth Low Energy. The core phone experience works without the accessory.
+The Android 2.0.1 release candidate (version code 51530206) adds persistent on-device check-ins and explicit SOS sharing actions. The existing website APK remains 2.0.0 during validation.
+
+The Android phone manages contacts, GPS, check-in timing and sharing. The ESP32-C3 bench prototype requests SOS from the paired phone over Bluetooth Low Energy. The core phone experience works without the accessory.
 
 | Status | Features |
 | --- | --- |
-| Implemented, Android runtime unverified for Round 1 | Trusted contacts, manual SOS, map links, ride tracking and history, maps and routes, group ride controls, ride insights, digital garage and service reminders. SOS opens an SMS draft or prefilled WhatsApp link for the rider to send. A call action opens the dialer. |
-| Planned | Arrival timers and rider-first escalation, fix timestamps in last-known location messages, road hazard information, nearby assistance, document reminders and the optional BLE button. |
+| Implemented, Android runtime unverified for Round 1 | Trusted contacts, manual SOS, map links, on-device arrival check-ins, ride tracking and history, maps and routes, group ride controls, ride insights, digital garage and service reminders. SOS opens an SMS draft or prefilled WhatsApp link for the rider to send. A call action opens the dialer. |
+| Planned | Automatic contact escalation requires an authorized delivery provider. Road hazard information, nearby assistance, and document reminders are planned. The BLE accessory still needs physical validation. |
 | Experimental | Motion-event detection. Compare simple motion rules with an on-device model and measure false prompts and missed test events before a supervised pilot. |
 
 Prototype order is Android contacts, SOS, sharing and check-ins first, followed by the BLE bench test, then motion-event evaluation and a supervised pilot. **Hackathon lead** Rithwik K R.

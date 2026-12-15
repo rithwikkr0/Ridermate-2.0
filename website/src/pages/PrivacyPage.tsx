@@ -47,10 +47,10 @@ export const PrivacyPage: React.FC = () => {
                 <span>A. Location Data (Foreground & Background)</span>
               </h3>
               <p className="text-sm text-onSurfaceVariant">
-                <strong>Precise Location (GPS):</strong> Collected while recording rides, providing turn-by-turn navigation, and running SOS emergency crash detection.
+                <strong>Precise Location (GPS):</strong> Collected while recording rides, providing turn-by-turn navigation, and preparing location pins for rider-initiated SOS.
               </p>
               <p className="text-sm text-onSurfaceVariant">
-                <strong>Background Location:</strong> When a ride recording or emergency monitoring session is active, RiderMate collects location data even when the app is minimized or running in the background to ensure continuous route tracking, speed monitoring, and crash detection. Background location collection terminates immediately when you stop a ride or deactivate emergency tracking.
+                <strong>Background Location:</strong> When a ride recording or emergency monitoring session is active, RiderMate collects location data even when the app is minimized or running in the background to ensure continuous route tracking, and speed monitoring. Background location collection terminates immediately when you stop a ride or deactivate emergency tracking.
               </p>
             </div>
 

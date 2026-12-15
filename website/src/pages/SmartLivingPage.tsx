@@ -17,7 +17,7 @@ export function SmartLivingPage() {
         <h1 className="mb-4 text-4xl font-extrabold tracking-tight sm:text-6xl">The RiderMate 2.0 idea</h1>
         <p className="mb-4 text-lg leading-relaxed text-onSurfaceVariant">
           A missed arrival can go unnoticed when a student, commuter, delivery rider, or solo rider is on the road.
-          RiderMate proposes an arrival check-in and a faster way to reach a trusted contact using the Android phone
+          The Android 2.0.1 release candidate adds an on-device arrival check-in and a way to reach a trusted contact using the Android phone
           the rider already carries and an optional retrofit button for a motorcycle or scooter.
         </p>
         <p className="mb-5 text-sm text-onSurfaceVariant">Hackathon lead Rithwik K R</p>
@@ -30,7 +30,7 @@ export function SmartLivingPage() {
       <section className="glass rounded-2xl p-6" aria-labelledby="failure-handling">
         <h2 id="failure-handling" className="mb-3 text-2xl font-bold">When an alert can’t go through</h2>
         <p className="leading-relaxed text-onSurfaceVariant">
-          Remote alerts depend on phone availability, permissions, and connectivity. The prototype will show whether
+          Remote alerts depend on phone availability, permissions, and connectivity. The candidate shows whether
           a draft opened or a send failed, support alerts without coordinates, and label last-known fixes with their
           timestamps. A button acknowledgement means the phone received the request.
         </p>

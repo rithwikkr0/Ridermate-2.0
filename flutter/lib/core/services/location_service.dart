@@ -100,6 +100,22 @@ class DeviceLocationService implements LocationService {
     return Result.success(null);
   }
 
+  Future<RidePointModel?> getRecentLastKnownLocation(
+    Duration maximumAge,
+  ) async {
+    final permission = await checkPermissionStatus();
+    if (permission != LocationPermission.always &&
+        permission != LocationPermission.whileInUse) {
+      return null;
+    }
+
+    final position = await Geolocator.getLastKnownPosition();
+    if (position == null) return null;
+    final age = DateTime.now().difference(position.timestamp);
+    if (age.isNegative || age > maximumAge) return null;
+    return _toRidePoint(position);
+  }
+
   RidePointModel _toRidePoint(Position position) {
     final rawSpeed = position.speed;
     final speedKmh = rawSpeed < 0 ? 0.0 : (rawSpeed * 3.6);

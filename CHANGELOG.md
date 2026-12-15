@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1 (51530206) release candidate
+
+- Split manual SOS into rider-confirmed SMS, WhatsApp and dialer actions. Record the external handoff result and label captured map pins.
+- Added persistent on-device arrival check-ins and a manual missed-check-in SMS draft after a grace period.
+- Added an optional encrypted BLE handlebar button bench prototype with acknowledgement and event deduplication.
+- Kept motion detection experimental and automated contact escalation gated.
+
+
 All notable changes to the RiderMate 2.0 project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

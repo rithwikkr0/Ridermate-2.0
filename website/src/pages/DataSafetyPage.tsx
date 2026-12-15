@@ -70,7 +70,7 @@ export const DataSafetyPage: React.FC = () => {
               <td className="py-3 pr-4 font-semibold text-white">Precise Location (GPS)</td>
               <td className="py-3 px-4 text-emerald-400 font-mono">Yes</td>
               <td className="py-3 px-4 text-onSurfaceVariant">Only SOS contacts</td>
-              <td className="py-3 px-4 text-onSurfaceVariant">Live ride navigation &amp; SOS crash alerts</td>
+              <td className="py-3 px-4 text-onSurfaceVariant">Ride navigation and rider-initiated SOS location pins</td>
               <td className="py-3 pl-4 text-circuitOrange font-mono">Required</td>
             </tr>
             <tr>
@@ -98,7 +98,7 @@ export const DataSafetyPage: React.FC = () => {
               <td className="py-3 pr-4 font-semibold text-white">Sensor &amp; Motion Telemetry</td>
               <td className="py-3 px-4 text-emerald-400 font-mono">Yes</td>
               <td className="py-3 px-4 text-onSurfaceVariant">No</td>
-              <td className="py-3 px-4 text-onSurfaceVariant">On-device high-G crash detection algorithms</td>
+              <td className="py-3 px-4 text-onSurfaceVariant">Experimental on-device motion thresholds</td>
               <td className="py-3 pl-4 text-onSurfaceVariant font-mono">Optional</td>
             </tr>
             <tr>

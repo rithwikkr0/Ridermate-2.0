@@ -93,8 +93,9 @@ export const DownloadPage: React.FC = () => {
             Download RiderMate
           </h1>
           <p className="text-onSurfaceVariant text-lg">
-            Version {downloadConfig.version} · {downloadConfig.apkSizeMB} MB · Free
+            Public version {downloadConfig.version} · {downloadConfig.apkSizeMB} MB · Free
           </p>
+          <p className="text-sm text-onSurfaceVariant">The Android 2.0.1 candidate is under validation.</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">

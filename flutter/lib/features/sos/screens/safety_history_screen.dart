@@ -146,7 +146,7 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
         break;
       case SosStatus.failed:
         statusColor = Colors.redAccent;
-        statusText = 'FAILED DISPATCH';
+        statusText = 'SOS ACTION FAILED';
         iconData = Icons.error_outline;
         break;
     }
@@ -199,7 +199,7 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
             ],
             if (event.contactAttempts.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('Contact Dispatches:', style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+              Text('Contact actions', style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
               const SizedBox(height: 4),
               ...event.contactAttempts.map((attempt) => Padding(
                     padding: const EdgeInsets.only(left: 8, top: 2),

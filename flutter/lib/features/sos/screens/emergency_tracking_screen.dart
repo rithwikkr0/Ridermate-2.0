@@ -13,7 +13,8 @@ import '../../safety/services/emergency_call_service.dart';
 class EmergencyTrackingScreen extends StatefulWidget {
   const EmergencyTrackingScreen({super.key});
   @override
-  State<EmergencyTrackingScreen> createState() => _EmergencyTrackingScreenState();
+  State<EmergencyTrackingScreen> createState() =>
+      _EmergencyTrackingScreenState();
 }
 
 class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
@@ -40,20 +41,29 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
-        title: Text("Mark Emergency Resolved?", style: AppTextStyles.headlineSm()),
+        title: Text(
+          "Mark Emergency Resolved?",
+          style: AppTextStyles.headlineSm(),
+        ),
         content: Text(
-          "Are you safe? This will stop live location tracking and notify your emergency contacts.",
+          "Are you safe? This will stop live location tracking on this phone.",
           style: AppTextStyles.bodyMd(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text("NOT SAFE", style: AppTextStyles.button(color: AppColors.onSurfaceVariant)),
+            child: Text(
+              "NOT SAFE",
+              style: AppTextStyles.button(color: AppColors.onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text("I'M SAFE", style: AppTextStyles.button(color: Colors.white)),
+            child: Text(
+              "I'M SAFE",
+              style: AppTextStyles.button(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -77,9 +87,7 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
       body: Stack(
         children: [
           // Real OpenStreetMap view with emergency beacon marker
-          const RealMapView(
-            initialZoom: 15.0,
-          ),
+          const RealMapView(initialZoom: 15.0),
 
           // Pulsing emergency beacon overlay
           Center(
@@ -97,7 +105,9 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                         height: 90,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFFFF3333).withValues(alpha: 0.3 * _beaconController.value),
+                          color: const Color(
+                            0xFFFF3333,
+                          ).withValues(alpha: 0.3 * _beaconController.value),
                         ),
                       ),
                     ),
@@ -108,10 +118,18 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                         color: Color(0xFFFF3333),
                         shape: BoxShape.circle,
                         boxShadow: [
-                          BoxShadow(color: Colors.redAccent, blurRadius: 10, spreadRadius: 2),
+                          BoxShadow(
+                            color: Colors.redAccent,
+                            blurRadius: 10,
+                            spreadRadius: 2,
+                          ),
                         ],
                       ),
-                      child: const Icon(Icons.sos, color: Colors.white, size: 16),
+                      child: const Icon(
+                        Icons.sos,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                     ),
                   ],
                 );
@@ -134,16 +152,27 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: AppColors.glassBorder),
                       ),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFF3333),
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-                      boxShadow: const [BoxShadow(color: Colors.red, blurRadius: 8)],
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusFull,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.red, blurRadius: 8),
+                      ],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -151,8 +180,10 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                         const Icon(Icons.circle, color: Colors.white, size: 10),
                         const SizedBox(width: 6),
                         Text(
-                          'SOS ACTIVE — LIVE TRACKING',
-                          style: AppTextStyles.labelCaps(color: Colors.white).copyWith(fontWeight: FontWeight.bold),
+                          'SOS ACTIVE',
+                          style: AppTextStyles.labelCaps(
+                            color: Colors.white,
+                          ).copyWith(fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -180,18 +211,28 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Primary Emergency Contact', style: AppTextStyles.statLabel(color: AppColors.onSurfaceVariant)),
                             Text(
-                              primary != null ? '${primary.name} (${primary.relationship})' : 'Not Configured',
+                              'Primary Emergency Contact',
+                              style: AppTextStyles.statLabel(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(
+                              primary != null
+                                  ? '${primary.name} (${primary.relationship})'
+                                  : 'Not Configured',
                               style: AppTextStyles.headlineSm(),
                             ),
                           ],
                         ),
                         if (primary != null)
                           IconButton.filled(
-                            style: IconButton.styleFrom(backgroundColor: Colors.green),
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.green,
+                            ),
                             icon: const Icon(Icons.phone, color: Colors.white),
-                            onPressed: () => const EmergencyCallService().placeCall(primary.phoneNumber),
+                            onPressed: () => const EmergencyCallService()
+                                .placeCall(primary.phoneNumber),
                           ),
                       ],
                     ),
@@ -202,17 +243,25 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                       decoration: BoxDecoration(
                         color: AppColors.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.circuitOrange.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: AppColors.circuitOrange.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: AppColors.circuitOrange.withValues(alpha: 0.15),
+                              color: AppColors.circuitOrange.withValues(
+                                alpha: 0.15,
+                              ),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.explore, color: AppColors.circuitOrange, size: 22),
+                            child: const Icon(
+                              Icons.explore,
+                              color: AppColors.circuitOrange,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -223,15 +272,20 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                                   currentEvent?.latitude != null
                                       ? 'LAT: ${currentEvent!.latitude!.toStringAsFixed(5)}°  LNG: ${currentEvent.longitude!.toStringAsFixed(5)}°'
                                       : 'ACQUIRING GPS FIX...',
-                                  style: AppTextStyles.labelCapsSm(color: Colors.white).copyWith(
-                                    fontFamily: 'monospace',
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style:
+                                      AppTextStyles.labelCapsSm(
+                                        color: Colors.white,
+                                      ).copyWith(
+                                        fontFamily: 'monospace',
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'Accuracy ±${currentEvent?.accuracy?.toStringAsFixed(0) ?? "15"}m • Offline Compass Active',
-                                  style: AppTextStyles.caption(color: AppColors.onSurfaceVariant),
+                                  style: AppTextStyles.caption(
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
                                 ),
                               ],
                             ),
@@ -241,8 +295,10 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Live location updates every 15 seconds. Saved locally in SQLite.',
-                      style: AppTextStyles.bodyXs(color: AppColors.onSurfaceVariant),
+                      'Location updates on this phone when GPS is available. Shared map pins are snapshots.',
+                      style: AppTextStyles.bodyXs(
+                        color: AppColors.onSurfaceVariant,
+                      ),
                     ),
                     if (timelineEvents.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.sm),
@@ -254,12 +310,18 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.info_outline, size: 16, color: AppColors.circuitOrange),
+                            const Icon(
+                              Icons.info_outline,
+                              size: 16,
+                              color: AppColors.circuitOrange,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 timelineEvents.last.description,
-                                style: AppTextStyles.bodyXs(color: AppColors.onSurface),
+                                style: AppTextStyles.bodyXs(
+                                  color: AppColors.onSurface,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -278,11 +340,26 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                               backgroundColor: const Color(0xFFCC0000),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                             icon: const Icon(Icons.send_rounded, size: 16),
-                            label: const Text('SMS Draft', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                            onPressed: () => sosController.dispatchSmsOnly(),
+                            label: const Text(
+                              'SMS Draft',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            onPressed: () async {
+                              final result = await sosController
+                                  .dispatchSmsOnly();
+                              if (context.mounted)
+                                ScaffoldMessenger.of(
+                                  context,
+                                ).showSnackBar(SnackBar(content: Text(result)));
+                            },
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -292,11 +369,29 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                               backgroundColor: const Color(0xFF25D366),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                            icon: const Icon(Icons.chat_bubble_rounded, size: 16),
-                            label: const Text('WhatsApp', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                            onPressed: () => sosController.dispatchWhatsAppOnly(),
+                            icon: const Icon(
+                              Icons.chat_bubble_rounded,
+                              size: 16,
+                            ),
+                            label: const Text(
+                              'WhatsApp',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            onPressed: () async {
+                              final result = await sosController
+                                  .dispatchWhatsAppOnly();
+                              if (context.mounted)
+                                ScaffoldMessenger.of(
+                                  context,
+                                ).showSnackBar(SnackBar(content: Text(result)));
+                            },
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -306,14 +401,61 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                               backgroundColor: Colors.blueAccent,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                             icon: const Icon(Icons.phone_in_talk, size: 16),
-                            label: const Text('Call 112', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                            onPressed: () => sosController.dispatchCallOnly(),
+                            label: const Text(
+                              'Call contact',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            onPressed: () async {
+                              final result = await sosController
+                                  .dispatchCallOnly();
+                              if (context.mounted)
+                                ScaffoldMessenger.of(
+                                  context,
+                                ).showSnackBar(SnackBar(content: Text(result)));
+                            },
                           ),
                         ),
                       ],
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        final confirmed = await showDialog<bool>(
+                          context: context,
+                          builder: (dialog) => AlertDialog(
+                            title: const Text('Open the emergency dialer?'),
+                            content: const Text(
+                              '112 is the emergency number in India. Only place a call in a real emergency.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialog, false),
+                                child: const Text('Cancel'),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialog, true),
+                                child: const Text('Open dialer'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (confirmed != true || !context.mounted) return;
+                        final result = await sosController.dispatchCallOnly(
+                          overridePhone: '112',
+                        );
+                        if (context.mounted)
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(result)));
+                      },
+                      child: const Text('Emergency services (India)'),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     SizedBox(
@@ -324,16 +466,17 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                           backgroundColor: Colors.green,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.radiusMd,
+                            ),
                           ),
                         ),
                         onPressed: _confirmResolve,
                         child: Text(
                           "I'M SAFE — RESOLVE SOS",
-                          style: AppTextStyles.button(color: Colors.white).copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: AppTextStyles.button(
+                            color: Colors.white,
+                          ).copyWith(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
