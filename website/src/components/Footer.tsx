@@ -26,7 +26,7 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-onSurfaceVariant">
-              The high-performance cockpit for motorcycle riders. Engineered with offline-first telemetry, live group squad radar, crash detection SOS, and AI safety intelligence.
+              Ride safety for everyday commutes, with an Android app and a proposed Bluetooth button for motorcycles and scooters.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
@@ -49,7 +49,10 @@ export const Footer: React.FC = () => {
             <h4 className="text-xs font-mono font-bold tracking-widest text-onSurface uppercase mb-4">Platform</h4>
             <ul className="space-y-2.5 text-xs text-onSurfaceVariant">
               <li>
-                <Link to="/" className="hover:text-circuitOrange transition-colors">Features & Intelligence</Link>
+                <Link to="/" className="hover:text-circuitOrange transition-colors">Home</Link>
+              </li>
+              <li>
+                <Link to="/smart-living" className="hover:text-circuitOrange transition-colors">Smart Living idea</Link>
               </li>
               <li>
                 <Link to="/download" className="hover:text-circuitOrange transition-colors">Download for Android</Link>

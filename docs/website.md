@@ -19,8 +19,9 @@ The RiderMate website is a high-performance single-page web portal designed to s
 
 ## 2. Pages & Routing Architecture
 
-1. **`/` (Landing Page)**: Hero section with cinematic scroll-scrubbed mountain road telemetry sequence, interactive 4-mode cockpit simulator (Turn Navigation, AI Copilot, Crash SOS, Squad Radar), real screenshots gallery, 6 feature deep dives, security highlights, and download CTA.
-2. **`/download` (Download Portal)**: Direct APK download button from GitHub Release `v2.0.0-tester`, Android sideloading instructions, file size metadata (~160.4 MB), and SHA-256 integrity verification checksum.
+1. **`/` (Landing Page)** explains the rider actions, app status, optional device and roadmap, and includes a simulated cockpit display.
+   **`/smart-living` (Round 1)** is the public idea page. See the [canonical idea brief](smart-living-idea.md).
+2. **`/download` (Download Portal)** provides the existing APK, Android sideloading instructions, and the SHA-256 checksum.
 3. **`/join` (Referral Route)**: Dynamic referral landing route (`/join?ref=CODE`) highlighting the inviter's referral code with a 1-click copy button and download link.
 4. **`/privacy` (Privacy Policy)**: Accessible, plain-language breakdown of permissions, foreground/background location tracking, local-first storage, and account deletion rights.
 5. **`/data-safety` (Data Safety Declaration)**: Structured transparency matrix matching the Google Play Console Data Safety form.
@@ -32,26 +33,7 @@ The RiderMate website is a high-performance single-page web portal designed to s
 All download URLs and distribution behaviors are controlled by a single configuration file:  
 **`website/src/config/downloadConfig.ts`**
 
-```typescript
-export const downloadConfig = {
-  appName: "RiderMate 2.0",
-  brandTagline: "CircuitRider — The High-Performance Motorcycle Cockpit",
-  version: "2.0.0",
-  buildNumber: 51530205,
-  
-  // Switch this single line when published on Play Store:
-  // Options: 'github_release' | 'play_store' | 'direct_apk'
-  activeDistribution: 'github_release', 
-
-  links: {
-    githubRelease: "https://github.com/rithwikkr0/Ridermate-2.0/releases/download/v2.0.0-tester/app-debug.apk",
-    playStore: "https://play.google.com/store/apps/details?id=com.ridermate.ridermate",
-    directApk: "https://github.com/rithwikkr0/Ridermate-2.0/releases/download/v2.0.0-tester/app-debug.apk",
-    gitHubRepo: "https://github.com/rithwikkr0/Ridermate-2.0",
-    gitHubReleasePage: "https://github.com/rithwikkr0/Ridermate-2.0/releases/tag/v2.0.0-tester",
-  },
-};
-```
+The active distribution is the same-origin APK at `/downloads/RiderMate-2.0.apk`.
 
 ---
 
@@ -61,4 +43,10 @@ Run the automated live QA suite anytime with:
 ```bash
 node website/scripts/run_qa_audit.mjs
 ```
-Verifies 11 live route endpoints, asset deliveries, and 160MB APK download streams.
+Checks deployed route and image responses and the public APK checksum. Pass a preview or local Vite preview URL as the first argument to test that deployment.
+
+## Deployment
+
+GitHub Actions builds from `website/` and deploys `website/dist/` to Azure Static Web Apps. Pushes to `main` deploy production. Pull requests to `main` deploy previews. Vite copies `website/public/staticwebapp.config.json` into the artifact for direct route access.
+
+The deployment job includes the existing production APK at its original path and validates its SHA-256 before uploading. Update the pinned checksum in the workflow and the download page metadata together when replacing the APK.

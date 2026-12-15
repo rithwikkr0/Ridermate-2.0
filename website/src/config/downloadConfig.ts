@@ -34,8 +34,8 @@ export const downloadConfig: DownloadConfig = {
   commitHash: "release",
   releaseTag: "v2.0.0-release",
   releaseDate: "September 1, 2026",
-  apkSizeMB: 67.7,
-  sha256Checksum: "B73A43D912FCA47B7348DFCB6DF06F304D405F61749A311D8D053CD6EF502BFC",
+  apkSizeMB: 70.1,
+  sha256Checksum: "63EB302472B527046CA1972206F4731528738721E75659A6365C2D201F2CD766",
   minAndroidVersion: "Android 8.0 (Oreo) or higher",
   
   // Hosted direct on the website
