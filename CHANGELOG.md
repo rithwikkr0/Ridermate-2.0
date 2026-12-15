@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.1 (51530206)
+
+- Fixed active-ride recovery during controller shutdown and preserved the rider ID when saving a completed ride.
+- Kept short plates and Bharat Series support, and removed invented RTO records when lookup is unavailable.
+- Updated the onboarding screens to explain arrival check-ins, SOS handoff, and ride history on small screens.
+- Aligned map tests with the configured ArcGIS tile endpoints and isolated SQLite data between test files.
+- Split manual SOS into rider-confirmed SMS, WhatsApp and dialer actions. Record the external handoff result and label captured map pins.
+- Added persistent on-device arrival check-ins and a manual missed-check-in SMS draft after a grace period.
+- Added an optional encrypted BLE handlebar button bench prototype with acknowledgement and event deduplication.
+- Kept motion detection experimental and automated contact escalation gated.
+
+
 All notable changes to the RiderMate 2.0 project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
@@ -14,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fields remain 100% editable so riders can review, customize, or add phone number/password before creating their account.
 - **Vehicle Intelligence & Comprehensive Indian Motorcycle Catalogue (50+ Bikes)**:
   - Built-in motorcycle database covering 50+ popular Indian motorcycles across 11 brands (Royal Enfield, KTM, Yamaha, Triumph, Honda, Kawasaki, BMW, TVS, Bajaj, Suzuki, and Ultraviolette EV).
-  - Flexible Indian RTO registration lookup matching standard plates (e.g. `KA04EL274` series with 1 to 4 digits) and Bharat Series (`BH`).
+  - Flexible Indian plate format validation supporting standard plates (e.g. `KA04EL274` series with 1 to 4 digits) and Bharat Series (`BH`).
   - Interactive Brand & Model quick-selector chips in My Garage and onboarding with exact engine displacement badges (`engineCc`).
 - **AI-Generated Cinematic Slideshow**:
   - 3 high-definition 9:16 vertical slideshow visuals (`onboard_telemetry.jpg`, `onboard_ai_coach.jpg`, `onboard_squad.jpg`) with smooth cross-fading `AnimatedSwitcher` transitions.

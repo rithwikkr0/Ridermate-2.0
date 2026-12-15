@@ -1,3 +1,5 @@
+import androidDistribution from './androidDistribution.json';
+
 /**
  * RiderMate 2.0 — Central Download & Distribution Configuration
  * 
@@ -29,24 +31,24 @@ export interface DownloadConfig {
 export const downloadConfig: DownloadConfig = {
   appName: "RiderMate 2.0",
   brandTagline: "CircuitRider — The High-Performance Motorcycle Cockpit",
-  version: "2.0.0",
-  buildNumber: 20260901,
+  version: androidDistribution.version,
+  buildNumber: androidDistribution.buildNumber,
   commitHash: "release",
-  releaseTag: "v2.0.0-release",
-  releaseDate: "September 1, 2026",
-  apkSizeMB: 67.7,
-  sha256Checksum: "B73A43D912FCA47B7348DFCB6DF06F304D405F61749A311D8D053CD6EF502BFC",
-  minAndroidVersion: "Android 8.0 (Oreo) or higher",
+  releaseTag: androidDistribution.releaseTag,
+  releaseDate: androidDistribution.releaseDate,
+  apkSizeMB: Math.round(androidDistribution.sizeBytes / 1024 / 1024 * 10) / 10,
+  sha256Checksum: androidDistribution.sha256.toUpperCase(),
+  minAndroidVersion: "Android 7.0 (API 24) or higher",
   
   // Hosted direct on the website
   activeDistribution: 'direct_apk',
 
   links: {
-    githubRelease: "/downloads/RiderMate-2.0.apk",
+    githubRelease: androidDistribution.sourceUrl,
     playStore: "https://play.google.com/store/apps/details?id=com.ridermate.ridermate",
     directApk: "/downloads/RiderMate-2.0.apk",
     gitHubRepo: "https://github.com/rithwikkr0/Ridermate-2.0",
-    gitHubReleasePage: "https://github.com/rithwikkr0/Ridermate-2.0/releases",
+    gitHubReleasePage: "https://github.com/rithwikkr0/Ridermate-2.0/releases/tag/" + androidDistribution.releaseTag,
   },
 
   referralBaseUrl: "https://green-coast-00868c100.7.azurestaticapps.net/join",
@@ -69,7 +71,7 @@ export function getDownloadButtonLabel(): string {
     case 'play_store':
       return 'Get on Google Play';
     case 'direct_apk':
-      return 'Download APK (v2.0.0)';
+      return 'Download APK (v' + downloadConfig.version + ')';
     case 'github_release':
     default:
       return 'Download Release APK';

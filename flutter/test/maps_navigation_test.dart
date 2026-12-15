@@ -6,9 +6,10 @@ import 'package:ridermate/features/maps/services/heatmap_service.dart';
 
 void main() {
   group('Maps & Navigation Unit Tests', () {
-    test('MapConfig provides valid OSM tile URLs', () {
-      expect(MapConfig.darkTileUrl, contains('cartodb'));
-      expect(MapConfig.lightTileUrl, contains('openstreetmap'));
+    test('MapConfig provides ArcGIS tile URLs in z/y/x order', () {
+      expect(Uri.parse(MapConfig.darkTileUrl).host, 'services.arcgisonline.com');
+      expect(MapConfig.darkTileUrl, endsWith('World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'));
+      expect(MapConfig.lightTileUrl, endsWith('World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'));
     });
 
     test('MockRoutePlanningService returns multiple route options', () async {

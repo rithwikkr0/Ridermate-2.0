@@ -213,7 +213,7 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
                         value: _isPrimary,
                         title: Text('Primary Emergency Contact', style: AppTextStyles.headlineSm()),
                         subtitle: Text(
-                          'Will be called and texted first during SOS emergency',
+                          'Selected first when you open SOS sharing options',
                           style: AppTextStyles.bodyXs(color: AppColors.onSurfaceVariant),
                         ),
                         activeThumbColor: AppColors.circuitOrange,

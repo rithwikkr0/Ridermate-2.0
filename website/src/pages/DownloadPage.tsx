@@ -36,16 +36,17 @@ const steps = [
   'Open your browser downloads or Files app',
   'Tap the RiderMate .apk file',
   'If prompted, allow "Install from unknown sources" in Settings',
-  'Tap Install and enjoy your cockpit',
+  'Tap Install to open RiderMate',
 ];
 
 const features = [
-  'Real-time cockpit HUD',
-  'Crash detection & SOS alerts',
-  'Squad rides & live convoy tracking',
-  'Route intelligence & offline maps',
-  'Ride memories & replay',
-  'Works offline — no server required',
+  'Ride tracking, recovery, and history',
+  'On-device arrival check-ins',
+  'Manual SOS with SMS and WhatsApp handoff',
+  'Maps and route information',
+  'Group ride controls',
+  'Ride summaries and insights',
+  'Digital garage and service reminders',
 ];
 
 export const DownloadPage: React.FC = () => {
@@ -56,8 +57,7 @@ export const DownloadPage: React.FC = () => {
     setDownloading(true);
     setError(false);
 
-    // Primary: GitHub Release direct asset URL
-    const primaryUrl = downloadConfig.links.githubRelease;
+    const primaryUrl = getActiveDownloadUrl();
     // Fallback: GitHub release page (user can manually click)
     const fallbackUrl = downloadConfig.links.gitHubReleasePage;
 
@@ -93,8 +93,9 @@ export const DownloadPage: React.FC = () => {
             Download RiderMate
           </h1>
           <p className="text-onSurfaceVariant text-lg">
-            Version {downloadConfig.version} · {downloadConfig.apkSizeMB} MB · Free
+            Public version {downloadConfig.version} · {downloadConfig.apkSizeMB} MB · Free
           </p>
+          <p className="text-sm text-onSurfaceVariant">This release adds arrival check-ins and clearer manual SOS sharing.</p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">

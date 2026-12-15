@@ -148,7 +148,9 @@ void main() {
       await controller1.startRide(mode: 'group', origin: 'Point A', destination: 'Point B');
       expect(controller1.isTracking, isTrue);
 
-      // Simulate app process killed (create new RideController instance)
+      controller1.dispose();
+
+      // A cold start has one live controller and a persisted draft.
       final controller2 = RideController(repository, locationService);
       controller2.setUserId(testUserId);
 
@@ -157,9 +159,13 @@ void main() {
       expect(controller2.isTracking, isTrue);
       expect(controller2.recordedPoints.isNotEmpty, isTrue);
 
+      addTearDown(controller2.dispose);
+
       // Stop ride and verify active draft is cleared
       await controller2.stopRide();
       expect(controller2.isTracking, isFalse);
+      expect(controller2.rideError, isNull);
+      expect(controller2.selectedRide?.userId, testUserId);
 
       final draftResult = await repository.getActiveDraft(testUserId);
       expect(draftResult.dataOrNull, isNull);

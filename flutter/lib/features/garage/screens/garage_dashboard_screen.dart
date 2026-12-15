@@ -567,7 +567,7 @@ class _GarageDashboardScreenState extends State<GarageDashboardScreen> with Sing
                         } else {
                           if (ctx.mounted) {
                             ScaffoldMessenger.of(ctx).showSnackBar(
-                              const SnackBar(content: Text('No RTO records found. Enter details manually.')),
+                              const SnackBar(content: Text('Registration lookup unavailable. Enter vehicle details manually.')),
                             );
                           }
                         }

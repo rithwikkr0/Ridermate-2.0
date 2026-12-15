@@ -124,7 +124,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'These contacts will be called & sent emergency alerts with your live location when SOS is triggered.',
+                    'Use these contacts to open a call, SMS draft or WhatsApp chat from SOS. You complete the action in the external app.',
                     style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.lg),

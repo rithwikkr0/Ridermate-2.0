@@ -1,5 +1,10 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'arrival_check_in.dart';
+import 'handlebar_button.dart';
 import '../../../providers/base_controller.dart';
+import '../../../core/models/ride_point_model.dart';
+import '../../../core/errors/result.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/services/shared_preferences_storage_service.dart';
 import '../models/emergency_timeline.dart';
@@ -10,11 +15,13 @@ import '../services/emergency_call_service.dart';
 import '../services/emergency_sms_service.dart';
 import '../services/emergency_sync_service.dart';
 import '../../../core/notifications/services/notification_service.dart';
+import '../../../core/notifications/models/notification_type.dart';
 
 enum SosState { idle, countdown, activeEmergency, cancelled, resolved, failed }
 
 /// RiderMate 2.0 — Production SOS & Emergency System Controller
 class SosController extends BaseController {
+  final VoidCallback? onAccessorySos;
   final EmergencyRepository _repository;
   final EmergencyCallService _callService;
   final EmergencySmsService _smsService;
@@ -22,7 +29,19 @@ class SosController extends BaseController {
   final DeviceLocationService _locationService;
   final SharedPreferencesStorageService _storageService;
 
+  late final arrivalCheckIn = ArrivalCheckInController(_storageService);
+
+  late final handlebarButton = HandlebarButton(_storageService, () {
+    if (sosState == SosState.countdown ||
+        sosState == SosState.activeEmergency) {
+      return;
+    }
+    triggerSos();
+    onAccessorySos?.call();
+  });
+
   SosState sosState = SosState.idle;
+  int preferredCountdownSeconds = 5;
   int countdownSeconds = 5;
   Timer? _countdownTimer;
   Timer? _locationTrackingTimer;
@@ -33,25 +52,32 @@ class SosController extends BaseController {
   final EmergencyTimeline timeline = EmergencyTimeline();
 
   bool _isDisposed = false;
+  bool _openingChannel = false;
+  bool _lastKnownFix = false;
+  DateTime? _countdownStartedAt;
+  String? _countdownRideId;
+  int _session = 0;
   String _cachedUserId = 'user_guest';
   String _cachedUserName = 'Rider';
 
   SosController({
+    this.onAccessorySos,
     EmergencyRepository? repository,
     EmergencyCallService? callService,
     EmergencySmsService? smsService,
     EmergencySyncService? syncService,
     DeviceLocationService? locationService,
     SharedPreferencesStorageService? storageService,
-  })  : _repository = repository ?? SqliteEmergencyRepository(),
-        _callService = callService ?? const EmergencyCallService(),
-        _smsService = smsService ?? const EmergencySmsService(),
-        _syncService = syncService ??
-            EmergencySyncService(
-              repository: repository ?? SqliteEmergencyRepository(),
-            ),
-        _locationService = locationService ?? const DeviceLocationService(),
-        _storageService = storageService ?? SharedPreferencesStorageService() {
+  }) : _repository = repository ?? SqliteEmergencyRepository(),
+       _callService = callService ?? const EmergencyCallService(),
+       _smsService = smsService ?? const EmergencySmsService(),
+       _syncService =
+           syncService ??
+           EmergencySyncService(
+             repository: repository ?? SqliteEmergencyRepository(),
+           ),
+       _locationService = locationService ?? const DeviceLocationService(),
+       _storageService = storageService ?? SharedPreferencesStorageService() {
     _initUserAndContacts();
   }
 
@@ -61,6 +87,14 @@ class SosController extends BaseController {
     if (uid != null && uid.isNotEmpty) _cachedUserId = uid;
     if (uname != null && uname.isNotEmpty) _cachedUserName = uname;
 
+    final saved = int.tryParse(
+      await _storageService.getString('sos_countdown_seconds') ?? '',
+    );
+    if (saved != null && [5, 10, 15].contains(saved)) {
+      preferredCountdownSeconds = saved;
+    }
+    await arrivalCheckIn.load(_cachedUserId);
+    await handlebarButton.load();
     await loadContacts();
   }
 
@@ -69,34 +103,71 @@ class SosController extends BaseController {
 
   /// Updates the cached user and reloads emergency contacts from SQLite.
   void refreshForUser(String userId) {
-    _cachedUserId = userId.isNotEmpty ? userId : 'user_guest';
+    final nextUser = userId.isNotEmpty ? userId : 'user_guest';
+    if (_cachedUserId != nextUser) {
+      _session++;
+      _countdownTimer?.cancel();
+      _locationTrackingTimer?.cancel();
+      sosState = SosState.idle;
+      currentSosEvent = null;
+      contacts = [];
+      primaryContact = null;
+    }
+    _cachedUserId = nextUser;
+    unawaited(arrivalCheckIn.load(_cachedUserId));
     loadContacts();
   }
 
   /// Loads emergency contacts for the authenticated user from SQLite.
   Future<void> loadContacts() async {
-    final res = await _repository.getContacts(userId: _cachedUserId);
+    final user = _cachedUserId;
+    final res = await _repository.getContacts(userId: user);
     if (res.isSuccess && res.data != null) {
+      final primaryRes = await _repository.getPrimaryContact(userId: user);
+      if (_isDisposed || user != _cachedUserId) return;
       contacts = res.data!;
-      final primaryRes = await _repository.getPrimaryContact(userId: _cachedUserId);
       primaryContact = primaryRes.data;
       if (!_isDisposed) notifyListeners();
     }
   }
 
-  /// Triggers the 5-second emergency countdown sequence.
-  void triggerSos({String? rideId, double? rideDistanceKm, Duration? rideDuration}) {
-    if (sosState == SosState.countdown || sosState == SosState.activeEmergency) return;
+  Future<void> setCountdownSeconds(int value) async {
+    if (![5, 10, 15].contains(value)) return;
+    await _storageService.setString('sos_countdown_seconds', value.toString());
+    preferredCountdownSeconds = value;
+    if (!_isDisposed) notifyListeners();
+  }
 
+  /// Starts the configured emergency countdown.
+  void triggerSos({
+    String? rideId,
+    double? rideDistanceKm,
+    Duration? rideDuration,
+  }) {
+    if (sosState == SosState.countdown ||
+        sosState == SosState.activeEmergency) {
+      return;
+    }
+
+    currentSosEvent = null;
     sosState = SosState.countdown;
-    countdownSeconds = 5;
+    _countdownStartedAt = DateTime.now();
+    _countdownRideId = rideId;
+    countdownSeconds = preferredCountdownSeconds;
     timeline.clear();
-    timeline.logEvent('SOS Triggered', 'Manual trigger activated by rider', 'sos_icon');
+    timeline.logEvent(
+      'SOS Triggered',
+      'Manual trigger activated by rider',
+      'sos_icon',
+    );
 
-    NotificationService.instance.notifyEmergency(
-      title: 'RiderMate Emergency',
-      body: 'SOS countdown initiated. Tap to open active emergency tracking.',
-      rideId: rideId,
+    unawaited(
+      NotificationService.instance.notify(
+        title: 'RiderMate SOS',
+        body: 'SOS countdown started. Open RiderMate to review or cancel.',
+        type: NotificationType.emergency,
+        route: '/sos/countdown',
+      ),
     );
 
     _countdownTimer?.cancel();
@@ -126,254 +197,257 @@ class SosController extends BaseController {
     String? rideId,
     double? rideDistanceKm,
     Duration? rideDuration,
-    bool viaWhatsApp = false,
   }) {
     _countdownTimer?.cancel();
     _activateEmergencyMode(
       rideId: rideId,
       rideDistanceKm: rideDistanceKm,
       rideDuration: rideDuration,
-      viaWhatsApp: viaWhatsApp,
     );
   }
 
   /// Cancels the SOS sequence during countdown.
   void cancelSos() {
+    if (sosState != SosState.countdown) return;
     _countdownTimer?.cancel();
     _locationTrackingTimer?.cancel();
 
-    if (currentSosEvent != null && currentSosEvent!.status == SosStatus.countdown) {
-      final cancelledEvent = currentSosEvent!.copyWith(
+    final started = _countdownStartedAt;
+    if (started != null) {
+      final cancelled = SosEventModel(
+        id: 'sos_${started.microsecondsSinceEpoch}',
+        userId: _cachedUserId,
+        rideId: _countdownRideId,
         status: SosStatus.cancelled,
+        startedAt: started,
         cancelledAt: DateTime.now(),
+        message: 'Rider cancelled SOS during the countdown.',
+        contactAttempts: [],
       );
-      _repository.updateSosEvent(cancelledEvent);
+      currentSosEvent = cancelled;
+      unawaited(_repository.saveSosEvent(cancelled));
     }
 
     sosState = SosState.cancelled;
-    timeline.logEvent('SOS Cancelled', 'Rider cancelled false alarm', 'cancel_icon');
+    timeline.logEvent(
+      'SOS Cancelled',
+      'Rider cancelled false alarm',
+      'cancel_icon',
+    );
     setState(ViewState.initial);
     if (!_isDisposed) notifyListeners();
   }
 
-  /// Activates full emergency mode upon countdown completion or instant trigger.
   Future<void> _activateEmergencyMode({
     String? rideId,
     double? rideDistanceKm,
     Duration? rideDuration,
-    bool viaWhatsApp = false,
   }) async {
+    if (sosState == SosState.activeEmergency) return;
     sosState = SosState.activeEmergency;
+    currentSosEvent = null;
     setState(ViewState.loading);
-    timeline.logEvent('Emergency Activated', 'Obtaining location & dispatching alerts', 'alert_icon');
-
-    NotificationService.instance.notifyEmergency(
-      title: 'RiderMate Emergency Active',
-      body: 'SOS activated. Live emergency tracking & contacts alert active.',
-      rideId: rideId,
-    );
-
-    // 1. Obtain best available GPS location
-    double? lat;
-    double? lng;
-    double? accuracy;
-    DateTime? locTime;
-
-    try {
-      final locRes = await _locationService.getCurrentLocation();
-      if (locRes.isSuccess && locRes.data != null) {
-        final loc = locRes.data!;
-        lat = loc.latitude;
-        lng = loc.longitude;
-        accuracy = loc.accuracy;
-        locTime = DateTime.fromMillisecondsSinceEpoch(loc.timestamp);
-        timeline.logEvent(
-          'GPS Location Acquired',
-          'Lat: ${lat.toStringAsFixed(5)}, Lng: ${lng.toStringAsFixed(5)} (±${accuracy.toStringAsFixed(1)}m)',
-          'location_icon',
-        );
-      }
-    } catch (_) {}
-
-    // Load latest contacts
+    final session = ++_session;
+    final fix = await _findLocation();
     await loadContacts();
-    final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
+    if (_isDisposed ||
+        session != _session ||
+        sosState != SosState.activeEmergency) {
+      return;
+    }
 
-    // 2. Create canonical SOS event
-    final String eventId = 'sos_${DateTime.now().millisecondsSinceEpoch}';
-    final emergencyMessage = _smsService.buildEmergencyMessage(
-      riderName: _cachedUserName,
-      latitude: lat,
-      longitude: lng,
-      timestamp: DateTime.now(),
-      emergencyContactName: targetContact?.name,
-      emergencyContactPhone: targetContact?.phoneNumber,
-      emergencyContactRelationship: targetContact?.relationship,
-      rideDistanceKm: rideDistanceKm,
-      rideDuration: rideDuration,
-    );
-
+    final now = DateTime.now();
+    final captured = fix.point == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(fix.point!.timestamp);
+    _lastKnownFix = fix.cached;
     final event = SosEventModel(
-      id: eventId,
+      id: 'sos_${now.microsecondsSinceEpoch}',
       userId: _cachedUserId,
       rideId: rideId,
       status: SosStatus.active,
-      latitude: lat,
-      longitude: lng,
-      accuracy: accuracy,
-      locationTimestamp: locTime ?? DateTime.now(),
-      startedAt: DateTime.now(),
+      latitude: fix.point?.latitude,
+      longitude: fix.point?.longitude,
+      accuracy: fix.point?.accuracy,
+      locationTimestamp: captured ?? now,
+      startedAt: now,
       contactAttempts: [],
-      message: emergencyMessage,
+      message: _smsService.buildEmergencyMessage(
+        riderName: _cachedUserName,
+        latitude: fix.point?.latitude,
+        longitude: fix.point?.longitude,
+        timestamp: now,
+        locationTimestamp: captured,
+        lastKnown: fix.cached,
+        rideDistanceKm: rideDistanceKm,
+        rideDuration: rideDuration,
+      ),
     );
-
     currentSosEvent = event;
-
-    // 3. Save locally in SQLite (offline-first)
     await _repository.saveSosEvent(event);
-
-    // 4. Contact emergency contact
-    List<String> attempts = [];
-    if (targetContact != null) {
-      if (viaWhatsApp) {
-        final waRes = await _smsService.sendWhatsApp(targetContact.phoneNumber, event.message);
-        final waStatus = waRes.isSuccess ? 'WhatsApp dispatch launched' : 'WhatsApp launch failed';
-        attempts.add('${targetContact.name} (${targetContact.phoneNumber}): $waStatus');
-        timeline.logEvent('Emergency WhatsApp', '${targetContact.name} (${targetContact.phoneNumber})', 'sms_icon');
-      } else {
-        // Dispatch SMS Draft
-        final smsRes = await _smsService.sendSms(targetContact.phoneNumber, event.message);
-        final smsStatus = smsRes.isSuccess ? 'SMS draft launched' : 'SMS dispatch failed';
-        attempts.add('${targetContact.name} (${targetContact.phoneNumber}): $smsStatus');
-        timeline.logEvent('Emergency SMS', '${targetContact.name} (${targetContact.phoneNumber})', 'sms_icon');
-      }
-
-      // Next redirect to direct phone call
-      final callRes = await _callService.placeCall(targetContact.phoneNumber);
-      final callStatus = callRes.isSuccess ? 'Call initiated' : 'Call failed';
-      attempts.add('${targetContact.name} (${targetContact.phoneNumber}): $callStatus');
-      timeline.logEvent('Emergency Call', '${targetContact.name} (${targetContact.phoneNumber})', 'phone_icon');
-    } else {
-      timeline.logEvent('No Emergency Contact', 'No contacts configured by rider', 'warning_icon');
-      attempts.add('No contacts configured');
+    if (_isDisposed ||
+        session != _session ||
+        sosState != SosState.activeEmergency) {
+      return;
     }
-
-    // 5. Update SOS event with contact attempts
-    final updatedEvent = event.copyWith(contactAttempts: attempts);
-    currentSosEvent = updatedEvent;
-    await _repository.updateSosEvent(updatedEvent);
-
-    // 6. Sync to cloud (Firebase)
-    _syncService.syncSosEvent(updatedEvent);
-
-    // 7. Start periodic 15s location updates during emergency
+    timeline.logEvent(
+      'Message prepared',
+      fix.point == null ? 'Location unavailable' : 'Location pin included',
+      'sms_icon',
+    );
     _startLiveLocationTracking();
-
     setState(ViewState.success);
-    if (!_isDisposed) notifyListeners();
   }
 
-  /// Dispatches instant draft SMS to primary emergency contact with live location and details,
-  /// then immediately redirects to the phone call dialer.
-  Future<void> dispatchEmergencyDraftAndCall({bool viaWhatsApp = false}) async {
-    await loadContacts();
-    final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
-    if (targetContact == null) return;
-
-    double? lat = currentSosEvent?.latitude;
-    double? lng = currentSosEvent?.longitude;
+  Future<({RidePointModel? point, bool cached})> _findLocation() async {
     try {
-      final locRes = await _locationService.getCurrentLocation();
-      if (locRes.isSuccess && locRes.data != null) {
-        lat = locRes.data!.latitude;
-        lng = locRes.data!.longitude;
+      final result = await _locationService.getCurrentLocation().timeout(
+        const Duration(seconds: 5),
+      );
+      if (result.data != null) return (point: result.data, cached: false);
+    } catch (_) {
+      // Sharing remains available if the location request times out.
+    }
+    try {
+      final point = await _locationService
+          .getRecentLastKnownLocation(const Duration(minutes: 5))
+          .timeout(const Duration(seconds: 1));
+      return (point: point, cached: point != null);
+    } catch (_) {
+      return (point: null, cached: false);
+    }
+  }
+
+  Future<String> openMissedCheckInDraft() async {
+    final opened = await arrivalCheckIn.openMissedDraft((contactId) async {
+      final index = contacts.indexWhere((contact) => contact.id == contactId);
+      if (index == -1) return false;
+      final result = await _smsService.sendSms(
+        contacts[index].phoneNumber,
+        'I missed my RiderMate arrival check-in. Please check in with me.',
+      );
+      return result.data == true;
+    });
+    return switch (opened) {
+      true => 'Draft opened. Send it in your messaging app.',
+      false => 'Could not open an SMS draft for the selected contact.',
+      null => 'The check-in grace period is still active.',
+    };
+  }
+
+  String _snapshotMessage() {
+    final event = currentSosEvent!;
+    final now = DateTime.now();
+    final captured = event.locationTimestamp;
+    final age = captured == null ? null : now.difference(captured);
+    final usable =
+        age != null && !age.isNegative && age <= const Duration(minutes: 5);
+    return _smsService.buildEmergencyMessage(
+      riderName: _cachedUserName,
+      latitude: usable ? event.latitude : null,
+      longitude: usable ? event.longitude : null,
+      timestamp: now,
+      locationTimestamp: usable ? captured : null,
+      lastKnown:
+          _lastKnownFix || (age != null && age > const Duration(seconds: 15)),
+    );
+  }
+
+  Future<String> dispatchSmsOnly() => _openChannel(
+    'SMS',
+    (phone) => _smsService.sendSms(phone, _snapshotMessage()),
+    'Draft opened. Send it in your messaging app.',
+    'Could not open an SMS app.',
+    requiresMessage: true,
+  );
+
+  Future<String> dispatchWhatsAppOnly() => _openChannel(
+    'WhatsApp',
+    (phone) => _smsService.sendWhatsApp(phone, _snapshotMessage()),
+    'Chat opened. Send the message in WhatsApp.',
+    'Could not open WhatsApp. Check that it is installed.',
+    requiresMessage: true,
+  );
+
+  Future<String> dispatchCallOnly({String? overridePhone}) => _openChannel(
+    'Call',
+    _callService.placeCall,
+    'Dialer opened. Place the call there.',
+    'Could not open the phone dialer.',
+    overridePhone: overridePhone,
+  );
+
+  Future<String> _openChannel(
+    String channel,
+    Future<Result<bool>> Function(String) launch,
+    String opened,
+    String failed, {
+    bool requiresMessage = false,
+    String? overridePhone,
+  }) async {
+    if (_openingChannel) return 'A sharing action is already opening.';
+    if (requiresMessage && currentSosEvent == null) {
+      return 'Preparing SOS. Try again in a moment.';
+    }
+    _openingChannel = true;
+    try {
+      final contact =
+          primaryContact ?? (contacts.isEmpty ? null : contacts.first);
+      final phone = overridePhone ?? contact?.phoneNumber;
+      final eventId = currentSosEvent?.id;
+      final outcome = phone == null
+          ? 'Add a trusted contact in Safety Settings first.'
+          : (await launch(phone)).data == true
+          ? opened
+          : failed;
+      timeline.logEvent(channel, outcome, 'alert_icon');
+      final event = currentSosEvent;
+      if (event != null && event.id == eventId) {
+        final updated = event.copyWith(
+          contactAttempts: [...event.contactAttempts, '$channel: $outcome'],
+        );
+        currentSosEvent = updated;
+        await _repository.updateSosEvent(updated);
       }
-    } catch (_) {}
-
-    final msg = _smsService.buildEmergencyMessage(
-      riderName: _cachedUserName,
-      latitude: lat,
-      longitude: lng,
-      timestamp: DateTime.now(),
-      emergencyContactName: targetContact.name,
-      emergencyContactPhone: targetContact.phoneNumber,
-      emergencyContactRelationship: targetContact.relationship,
-    );
-
-    if (viaWhatsApp) {
-      await _smsService.sendWhatsApp(targetContact.phoneNumber, msg);
-    } else {
-      await _smsService.sendSms(targetContact.phoneNumber, msg);
+      if (!_isDisposed) notifyListeners();
+      return outcome;
+    } finally {
+      _openingChannel = false;
     }
-
-    await _callService.placeCall(targetContact.phoneNumber);
-  }
-
-  /// One-click draft SMS dispatch (falls back to 112 if no contact configured)
-  Future<void> dispatchSmsOnly() async {
-    await loadContacts();
-    final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
-    final phone = targetContact?.phoneNumber ?? '112';
-
-    final msg = _smsService.buildEmergencyMessage(
-      riderName: _cachedUserName,
-      latitude: currentSosEvent?.latitude,
-      longitude: currentSosEvent?.longitude,
-      timestamp: DateTime.now(),
-      emergencyContactName: targetContact?.name ?? 'Emergency Dispatch',
-      emergencyContactPhone: phone,
-      emergencyContactRelationship: targetContact?.relationship ?? 'Emergency Services',
-    );
-    await _smsService.sendSms(phone, msg);
-  }
-
-  /// One-click WhatsApp dispatch
-  Future<void> dispatchWhatsAppOnly() async {
-    await loadContacts();
-    final targetContact = primaryContact ?? (contacts.isNotEmpty ? contacts.first : null);
-    final phone = targetContact?.phoneNumber ?? '';
-
-    final msg = _smsService.buildEmergencyMessage(
-      riderName: _cachedUserName,
-      latitude: currentSosEvent?.latitude,
-      longitude: currentSosEvent?.longitude,
-      timestamp: DateTime.now(),
-      emergencyContactName: targetContact?.name ?? 'Emergency Dispatch',
-      emergencyContactPhone: phone.isNotEmpty ? phone : '112',
-      emergencyContactRelationship: targetContact?.relationship ?? 'Emergency Services',
-    );
-    if (phone.isNotEmpty) {
-      await _smsService.sendWhatsApp(phone, msg);
-    } else {
-      await _smsService.sendSms('112', msg);
-    }
-  }
-
-  /// One-click direct call
-  Future<void> dispatchCallOnly({String? overridePhone}) async {
-    final phone = overridePhone ?? primaryContact?.phoneNumber ?? (contacts.isNotEmpty ? contacts.first.phoneNumber : '112');
-    await _callService.placeCall(phone);
   }
 
   /// Starts live periodic GPS location tracking while emergency is active.
   void _startLiveLocationTracking() {
     _locationTrackingTimer?.cancel();
-    _locationTrackingTimer = Timer.periodic(const Duration(seconds: 15), (_) async {
-      if (sosState != SosState.activeEmergency || currentSosEvent == null || _isDisposed) {
+    _locationTrackingTimer = Timer.periodic(const Duration(seconds: 15), (
+      _,
+    ) async {
+      if (sosState != SosState.activeEmergency ||
+          currentSosEvent == null ||
+          _isDisposed) {
         _locationTrackingTimer?.cancel();
         return;
       }
 
+      final eventId = currentSosEvent!.id;
       try {
         final locRes = await _locationService.getCurrentLocation();
+        if (_isDisposed ||
+            sosState != SosState.activeEmergency ||
+            currentSosEvent?.id != eventId) {
+          return;
+        }
         if (locRes.isSuccess && locRes.data != null) {
           final loc = locRes.data!;
           final updated = currentSosEvent!.copyWith(
             latitude: loc.latitude,
             longitude: loc.longitude,
             accuracy: loc.accuracy,
-            locationTimestamp: DateTime.fromMillisecondsSinceEpoch(loc.timestamp),
+            locationTimestamp: DateTime.fromMillisecondsSinceEpoch(
+              loc.timestamp,
+            ),
           );
+          _lastKnownFix = false;
           currentSosEvent = updated;
           await _repository.updateSosEvent(updated);
           _syncService.syncSosEvent(updated);
@@ -390,6 +464,9 @@ class SosController extends BaseController {
 
   /// Resolves the emergency ("I'm Safe").
   Future<void> resolveEmergency() async {
+    if (sosState != SosState.activeEmergency) return;
+    _session++;
+    sosState = SosState.resolved;
     _locationTrackingTimer?.cancel();
     _countdownTimer?.cancel();
 
@@ -414,6 +491,8 @@ class SosController extends BaseController {
     _isDisposed = true;
     _countdownTimer?.cancel();
     _locationTrackingTimer?.cancel();
+    handlebarButton.dispose();
+    arrivalCheckIn.dispose();
     super.dispose();
   }
 }

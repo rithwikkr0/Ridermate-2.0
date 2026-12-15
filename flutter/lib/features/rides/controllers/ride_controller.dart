@@ -88,6 +88,7 @@ class RideController extends BaseController {
 
   // ── Authenticated user ID (set by AuthController callback) ─────────────
   String _currentUserId = 'user_guest';
+  Future<void> _draftWrite = Future<void>.value();
 
   /// Updates the authenticated user ID used for notifications.
   /// Call from AuthController.onUserChanged via main.dart.
@@ -156,7 +157,7 @@ class RideController extends BaseController {
         ..addAll(result.dataOrNull!);
       notifyListeners();
     }
-    await restoreActiveRideIfAny();
+    if (!_isDisposed) await restoreActiveRideIfAny();
   }
 
   // ── Start ──────────────────────────────────────────────────────────────
@@ -167,7 +168,7 @@ class RideController extends BaseController {
     String origin = '',
     String destination = '',
   }) async {
-    if (isTracking) return;
+    if (isTracking || _rideState == RideState.stopping) return;
 
     _rideMode = mode;
     _origin = origin;
@@ -201,7 +202,7 @@ class RideController extends BaseController {
     _startedAt = DateTime.now();
     _transition(RideState.active);
     _recordPoint(firstPoint);
-    await _persistActiveDraft();
+    await _draftWrite;
 
     NotificationService.instance.notifyRideEvent(
       title: 'Ride Started',
@@ -342,7 +343,7 @@ class RideController extends BaseController {
 
   // ── Active Ride Draft Persistence & Cold-Start Recovery ─────────────────
   Future<void> _persistActiveDraft() async {
-    if (!isTracking || _startedAt == null) return;
+    if (_isDisposed || !isTracking || _startedAt == null) return;
     final draft = ActiveRideDraft(
       id: 'active_draft_${_currentUserId}_${_startedAt!.millisecondsSinceEpoch}',
       userId: _currentUserId,
@@ -357,12 +358,22 @@ class RideController extends BaseController {
       maxSpeedKmh: _maxSpeedKmh,
       points: List.unmodifiable(_points),
     );
-    await repository.saveActiveDraft(draft);
+    _draftWrite = _draftWrite.then((_) async {
+      await repository.saveActiveDraft(draft);
+    });
+    await _draftWrite;
   }
 
   Future<bool> restoreActiveRideIfAny() async {
-    final result = await repository.getActiveDraft(_currentUserId);
-    if (result.isFailure || result.dataOrNull == null) return false;
+    if (_isDisposed) return false;
+    if (isTracking) return true;
+    if (!isIdle) return false;
+
+    final userId = _currentUserId;
+    final result = await repository.getActiveDraft(userId);
+    if (_isDisposed || userId != _currentUserId) return false;
+    if (isTracking) return true;
+    if (!isIdle || result.isFailure || result.dataOrNull == null) return false;
 
     final draft = result.dataOrNull!;
     if (draft.points.isEmpty) return false;
@@ -431,7 +442,7 @@ class RideController extends BaseController {
 
     final ride = RideEngineModel(
       id: 'ride-${_startedAt!.millisecondsSinceEpoch}',
-      userId: '',
+      userId: _currentUserId,
       title:
           '${_rideMode == 'group' ? 'Group' : 'Solo'} Ride — ${_formatDateTime(_startedAt!)}',
       rideMode: _rideMode,
@@ -461,7 +472,12 @@ class RideController extends BaseController {
       return;
     }
 
-    await repository.clearActiveDraft(_currentUserId);
+    await _draftWrite;
+    final cleared = await repository.clearActiveDraft(ride.userId);
+    if (cleared.isFailure) {
+      _fail('Ride was saved, but its recovery draft could not be cleared.');
+      return;
+    }
 
     selectedRide = ride;
     rides.insert(0, ride);
@@ -485,7 +501,10 @@ class RideController extends BaseController {
     _points.clear();
     _lastPoint = null;
     _rideState = RideState.idle;
-    repository.clearActiveDraft(_currentUserId);
+    final userId = _currentUserId;
+    _draftWrite = _draftWrite.then((_) async {
+      await repository.clearActiveDraft(userId);
+    });
     notifyListeners();
   }
 

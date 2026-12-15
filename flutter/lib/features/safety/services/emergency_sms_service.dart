@@ -13,6 +13,8 @@ class EmergencySmsService {
     required double? latitude,
     required double? longitude,
     required DateTime timestamp,
+    DateTime? locationTimestamp,
+    bool lastKnown = false,
     String? emergencyContactName,
     String? emergencyContactPhone,
     String? emergencyContactRelationship,
@@ -23,12 +25,11 @@ class EmergencySmsService {
         ? 'https://maps.google.com/?q=${latitude.toStringAsFixed(6)},${longitude.toStringAsFixed(6)}'
         : 'Location unavailable';
 
-    final localTime = timestamp.toLocal();
-    final timeStr = '${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}';
-
     final buffer = StringBuffer()
       ..writeln('🚨 RIDERMATE EMERGENCY DISTRESS ALERT 🚨')
-      ..writeln('IN AN EMERGENCY! Please call or contact me immediately with my live location & details below.')
+      ..writeln(
+        'IN AN EMERGENCY! Please call or contact me immediately using the details below.',
+      )
       ..writeln()
       ..writeln('👤 Rider: $riderName');
 
@@ -36,22 +37,38 @@ class EmergencySmsService {
       buffer.writeln('📞 Rider Phone: $riderPhone');
     }
 
-    buffer.writeln('📍 Live Location: $locationUrl');
+    final label = lastKnown ? 'Last-known location pin' : 'Location pin';
+    buffer.writeln('$label: $locationUrl');
     if (latitude != null && longitude != null) {
-      buffer.writeln('🗺 Coordinates: ${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}');
+      buffer.writeln(
+        '🗺 Coordinates: ${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
+      );
     }
-    buffer.writeln('⏰ Time: $timeStr');
+    if (locationTimestamp != null && latitude != null && longitude != null) {
+      buffer.writeln(
+        'Location captured (UTC): ${locationTimestamp.toUtc().toIso8601String()}',
+      );
+    }
+    buffer.writeln(
+      'Message prepared (UTC): ${timestamp.toUtc().toIso8601String()}',
+    );
 
     if (emergencyContactName != null && emergencyContactName.isNotEmpty) {
-      buffer.writeln('🆘 Emergency Contact: $emergencyContactName (${emergencyContactRelationship ?? "Contact"}) $emergencyContactPhone');
+      buffer.writeln(
+        '🆘 Emergency Contact: $emergencyContactName (${emergencyContactRelationship ?? "Contact"}) $emergencyContactPhone',
+      );
     }
 
     if (rideDistanceKm != null && rideDistanceKm > 0) {
-      buffer.writeln('🏍 Ride Distance: ${rideDistanceKm.toStringAsFixed(1)} km');
+      buffer.writeln(
+        '🏍 Ride Distance: ${rideDistanceKm.toStringAsFixed(1)} km',
+      );
     }
 
     buffer.writeln();
-    buffer.write('⚡ Please check on me or notify emergency responders immediately.');
+    buffer.write(
+      '⚡ Please check on me or notify emergency responders immediately.',
+    );
 
     return buffer.toString();
   }
@@ -60,15 +77,15 @@ class EmergencySmsService {
   Future<Result<bool>> sendSms(String phoneNumber, String message) async {
     final cleaned = phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
     if (cleaned.isEmpty) {
-      return Result.failure(const ValidationError('Invalid emergency phone number'));
+      return Result.failure(
+        const ValidationError('Invalid emergency phone number'),
+      );
     }
 
     final Uri smsUri = Uri(
       scheme: 'sms',
       path: cleaned,
-      queryParameters: <String, String>{
-        'body': message,
-      },
+      query: 'body=${Uri.encodeComponent(message)}',
     );
 
     try {
@@ -86,11 +103,15 @@ class EmergencySmsService {
   Future<Result<bool>> sendWhatsApp(String phoneNumber, String message) async {
     final cleaned = phoneNumber.replaceAll(RegExp(r'[^\d]'), '');
     if (cleaned.isEmpty) {
-      return Result.failure(const ValidationError('Invalid emergency phone number for WhatsApp'));
+      return Result.failure(
+        const ValidationError('Invalid emergency phone number for WhatsApp'),
+      );
     }
 
     final encodedMsg = Uri.encodeComponent(message);
-    final Uri waUri = Uri.parse('https://wa.me/$cleaned?text=$encodedMsg');
+    final Uri waUri = Uri.parse(
+      'whatsapp://send?phone=$cleaned&text=$encodedMsg',
+    );
 
     try {
       final launched = await launchUrl(
@@ -99,7 +120,9 @@ class EmergencySmsService {
       );
       return Result.success(launched);
     } catch (e) {
-      return Result.failure(NetworkError('Failed to launch WhatsApp distress message: $e'));
+      return Result.failure(
+        NetworkError('Failed to launch WhatsApp distress message: $e'),
+      );
     }
   }
 }

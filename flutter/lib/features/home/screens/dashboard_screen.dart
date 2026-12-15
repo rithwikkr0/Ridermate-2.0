@@ -128,6 +128,11 @@ class DashboardScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        TextButton.icon(
+                          onPressed: () => context.push('/safety/arrival'),
+                          icon: const Icon(Icons.timer_outlined),
+                          label: const Text('Set arrival check-in'),
+                        ),
                         // ── Dynamic Greeting & Status Pills ──────────────────
                         Wrap(
                           alignment: WrapAlignment.spaceBetween,

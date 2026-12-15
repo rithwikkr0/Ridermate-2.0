@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, Github, Heart, Sparkles, Zap, Lock } from 'lucide-react';
+import { Shield, Github, Lock } from 'lucide-react';
 import { downloadConfig } from '../config/downloadConfig';
 
 export const Footer: React.FC = () => {
@@ -26,7 +26,7 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-onSurfaceVariant">
-              The high-performance cockpit for motorcycle riders. Engineered with offline-first telemetry, live group squad radar, crash detection SOS, and AI safety intelligence.
+              Ride safety for everyday commutes, with an Android app and a proposed Bluetooth button for motorcycles and scooters.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <a
@@ -38,7 +38,7 @@ export const Footer: React.FC = () => {
               >
                 <Github className="w-4 h-4" />
               </a>
-              <span className="text-[11px] font-mono text-onSurfaceVariant/80 border border-white/10 rounded px-2 py-0.5 bg-white/5">
+              <span className="text-[11px] font-mono text-onSurfaceVariant border border-white/10 rounded px-2 py-0.5 bg-white/5">
                 v{downloadConfig.version} ({downloadConfig.commitHash})
               </span>
             </div>
@@ -46,10 +46,13 @@ export const Footer: React.FC = () => {
 
           {/* Col 2: Navigation */}
           <div>
-            <h4 className="text-xs font-mono font-bold tracking-widest text-onSurface uppercase mb-4">Platform</h4>
+            <h2 className="text-xs font-mono font-bold tracking-widest text-onSurface uppercase mb-4">Platform</h2>
             <ul className="space-y-2.5 text-xs text-onSurfaceVariant">
               <li>
-                <Link to="/" className="hover:text-circuitOrange transition-colors">Features & Intelligence</Link>
+                <Link to="/" className="hover:text-circuitOrange transition-colors">Home</Link>
+              </li>
+              <li>
+                <Link to="/smart-living" className="hover:text-circuitOrange transition-colors">Smart Living idea</Link>
               </li>
               <li>
                 <Link to="/download" className="hover:text-circuitOrange transition-colors">Download for Android</Link>
@@ -67,7 +70,7 @@ export const Footer: React.FC = () => {
 
           {/* Col 3: Safety & Legal */}
           <div>
-            <h4 className="text-xs font-mono font-bold tracking-widest text-onSurface uppercase mb-4">Trust & Compliance</h4>
+            <h2 className="text-xs font-mono font-bold tracking-widest text-onSurface uppercase mb-4">Trust & Compliance</h2>
             <ul className="space-y-2.5 text-xs text-onSurfaceVariant">
               <li>
                 <Link to="/privacy" className="hover:text-circuitOrange transition-colors flex items-center gap-1.5">
@@ -81,38 +84,23 @@ export const Footer: React.FC = () => {
                   <span>Data Safety Declaration</span>
                 </Link>
               </li>
-              <li>
-                <span className="text-onSurfaceVariant/60">Zero Ad-Tracking Guarantee</span>
-              </li>
-              <li>
-                <span className="text-onSurfaceVariant/60">Local-First Encryption</span>
-              </li>
             </ul>
           </div>
 
           {/* Col 4: Architecture */}
           <div>
-            <h4 className="text-xs font-mono font-bold tracking-widest text-onSurface uppercase mb-4">Architecture</h4>
+            <h2 className="text-xs font-mono font-bold tracking-widest text-onSurface uppercase mb-4">Architecture</h2>
             <div className="space-y-2 text-[11px] text-onSurfaceVariant leading-relaxed">
               <p>
                 Mobile client built with Flutter 3 & SQLite. Cloud backend orchestrated on Microsoft Azure App Service and Azure Database for PostgreSQL with Alembic migrations.
               </p>
-              <div className="pt-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-[10px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  All Cloud Services Operational
-                </span>
-              </div>
             </div>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-onSurfaceVariant/80">
+        <div className="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-onSurfaceVariant">
           <p>© 2026 RiderMate Platform. Open source under MIT License.</p>
-          <p className="flex items-center gap-1">
-            Engineered with <Heart className="w-3 h-3 text-circuitOrange fill-circuitOrange" /> for motorcycle riders worldwide.
-          </p>
         </div>
       </div>
     </footer>

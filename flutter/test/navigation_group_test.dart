@@ -1,3 +1,4 @@
+import 'package:ridermate/core/services/location_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ridermate/features/maps/models/group_ride_model.dart';
 import 'package:ridermate/features/maps/services/nominatim_place_search_service.dart';
@@ -34,13 +35,15 @@ void main() {
     });
 
     test('GroupRideController initializes with sample invitations', () {
-      final controller = GroupRideController();
+      final controller = GroupRideController(locationService: MockLocationService());
+      addTearDown(controller.dispose);
       expect(controller.myInvitations.length, equals(1));
       expect(controller.myInvitations.first.status, equals(InvitationStatus.pending));
     });
 
     test('GroupRide creation sets active state and adds creator as member', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(locationService: MockLocationService());
+      addTearDown(controller.dispose);
       final ride = await controller.createGroupRide(
         title: 'Nandi Pass Ride',
         startLocation: 'Bangalore',
@@ -58,7 +61,8 @@ void main() {
     });
 
     test('Friend invitation updates invitation state machine', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(locationService: MockLocationService());
+      addTearDown(controller.dispose);
       await controller.createGroupRide(
         title: 'Coast Ride',
         startLocation: 'Point A',
@@ -75,7 +79,8 @@ void main() {
     });
 
     test('Accepting invitation joins group ride', () {
-      final controller = GroupRideController();
+      final controller = GroupRideController(locationService: MockLocationService());
+      addTearDown(controller.dispose);
       final invId = controller.myInvitations.first.id;
 
       controller.acceptInvitation(invId, 'u_rider', 'Rider X');
@@ -85,7 +90,8 @@ void main() {
     });
 
     test('Declining invitation updates status without joining ride', () {
-      final controller = GroupRideController();
+      final controller = GroupRideController(locationService: MockLocationService());
+      addTearDown(controller.dispose);
       final invId = controller.myInvitations.first.id;
 
       controller.declineInvitation(invId);
@@ -94,7 +100,8 @@ void main() {
     });
 
     test('Explicit location sharing privacy toggle updates consent state', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(locationService: MockLocationService());
+      addTearDown(controller.dispose);
       await controller.createGroupRide(
         title: 'Privacy Test',
         startLocation: 'Start',
@@ -114,7 +121,8 @@ void main() {
     });
 
     test('Leaving group ride updates member status to left', () async {
-      final controller = GroupRideController();
+      final controller = GroupRideController(locationService: MockLocationService());
+      addTearDown(controller.dispose);
       await controller.createGroupRide(
         title: 'Leave Test',
         startLocation: 'Start',

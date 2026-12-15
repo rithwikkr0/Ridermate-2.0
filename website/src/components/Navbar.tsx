@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Download, ShieldCheck, Zap, Sparkles } from 'lucide-react';
+import { Menu, X, Download } from 'lucide-react';
 import { getActiveDownloadUrl, getDownloadButtonLabel } from '../config/downloadConfig';
 
 export const Navbar: React.FC = () => {
@@ -32,12 +32,11 @@ export const Navbar: React.FC = () => {
           <Link
             to="/"
             className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-circuitOrange rounded-lg p-1"
-            aria-label="RiderMate 2.0 Home"
           >
             <div className="w-10 h-10 rounded-xl overflow-hidden bg-surface p-0.5 border border-circuitOrange/40 shadow-lg shadow-circuitOrange/25 group-hover:scale-105 transition-transform duration-300">
               <img
                 src="/app_icon.png"
-                alt="RiderMate 2.0 App Icon"
+                alt=""
                 className="w-full h-full object-cover rounded-[8px]"
               />
             </div>
@@ -45,19 +44,27 @@ export const Navbar: React.FC = () => {
               <span className="font-extrabold text-lg tracking-tight text-white flex items-center gap-1.5">
                 RiderMate <span className="text-xs px-1.5 py-0.5 rounded bg-circuitOrange/20 text-circuitOrange border border-circuitOrange/30 font-mono">2.0</span>
               </span>
-              <span className="text-[10px] tracking-widest text-onSurfaceVariant uppercase font-mono">High-Performance Cockpit</span>
+              <span className="text-[10px] tracking-widest text-onSurfaceVariant uppercase font-mono">Ride safety</span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 glass-panel px-4 py-1.5 rounded-full" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-1 glass-panel px-4 py-1.5 rounded-full" aria-label="Main Navigation">
             <Link
               to="/"
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 isActive('/') ? 'text-white bg-white/10' : 'text-onSurfaceVariant hover:text-white'
               }`}
             >
-              Features
+              Home
+            </Link>
+            <Link
+              to="/smart-living"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-current={isActive('/smart-living') ? 'page' : undefined}
+              className="block rounded-xl px-4 py-2 text-sm font-semibold text-circuitOrange hover:bg-white/10"
+            >
+              Smart Living
             </Link>
             <Link
               to="/download"
@@ -86,10 +93,10 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Download CTA Button */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <Link
               to="/download"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-circuitOrange to-circuitOrangeGlow hover:from-circuitOrangeGlow hover:to-circuitOrange shadow-lg shadow-circuitOrange/30 hover:shadow-circuitOrange/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-background bg-gradient-to-r from-circuitOrange to-circuitOrangeGlow hover:from-circuitOrangeGlow hover:to-circuitOrange shadow-lg shadow-circuitOrange/30 hover:shadow-circuitOrange/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             >
               <Download className="w-4 h-4" />
               <span>{getDownloadButtonLabel()}</span>
@@ -99,7 +106,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Hamburger Toggle */}
           <button
             type="button"
-            className="md:hidden p-2 rounded-lg text-onSurfaceVariant hover:text-white hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-circuitOrange"
+            className="lg:hidden p-2 rounded-lg text-onSurfaceVariant hover:text-white hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-circuitOrange"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-expanded={mobileMenuOpen}
             aria-label="Toggle mobile menu"
@@ -110,7 +117,7 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-3 p-4 glass-panel rounded-2xl border border-white/10 space-y-2 animate-fadeIn">
+          <div className="lg:hidden mt-3 p-4 glass-panel rounded-2xl border border-white/10 space-y-2 animate-fadeIn">
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
@@ -118,7 +125,15 @@ export const Navbar: React.FC = () => {
                 isActive('/') ? 'bg-circuitOrange/20 text-circuitOrange font-semibold' : 'text-onSurface hover:bg-white/5'
               }`}
             >
-              Features
+              Home
+            </Link>
+            <Link
+              to="/smart-living"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-current={isActive('/smart-living') ? 'page' : undefined}
+              className="block rounded-xl px-4 py-2 text-sm font-semibold text-circuitOrange hover:bg-white/10"
+            >
+              Smart Living
             </Link>
             <Link
               to="/download"
@@ -150,7 +165,7 @@ export const Navbar: React.FC = () => {
             <div className="pt-2 border-t border-white/10">
               <a
                 href={getActiveDownloadUrl()}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm text-white bg-circuitOrange shadow-lg shadow-circuitOrange/30"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm text-background bg-circuitOrange shadow-lg shadow-circuitOrange/30"
               >
                 <Download className="w-4 h-4" />
                 <span>{getDownloadButtonLabel()}</span>

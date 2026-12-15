@@ -2,12 +2,12 @@
 
 > **Document Type**: Safety Architecture & Emergency System Specification  
 > **Framework**: Mock Sensor Interfaces & Fall Detection Engine  
-> **Status**: Verified & Unit Tested
+> **Status**: Technical reference. Android delivery and real-world detection are unverified for Round 1. See the [current submission status](smart-living-idea.md).
 
 ---
 
 ## 1. Overview
-Automated crash detection heuristics, high-g acceleration analysis, emergency contact broadcasting, and SOS countdown timer.
+Automated crash detection heuristics, high-g acceleration analysis, emergency contact sharing handoffs, and SOS countdown timer.
 
 ### Key Components
 - **SosController**: Manages 5-second emergency countdown state lifecycle, contact dispatch, and user cancellation.

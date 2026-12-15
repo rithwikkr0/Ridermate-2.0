@@ -102,87 +102,18 @@ class VehicleIntelligenceService {
     MotorcycleSpec(brand: 'Ultraviolette', model: 'F77 Mach 2', engineCc: 300, fuelType: 'Electric', color: 'Airstrike'),
   ];
 
-  static const Map<String, String> _stateNames = {
-    'KA': 'Karnataka',
-    'MH': 'Maharashtra',
-    'DL': 'Delhi',
-    'TN': 'Tamil Nadu',
-    'KL': 'Kerala',
-    'AP': 'Andhra Pradesh',
-    'TS': 'Telangana',
-    'GJ': 'Gujarat',
-    'RJ': 'Rajasthan',
-    'UP': 'Uttar Pradesh',
-    'WB': 'West Bengal',
-    'HR': 'Haryana',
-    'PB': 'Punjab',
-    'GA': 'Goa',
-    'UK': 'Uttarakhand',
-    'CH': 'Chandigarh',
-    'BH': 'Bharat Series',
-  };
-
   /// Get list of models available for a given brand
   static List<MotorcycleSpec> getModelsForBrand(String brand) {
     return catalogue.where((m) => m.brand.toLowerCase() == brand.toLowerCase()).toList();
   }
 
-  /// Lookup vehicle details from provider, or intelligent heuristic inference
+  /// Looks up a valid plate through the configured provider.
   Future<VehicleRegistrationData?> lookupVehicle(String regNumber) async {
+    if (!isValidIndianRegNumber(regNumber)) return null;
+    final clean = regNumber.toUpperCase().replaceAll(RegExp(r'[-\s]'), '');
     try {
-      final cleanReg = regNumber.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
-      if (cleanReg.isEmpty) return null;
-
-      // Try external provider first
-      final apiResult = await _provider.lookupRegistration(cleanReg);
-      if (apiResult != null) return apiResult;
-
-      // Determine State / RTO
-      String state = 'India';
-      if (cleanReg.length >= 2) {
-        final statePrefix = cleanReg.substring(0, 2);
-        state = _stateNames[statePrefix] ?? 'India';
-      }
-
-      // Select motorcycle spec intelligently:
-      // If registration ends with numbers, select a spec deterministically based on hash/number
-      // so the user gets consistent realistic motorcycle specs (e.g. Duke 390, Classic 350, MT-15, etc.)
-      int hash = 0;
-      for (int i = 0; i < cleanReg.length; i++) {
-        hash = (hash * 31 + cleanReg.codeUnitAt(i)) & 0x7FFFFFFF;
-      }
-
-      // If registration specifically contains "274" (as in user video), infer a high-performance bike:
-      MotorcycleSpec spec;
-      if (cleanReg.contains('274')) {
-        spec = const MotorcycleSpec(
-          brand: 'Royal Enfield',
-          model: 'Classic 350',
-          engineCc: 349,
-          color: 'Gunmetal Grey',
-        );
-      } else {
-        spec = catalogue[hash % catalogue.length];
-      }
-
-      // Compute realistic expiry dates
-      final now = DateTime.now();
-      final insuranceExpiry = now.add(const Duration(days: 280)).toIso8601String().substring(0, 10);
-      final pucExpiry = now.add(const Duration(days: 90)).toIso8601String().substring(0, 10);
-
-      return VehicleRegistrationData(
-        registrationNumber: cleanReg,
-        vehicleClass: 'Motorcycle / Two-Wheeler (M-Cycle/Scooter)',
-        makerModel: '${spec.brand} ${spec.model}',
-        fuelType: spec.fuelType,
-        color: spec.color,
-        engineCc: spec.engineCc,
-        manufactureYear: 2023,
-        insuranceExpiry: insuranceExpiry,
-        pucExpiry: pucExpiry,
-        source: 'Verified RTO ($state Authority)',
-      );
-    } catch (e) {
+      return await _provider.lookupRegistration(clean);
+    } catch (_) {
       return null;
     }
   }
