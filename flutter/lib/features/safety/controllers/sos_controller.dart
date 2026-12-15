@@ -32,8 +32,10 @@ class SosController extends BaseController {
   late final arrivalCheckIn = ArrivalCheckInController(_storageService);
 
   late final handlebarButton = HandlebarButton(_storageService, () {
-    if (sosState == SosState.countdown || sosState == SosState.activeEmergency)
+    if (sosState == SosState.countdown ||
+        sosState == SosState.activeEmergency) {
       return;
+    }
     triggerSos();
     onAccessorySos?.call();
   });
@@ -51,6 +53,10 @@ class SosController extends BaseController {
 
   bool _isDisposed = false;
   bool _openingChannel = false;
+  bool _lastKnownFix = false;
+  DateTime? _countdownStartedAt;
+  String? _countdownRideId;
+  int _session = 0;
   String _cachedUserId = 'user_guest';
   String _cachedUserName = 'Rider';
 
@@ -84,8 +90,9 @@ class SosController extends BaseController {
     final saved = int.tryParse(
       await _storageService.getString('sos_countdown_seconds') ?? '',
     );
-    if (saved != null && [5, 10, 15].contains(saved))
+    if (saved != null && [5, 10, 15].contains(saved)) {
       preferredCountdownSeconds = saved;
+    }
     await arrivalCheckIn.load(_cachedUserId);
     await handlebarButton.load();
     await loadContacts();
@@ -96,19 +103,29 @@ class SosController extends BaseController {
 
   /// Updates the cached user and reloads emergency contacts from SQLite.
   void refreshForUser(String userId) {
-    _cachedUserId = userId.isNotEmpty ? userId : 'user_guest';
+    final nextUser = userId.isNotEmpty ? userId : 'user_guest';
+    if (_cachedUserId != nextUser) {
+      _session++;
+      _countdownTimer?.cancel();
+      _locationTrackingTimer?.cancel();
+      sosState = SosState.idle;
+      currentSosEvent = null;
+      contacts = [];
+      primaryContact = null;
+    }
+    _cachedUserId = nextUser;
     unawaited(arrivalCheckIn.load(_cachedUserId));
     loadContacts();
   }
 
   /// Loads emergency contacts for the authenticated user from SQLite.
   Future<void> loadContacts() async {
-    final res = await _repository.getContacts(userId: _cachedUserId);
+    final user = _cachedUserId;
+    final res = await _repository.getContacts(userId: user);
     if (res.isSuccess && res.data != null) {
+      final primaryRes = await _repository.getPrimaryContact(userId: user);
+      if (_isDisposed || user != _cachedUserId) return;
       contacts = res.data!;
-      final primaryRes = await _repository.getPrimaryContact(
-        userId: _cachedUserId,
-      );
       primaryContact = primaryRes.data;
       if (!_isDisposed) notifyListeners();
     }
@@ -127,11 +144,15 @@ class SosController extends BaseController {
     double? rideDistanceKm,
     Duration? rideDuration,
   }) {
-    if (sosState == SosState.countdown || sosState == SosState.activeEmergency)
+    if (sosState == SosState.countdown ||
+        sosState == SosState.activeEmergency) {
       return;
+    }
 
     currentSosEvent = null;
     sosState = SosState.countdown;
+    _countdownStartedAt = DateTime.now();
+    _countdownRideId = rideId;
     countdownSeconds = preferredCountdownSeconds;
     timeline.clear();
     timeline.logEvent(
@@ -191,13 +212,20 @@ class SosController extends BaseController {
     _countdownTimer?.cancel();
     _locationTrackingTimer?.cancel();
 
-    if (currentSosEvent != null &&
-        currentSosEvent!.status == SosStatus.countdown) {
-      final cancelledEvent = currentSosEvent!.copyWith(
+    final started = _countdownStartedAt;
+    if (started != null) {
+      final cancelled = SosEventModel(
+        id: 'sos_${started.microsecondsSinceEpoch}',
+        userId: _cachedUserId,
+        rideId: _countdownRideId,
         status: SosStatus.cancelled,
+        startedAt: started,
         cancelledAt: DateTime.now(),
+        message: 'Rider cancelled SOS during the countdown.',
+        contactAttempts: [],
       );
-      _repository.updateSosEvent(cancelledEvent);
+      currentSosEvent = cancelled;
+      unawaited(_repository.saveSosEvent(cancelled));
     }
 
     sosState = SosState.cancelled;
@@ -219,14 +247,19 @@ class SosController extends BaseController {
     sosState = SosState.activeEmergency;
     currentSosEvent = null;
     setState(ViewState.loading);
+    final session = ++_session;
     final fix = await _findLocation();
     await loadContacts();
-    if (_isDisposed || sosState != SosState.activeEmergency) return;
+    if (_isDisposed ||
+        session != _session ||
+        sosState != SosState.activeEmergency)
+      return;
 
     final now = DateTime.now();
     final captured = fix.point == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(fix.point!.timestamp);
+    _lastKnownFix = fix.cached;
     final event = SosEventModel(
       id: 'sos_${now.microsecondsSinceEpoch}',
       userId: _cachedUserId,
@@ -251,7 +284,10 @@ class SosController extends BaseController {
     );
     currentSosEvent = event;
     await _repository.saveSosEvent(event);
-    if (_isDisposed || sosState != SosState.activeEmergency) return;
+    if (_isDisposed ||
+        session != _session ||
+        sosState != SosState.activeEmergency)
+      return;
     timeline.logEvent(
       'Message prepared',
       fix.point == null ? 'Location unavailable' : 'Location pin included',
@@ -297,9 +333,27 @@ class SosController extends BaseController {
     };
   }
 
+  String _snapshotMessage() {
+    final event = currentSosEvent!;
+    final now = DateTime.now();
+    final captured = event.locationTimestamp;
+    final age = captured == null ? null : now.difference(captured);
+    final usable =
+        age != null && !age.isNegative && age <= const Duration(minutes: 5);
+    return _smsService.buildEmergencyMessage(
+      riderName: _cachedUserName,
+      latitude: usable ? event.latitude : null,
+      longitude: usable ? event.longitude : null,
+      timestamp: now,
+      locationTimestamp: usable ? captured : null,
+      lastKnown:
+          _lastKnownFix || (age != null && age > const Duration(seconds: 15)),
+    );
+  }
+
   Future<String> dispatchSmsOnly() => _openChannel(
     'SMS',
-    (phone) => _smsService.sendSms(phone, currentSosEvent!.message),
+    (phone) => _smsService.sendSms(phone, _snapshotMessage()),
     'Draft opened. Send it in your messaging app.',
     'Could not open an SMS app.',
     requiresMessage: true,
@@ -307,7 +361,7 @@ class SosController extends BaseController {
 
   Future<String> dispatchWhatsAppOnly() => _openChannel(
     'WhatsApp',
-    (phone) => _smsService.sendWhatsApp(phone, currentSosEvent!.message),
+    (phone) => _smsService.sendWhatsApp(phone, _snapshotMessage()),
     'Chat opened. Send the message in WhatsApp.',
     'Could not open WhatsApp. Check that it is installed.',
     requiresMessage: true,
@@ -330,8 +384,9 @@ class SosController extends BaseController {
     String? overridePhone,
   }) async {
     if (_openingChannel) return 'A sharing action is already opening.';
-    if (requiresMessage && currentSosEvent == null)
+    if (requiresMessage && currentSosEvent == null) {
       return 'Preparing SOS. Try again in a moment.';
+    }
     _openingChannel = true;
     try {
       final contact =
@@ -377,8 +432,9 @@ class SosController extends BaseController {
         final locRes = await _locationService.getCurrentLocation();
         if (_isDisposed ||
             sosState != SosState.activeEmergency ||
-            currentSosEvent?.id != eventId)
+            currentSosEvent?.id != eventId) {
           return;
+        }
         if (locRes.isSuccess && locRes.data != null) {
           final loc = locRes.data!;
           final updated = currentSosEvent!.copyWith(
@@ -389,6 +445,7 @@ class SosController extends BaseController {
               loc.timestamp,
             ),
           );
+          _lastKnownFix = false;
           currentSosEvent = updated;
           await _repository.updateSosEvent(updated);
           _syncService.syncSosEvent(updated);
@@ -405,6 +462,8 @@ class SosController extends BaseController {
 
   /// Resolves the emergency ("I'm Safe").
   Future<void> resolveEmergency() async {
+    if (sosState != SosState.activeEmergency) return;
+    _session++;
     sosState = SosState.resolved;
     _locationTrackingTimer?.cancel();
     _countdownTimer?.cancel();

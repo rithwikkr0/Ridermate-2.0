@@ -20,7 +20,7 @@ void main() {
       await restored.load('rider');
       expect(restored.current!.contactId, 'contact');
       await restored.extend(const Duration(minutes: 15));
-      expect(restored.current!.eta, eta.add(const Duration(minutes: 15)));
+      expect(restored.current!.eta, eta.toUtc().add(const Duration(minutes: 15)));
       await restored.finish(ArrivalStatus.arrived);
       await restored.finish(ArrivalStatus.cancelled);
       expect(restored.current!.status, ArrivalStatus.arrived);

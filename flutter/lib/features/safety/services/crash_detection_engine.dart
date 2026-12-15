@@ -16,9 +16,15 @@ abstract class CrashDetectionEngine {
 
 /// Real hardware crash detection engine reading accelerometer sensor stream
 class DeviceCrashDetectionEngine implements CrashDetectionEngine {
-  final StreamController<CrashEvent> _controller = StreamController<CrashEvent>.broadcast();
+  final StreamController<CrashEvent> _controller =
+      StreamController<CrashEvent>.broadcast();
   StreamSubscription<UserAccelerometerEvent>? _sensorSub;
   DateTime? _lastCrashTime;
+
+  static CrashSeverity? classifyPeak(double gForce) {
+    if (!gForce.isFinite || gForce < 4.0) return null;
+    return gForce >= 7.0 ? CrashSeverity.majorCrash : CrashSeverity.minorFall;
+  }
 
   @override
   Stream<CrashEvent> get crashStream => _controller.stream;
@@ -27,12 +33,16 @@ class DeviceCrashDetectionEngine implements CrashDetectionEngine {
   void startMonitoring() {
     _sensorSub?.cancel();
     _sensorSub = userAccelerometerEventStream().listen((event) async {
-      final magnitude = sqrt(event.x * event.x + event.y * event.y + event.z * event.z);
+      final magnitude = sqrt(
+        event.x * event.x + event.y * event.y + event.z * event.z,
+      );
       final gForce = magnitude / 9.80665;
 
-      if (gForce >= 4.0) {
+      final severity = classifyPeak(gForce);
+      if (severity != null) {
         final now = DateTime.now();
-        if (_lastCrashTime != null && now.difference(_lastCrashTime!).inSeconds < 10) {
+        if (_lastCrashTime != null &&
+            now.difference(_lastCrashTime!).inSeconds < 10) {
           return;
         }
         _lastCrashTime = now;
@@ -47,16 +57,16 @@ class DeviceCrashDetectionEngine implements CrashDetectionEngine {
           }
         } catch (_) {}
 
-        final severity = gForce >= 7.0 ? CrashSeverity.majorCrash : CrashSeverity.minorFall;
-
-        _controller.add(CrashEvent(
-          id: 'crash-sensor-${now.millisecondsSinceEpoch}',
-          timestamp: now,
-          severity: severity,
-          gForce: double.parse(gForce.toStringAsFixed(1)),
-          latitude: lat,
-          longitude: lng,
-        ));
+        _controller.add(
+          CrashEvent(
+            id: 'crash-sensor-${now.millisecondsSinceEpoch}',
+            timestamp: now,
+            severity: severity,
+            gForce: double.parse(gForce.toStringAsFixed(1)),
+            latitude: lat,
+            longitude: lng,
+          ),
+        );
       }
     });
   }
@@ -70,7 +80,8 @@ class DeviceCrashDetectionEngine implements CrashDetectionEngine {
 
 class MockCrashDetectionEngine implements CrashDetectionEngine {
   Timer? _timer;
-  final StreamController<CrashEvent> _controller = StreamController<CrashEvent>.broadcast();
+  final StreamController<CrashEvent> _controller =
+      StreamController<CrashEvent>.broadcast();
 
   @override
   Stream<CrashEvent> get crashStream => _controller.stream;
@@ -80,14 +91,16 @@ class MockCrashDetectionEngine implements CrashDetectionEngine {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 10), (t) {
       if (t.tick % 4 == 0) {
-        _controller.add(CrashEvent(
-          id: 'crash-${t.tick}',
-          timestamp: DateTime.now(),
-          severity: CrashSeverity.minorFall,
-          gForce: 3.8,
-          latitude: 19.0760,
-          longitude: 72.8777,
-        ));
+        _controller.add(
+          CrashEvent(
+            id: 'crash-${t.tick}',
+            timestamp: DateTime.now(),
+            severity: CrashSeverity.minorFall,
+            gForce: 3.8,
+            latitude: 19.0760,
+            longitude: 72.8777,
+          ),
+        );
       }
     });
   }
@@ -98,13 +111,15 @@ class MockCrashDetectionEngine implements CrashDetectionEngine {
   }
 
   void simulateManualCrashTrigger(CrashSeverity severity) {
-    _controller.add(CrashEvent(
-      id: 'crash-manual-${DateTime.now().millisecondsSinceEpoch}',
-      timestamp: DateTime.now(),
-      severity: severity,
-      gForce: severity == CrashSeverity.majorCrash ? 8.5 : 4.2,
-      latitude: 19.0760,
-      longitude: 72.8777,
-    ));
+    _controller.add(
+      CrashEvent(
+        id: 'crash-manual-${DateTime.now().millisecondsSinceEpoch}',
+        timestamp: DateTime.now(),
+        severity: severity,
+        gForce: severity == CrashSeverity.majorCrash ? 8.5 : 4.2,
+        latitude: 19.0760,
+        longitude: 72.8777,
+      ),
+    );
   }
 }
