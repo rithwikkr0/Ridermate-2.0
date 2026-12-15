@@ -355,10 +355,11 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                             onPressed: () async {
                               final result = await sosController
                                   .dispatchSmsOnly();
-                              if (context.mounted)
+                              if (context.mounted) {
                                 ScaffoldMessenger.of(
                                   context,
                                 ).showSnackBar(SnackBar(content: Text(result)));
+                              }
                             },
                           ),
                         ),
@@ -387,10 +388,11 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                             onPressed: () async {
                               final result = await sosController
                                   .dispatchWhatsAppOnly();
-                              if (context.mounted)
+                              if (context.mounted) {
                                 ScaffoldMessenger.of(
                                   context,
                                 ).showSnackBar(SnackBar(content: Text(result)));
+                              }
                             },
                           ),
                         ),
@@ -416,10 +418,11 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                             onPressed: () async {
                               final result = await sosController
                                   .dispatchCallOnly();
-                              if (context.mounted)
+                              if (context.mounted) {
                                 ScaffoldMessenger.of(
                                   context,
                                 ).showSnackBar(SnackBar(content: Text(result)));
+                              }
                             },
                           ),
                         ),
@@ -450,10 +453,11 @@ class _EmergencyTrackingScreenState extends State<EmergencyTrackingScreen>
                         final result = await sosController.dispatchCallOnly(
                           overridePhone: '112',
                         );
-                        if (context.mounted)
+                        if (context.mounted) {
                           ScaffoldMessenger.of(
                             context,
                           ).showSnackBar(SnackBar(content: Text(result)));
+                        }
                       },
                       child: const Text('Emergency services (India)'),
                     ),

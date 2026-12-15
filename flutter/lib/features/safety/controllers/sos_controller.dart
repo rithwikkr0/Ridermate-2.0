@@ -252,8 +252,9 @@ class SosController extends BaseController {
     await loadContacts();
     if (_isDisposed ||
         session != _session ||
-        sosState != SosState.activeEmergency)
+        sosState != SosState.activeEmergency) {
       return;
+    }
 
     final now = DateTime.now();
     final captured = fix.point == null
@@ -286,8 +287,9 @@ class SosController extends BaseController {
     await _repository.saveSosEvent(event);
     if (_isDisposed ||
         session != _session ||
-        sosState != SosState.activeEmergency)
+        sosState != SosState.activeEmergency) {
       return;
+    }
     timeline.logEvent(
       'Message prepared',
       fix.point == null ? 'Location unavailable' : 'Location pin included',

@@ -69,10 +69,11 @@ class _ArrivalCheckInScreenState extends State<ArrivalCheckInScreen> {
                   OutlinedButton(
                     onPressed: () => _run(() async {
                       final result = await sos.openMissedCheckInDraft();
-                      if (context.mounted)
+                      if (context.mounted) {
                         ScaffoldMessenger.of(
                           context,
                         ).showSnackBar(SnackBar(content: Text(result)));
+                      }
                     }()),
                     child: const Text('Open missed check-in SMS draft'),
                   ),

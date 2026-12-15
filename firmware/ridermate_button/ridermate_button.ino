@@ -107,7 +107,9 @@ void setup() {
   control->setCallbacks(&controlCallbacks);
   service->start();
   auto* advertising = NimBLEDevice::getAdvertising();
-  advertising->setName("RiderMate Button");
+  NimBLEAdvertisementData scanResponse;
+  scanResponse.setName("RiderMate Button");
+  advertising->setScanResponseData(scanResponse);
   advertising->addServiceUUID(kService);
   advertising->enableScanResponse(true);
   advertising->start();

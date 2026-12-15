@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ridermate/core/errors/app_error.dart';
@@ -21,7 +19,7 @@ class TestRepository extends Fake implements EmergencyRepository {
   @override
   Future<Result<List<EmergencyContact>>> getContacts({
     required String userId,
-  }) async => Result.success([if (contact != null) contact!]);
+  }) async => Result.success([?contact]);
 
   @override
   Future<Result<EmergencyContact?>> getPrimaryContact({
