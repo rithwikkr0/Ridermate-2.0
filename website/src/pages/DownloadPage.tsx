@@ -36,16 +36,16 @@ const steps = [
   'Open your browser downloads or Files app',
   'Tap the RiderMate .apk file',
   'If prompted, allow "Install from unknown sources" in Settings',
-  'Tap Install and enjoy your cockpit',
+  'Tap Install to open RiderMate',
 ];
 
 const features = [
-  'Real-time cockpit HUD',
-  'Crash detection & SOS alerts',
-  'Squad rides & live convoy tracking',
-  'Route intelligence & offline maps',
-  'Ride memories & replay',
-  'Works offline — no server required',
+  'Ride tracking and history',
+  'Manual SOS with SMS and WhatsApp handoff',
+  'Maps and route information',
+  'Group ride controls',
+  'Ride summaries and insights',
+  'Digital garage and service reminders',
 ];
 
 export const DownloadPage: React.FC = () => {
