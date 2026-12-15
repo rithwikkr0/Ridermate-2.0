@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const baseUrl = process.argv[2] ?? 'https://green-coast-00868c100.7.azurestaticapps.net';
 const pages = [
@@ -18,7 +19,8 @@ const assets = [
   '/favicon.svg',
 ];
 const apkPath = '/downloads/RiderMate-2.0.apk';
-const expectedApkSha = '63eb302472b527046ca1972206f4731528738721e75659a6365c2d201f2cd766';
+const distribution = JSON.parse(readFileSync(new URL('../src/config/androidDistribution.json', import.meta.url), 'utf8'));
+const expectedApkSha = distribution.sha256;
 
 async function verify(path, check) {
   try {

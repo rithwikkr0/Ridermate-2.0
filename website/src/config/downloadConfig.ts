@@ -1,3 +1,5 @@
+import androidDistribution from './androidDistribution.json';
+
 /**
  * RiderMate 2.0 — Central Download & Distribution Configuration
  * 
@@ -29,13 +31,13 @@ export interface DownloadConfig {
 export const downloadConfig: DownloadConfig = {
   appName: "RiderMate 2.0",
   brandTagline: "CircuitRider — The High-Performance Motorcycle Cockpit",
-  version: "2.0.0",
-  buildNumber: 20260901,
+  version: androidDistribution.version,
+  buildNumber: androidDistribution.buildNumber,
   commitHash: "release",
-  releaseTag: "v2.0.0-release",
-  releaseDate: "September 1, 2026",
-  apkSizeMB: 70.1,
-  sha256Checksum: "63EB302472B527046CA1972206F4731528738721E75659A6365C2D201F2CD766",
+  releaseTag: androidDistribution.releaseTag,
+  releaseDate: androidDistribution.releaseDate,
+  apkSizeMB: Math.round(androidDistribution.sizeBytes / 1024 / 1024 * 10) / 10,
+  sha256Checksum: androidDistribution.sha256.toUpperCase(),
   minAndroidVersion: "Android 8.0 (Oreo) or higher",
   
   // Hosted direct on the website
@@ -69,7 +71,7 @@ export function getDownloadButtonLabel(): string {
     case 'play_store':
       return 'Get on Google Play';
     case 'direct_apk':
-      return 'Download APK (v2.0.0)';
+      return 'Download APK (v' + downloadConfig.version + ')';
     case 'github_release':
     default:
       return 'Download Release APK';
