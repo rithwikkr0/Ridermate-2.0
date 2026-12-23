@@ -97,6 +97,9 @@ class _ArrivalCheckInScreenState extends State<ArrivalCheckInScreen> {
                   const Text('Arrival confirmed on this phone.'),
                 if (item?.status == ArrivalStatus.cancelled)
                   const Text('Check-in cancelled.'),
+                if (item?.status == ArrivalStatus.arrived ||
+                    item?.status == ArrivalStatus.cancelled)
+                  const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   initialValue: selected,
                   decoration: const InputDecoration(

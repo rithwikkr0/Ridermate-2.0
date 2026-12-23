@@ -11,65 +11,65 @@ class AppTheme {
   // ── Dark ColorScheme ────────────────────────────────────────
   static const ColorScheme _darkColorScheme = ColorScheme(
     brightness: Brightness.dark,
-    primary:              AppColors.softOrange,
-    onPrimary:            Color(0xFF561F00),
-    primaryContainer:     AppColors.circuitOrange,
-    onPrimaryContainer:   Color(0xFF572000),
-    secondary:            AppColors.secondary,
-    onSecondary:          AppColors.onSecondary,
-    secondaryContainer:   AppColors.secondaryContainer,
+    primary: AppColors.softOrange,
+    onPrimary: Color(0xFF561F00),
+    primaryContainer: AppColors.circuitOrange,
+    onPrimaryContainer: Color(0xFF572000),
+    secondary: AppColors.secondary,
+    onSecondary: AppColors.onSecondary,
+    secondaryContainer: AppColors.secondaryContainer,
     onSecondaryContainer: AppColors.onSecondaryContainer,
-    tertiary:             AppColors.tertiary,
-    onTertiary:           AppColors.onTertiary,
-    tertiaryContainer:    AppColors.tertiaryContainer,
-    onTertiaryContainer:  Color(0xFF313131),
-    error:                AppColors.error,
-    onError:              AppColors.onError,
-    errorContainer:       AppColors.errorContainer,
-    onErrorContainer:     Color(0xFFFFDAD6),
-    surface:              AppColors.surfaceDark,
-    onSurface:            AppColors.onSurface,
-    onSurfaceVariant:     AppColors.onSurfaceVariant,
-    outline:              AppColors.outline,
-    outlineVariant:       AppColors.outlineVariant,
-    shadow:               Colors.black,
-    scrim:                Colors.black,
-    inverseSurface:       Color(0xFFE2E2E2),
-    onInverseSurface:     Color(0xFF2F3131),
-    inversePrimary:       Color(0xFFA04100),
-    surfaceTint:          AppColors.softOrange,
+    tertiary: AppColors.tertiary,
+    onTertiary: AppColors.onTertiary,
+    tertiaryContainer: AppColors.tertiaryContainer,
+    onTertiaryContainer: Color(0xFF313131),
+    error: AppColors.error,
+    onError: AppColors.onError,
+    errorContainer: AppColors.errorContainer,
+    onErrorContainer: Color(0xFFFFDAD6),
+    surface: AppColors.surfaceDark,
+    onSurface: AppColors.onSurface,
+    onSurfaceVariant: AppColors.onSurfaceVariant,
+    outline: AppColors.outline,
+    outlineVariant: AppColors.outlineVariant,
+    shadow: Colors.black,
+    scrim: Colors.black,
+    inverseSurface: Color(0xFFE2E2E2),
+    onInverseSurface: Color(0xFF2F3131),
+    inversePrimary: Color(0xFFA04100),
+    surfaceTint: AppColors.softOrange,
   );
 
   // ── Light ColorScheme ────────────────────────────────────────
   static const ColorScheme _lightColorScheme = ColorScheme(
     brightness: Brightness.light,
-    primary:              AppColors.circuitOrange,
-    onPrimary:            Colors.white,
-    primaryContainer:     Color(0xFFFFDBCC),
-    onPrimaryContainer:   Color(0xFF351000),
-    secondary:            Color(0xFF625B71),
-    onSecondary:          Colors.white,
-    secondaryContainer:   Color(0xFFE8DEF8),
+    primary: AppColors.circuitOrange,
+    onPrimary: Colors.white,
+    primaryContainer: Color(0xFFFFDBCC),
+    onPrimaryContainer: Color(0xFF351000),
+    secondary: Color(0xFF625B71),
+    onSecondary: Colors.white,
+    secondaryContainer: Color(0xFFE8DEF8),
     onSecondaryContainer: Color(0xFF1E192B),
-    tertiary:             Color(0xFF7D5260),
-    onTertiary:           Colors.white,
-    tertiaryContainer:    Color(0xFFFFD8E4),
-    onTertiaryContainer:  Color(0xFF31111D),
-    error:                Color(0xFFB3261E),
-    onError:              Colors.white,
-    errorContainer:       Color(0xFFF9DEDC),
-    onErrorContainer:     Color(0xFF410E0B),
-    surface:              Color(0xFFFFFBFE),
-    onSurface:            Color(0xFF1C1B1F),
-    onSurfaceVariant:     Color(0xFF49454F),
-    outline:              Color(0xFF79747E),
-    outlineVariant:       Color(0xFFCAC4D0),
-    shadow:               Colors.black,
-    scrim:                Colors.black,
-    inverseSurface:       Color(0xFF313033),
-    onInverseSurface:     Color(0xFFF4EFF4),
-    inversePrimary:       AppColors.softOrange,
-    surfaceTint:          AppColors.circuitOrange,
+    tertiary: Color(0xFF7D5260),
+    onTertiary: Colors.white,
+    tertiaryContainer: Color(0xFFFFD8E4),
+    onTertiaryContainer: Color(0xFF31111D),
+    error: Color(0xFFB3261E),
+    onError: Colors.white,
+    errorContainer: Color(0xFFF9DEDC),
+    onErrorContainer: Color(0xFF410E0B),
+    surface: Color(0xFFFFFBFE),
+    onSurface: Color(0xFF1C1B1F),
+    onSurfaceVariant: Color(0xFF49454F),
+    outline: Color(0xFF79747E),
+    outlineVariant: Color(0xFFCAC4D0),
+    shadow: Colors.black,
+    scrim: Colors.black,
+    inverseSurface: Color(0xFF313033),
+    onInverseSurface: Color(0xFFF4EFF4),
+    inversePrimary: AppColors.softOrange,
+    surfaceTint: AppColors.circuitOrange,
   );
 
   // ── Dark Theme ───────────────────────────────────────────────
@@ -82,6 +82,18 @@ class AppTheme {
     );
 
     return base.copyWith(
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      listTileTheme: const ListTileThemeData(minTileHeight: 54),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
         bodyColor: AppColors.onSurface,
         displayColor: AppColors.onSurface,
@@ -155,9 +167,15 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.circuitOrange, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.circuitOrange,
+            width: 1.5,
+          ),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
       ),
 
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -170,9 +188,7 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surfaceContainerHigh,
         side: const BorderSide(color: AppColors.glassBorder),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(999),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
         labelStyle: GoogleFonts.inter(
           fontSize: 13,
           fontWeight: FontWeight.w500,
@@ -193,11 +209,15 @@ class AppTheme {
 
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.circuitOrange;
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.circuitOrange;
+          }
           return AppColors.surfaceVariant;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) return AppColors.circuitOrange.withValues(alpha: 0.3);
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.circuitOrange.withValues(alpha: 0.3);
+          }
           return AppColors.surfaceContainerHigh;
         }),
       ),
@@ -214,6 +234,18 @@ class AppTheme {
     );
 
     return base.copyWith(
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      listTileTheme: const ListTileThemeData(minTileHeight: 54),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
       textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
         bodyColor: const Color(0xFF1C1B1F),
         displayColor: const Color(0xFF1C1B1F),
@@ -268,9 +300,15 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.circuitOrange, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppColors.circuitOrange,
+            width: 1.5,
+          ),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
       ),
     );
   }

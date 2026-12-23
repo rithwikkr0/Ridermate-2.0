@@ -166,7 +166,7 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('GPS Sensor Telemetry Debug'),
+        title: const Text('GPS status'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
@@ -186,7 +186,9 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: _isStreaming
                           ? Colors.green.withValues(alpha: 0.2)
@@ -222,7 +224,8 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
                   Text(
                     'Updates: $_updateCount',
                     style: AppTextStyles.labelCapsSm(
-                        color: AppColors.onSurfaceVariant),
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -268,13 +271,16 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded,
-                              color: Colors.redAccent),
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            color: Colors.redAccent,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'GPS ERROR [${_errorCode ?? "UNKNOWN"}]',
                             style: AppTextStyles.labelCaps(
-                                color: Colors.redAccent),
+                              color: Colors.redAccent,
+                            ),
                           ),
                         ],
                       ),
@@ -299,7 +305,8 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
                       Text(
                         'HARDWARE TELEMETRY',
                         style: AppTextStyles.labelCaps(
-                            color: AppColors.circuitOrange),
+                          color: AppColors.circuitOrange,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       _buildTelemetryRow(
@@ -371,8 +378,10 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.security, color: Colors.white),
-                      label: const Text('PERMISSIONS',
-                          style: TextStyle(color: Colors.white)),
+                      label: const Text(
+                        'PERMISSIONS',
+                        style: TextStyle(color: Colors.white),
+                      ),
                       onPressed: _requestPermission,
                     ),
                   ),
@@ -380,8 +389,10 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.settings, color: Colors.white),
-                      label: const Text('SYS SETTINGS',
-                          style: TextStyle(color: Colors.white)),
+                      label: const Text(
+                        'SYS SETTINGS',
+                        style: TextStyle(color: Colors.white),
+                      ),
                       onPressed: () => platform.openAppSettings(),
                     ),
                   ),
@@ -391,8 +402,10 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
               Center(
                 child: TextButton.icon(
                   icon: const Icon(Icons.location_on, color: AppColors.primary),
-                  label: const Text('OPEN GPS SETTINGS',
-                      style: TextStyle(color: AppColors.primary)),
+                  label: const Text(
+                    'OPEN GPS SETTINGS',
+                    style: TextStyle(color: AppColors.primary),
+                  ),
                   onPressed: () => Geolocator.openLocationSettings(),
                 ),
               ),
@@ -404,10 +417,15 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
   }
 
   Widget _buildStatusRow(String label, String value, Color valueColor) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 10,
+      runSpacing: 4,
       children: [
-        Text(label, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+        Text(
+          label,
+          style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+        ),
         Text(value, style: AppTextStyles.labelCaps(color: valueColor)),
       ],
     );
@@ -419,14 +437,16 @@ class _GpsDebugScreenState extends State<GpsDebugScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+          Text(
+            label,
+            style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+          ),
           Text(
             value,
-            style: AppTextStyles.bodyMd(color: valueColor ?? Colors.white)
-                .copyWith(fontWeight: FontWeight.bold),
+            style: AppTextStyles.bodyMd(
+              color: valueColor ?? Colors.white,
+            ).copyWith(fontWeight: FontWeight.bold),
           ),
-
         ],
       ),
     );

@@ -11,7 +11,7 @@ class SqliteGarageRepository implements GarageRepository {
   final DatabaseService _dbService;
 
   SqliteGarageRepository({DatabaseService? dbService})
-      : _dbService = dbService ?? DatabaseService.instance;
+    : _dbService = dbService ?? DatabaseService.instance;
 
   Future<Database> get _db async => await _dbService.database;
 
@@ -19,7 +19,9 @@ class SqliteGarageRepository implements GarageRepository {
   Future<List<FuelRecord>> getFuelLogs() async => [];
 
   @override
-  Future<Result<List<VehicleModel>>> getVehicles({required String userId}) async {
+  Future<Result<List<VehicleModel>>> getVehicles({
+    required String userId,
+  }) async {
     try {
       final db = await _db;
       final rows = await db.query(
@@ -36,7 +38,9 @@ class SqliteGarageRepository implements GarageRepository {
   }
 
   @override
-  Future<Result<VehicleModel?>> getPrimaryVehicle({required String userId}) async {
+  Future<Result<VehicleModel?>> getPrimaryVehicle({
+    required String userId,
+  }) async {
     try {
       final db = await _db;
       final rows = await db.query(
@@ -57,7 +61,9 @@ class SqliteGarageRepository implements GarageRepository {
       }
       return Result.success(VehicleModel.fromMap(rows.first));
     } catch (e) {
-      return Result.failure(StorageError('Failed to fetch primary vehicle: $e'));
+      return Result.failure(
+        StorageError('Failed to fetch primary vehicle: $e'),
+      );
     }
   }
 
@@ -65,21 +71,36 @@ class SqliteGarageRepository implements GarageRepository {
   Future<Result<VehicleModel>> saveVehicle(VehicleModel vehicle) async {
     try {
       final db = await _db;
-      if (vehicle.isPrimary) {
-        // Clear primary flag on other vehicles
-        await db.update(
+      await db.transaction((txn) async {
+        final existing = await txn.query(
           'vehicles',
-          {'is_primary': 0, 'is_default': 0},
-          where: 'user_id = ?',
-          whereArgs: [vehicle.userId],
+          columns: ['user_id'],
+          where: 'id = ?',
+          whereArgs: [vehicle.id],
         );
-      }
-
-      await db.insert(
-        'vehicles',
-        vehicle.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+        if (existing.isNotEmpty &&
+            existing.first['user_id'] != vehicle.userId) {
+          throw StateError('Invalid vehicle owner');
+        }
+        if (vehicle.isPrimary) {
+          await txn.update(
+            'vehicles',
+            {'is_primary': 0, 'is_default': 0},
+            where: 'user_id = ?',
+            whereArgs: [vehicle.userId],
+          );
+        }
+        if (existing.isEmpty) {
+          await txn.insert('vehicles', vehicle.toMap());
+        } else {
+          await txn.update(
+            'vehicles',
+            vehicle.toMap(),
+            where: 'id = ? AND user_id = ?',
+            whereArgs: [vehicle.id, vehicle.userId],
+          );
+        }
+      });
       return Result.success(vehicle);
     } catch (e) {
       return Result.failure(StorageError('Failed to save vehicle: $e'));
@@ -87,7 +108,10 @@ class SqliteGarageRepository implements GarageRepository {
   }
 
   @override
-  Future<Result<bool>> deleteVehicle({required String id, required String userId}) async {
+  Future<Result<bool>> deleteVehicle({
+    required String id,
+    required String userId,
+  }) async {
     try {
       final db = await _db;
       final count = await db.delete(
@@ -102,21 +126,35 @@ class SqliteGarageRepository implements GarageRepository {
   }
 
   @override
-  Future<Result<bool>> setPrimaryVehicle({required String id, required String userId}) async {
+  Future<Result<bool>> setPrimaryVehicle({
+    required String id,
+    required String userId,
+  }) async {
     try {
       final db = await _db;
-      await db.update(
-        'vehicles',
-        {'is_primary': 0, 'is_default': 0},
-        where: 'user_id = ?',
-        whereArgs: [userId],
-      );
-      final count = await db.update(
-        'vehicles',
-        {'is_primary': 1, 'is_default': 1},
-        where: 'id = ? AND user_id = ?',
-        whereArgs: [id, userId],
-      );
+      final count = await db.transaction((txn) async {
+        final target = await txn.query(
+          'vehicles',
+          columns: ['id'],
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [id, userId],
+        );
+        if (target.isEmpty) {
+          return 0;
+        }
+        await txn.update(
+          'vehicles',
+          {'is_primary': 0, 'is_default': 0},
+          where: 'user_id = ?',
+          whereArgs: [userId],
+        );
+        return txn.update(
+          'vehicles',
+          {'is_primary': 1, 'is_default': 1},
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [id, userId],
+        );
+      });
       return Result.success(count > 0);
     } catch (e) {
       return Result.failure(StorageError('Failed to set primary vehicle: $e'));
@@ -139,48 +177,65 @@ class SqliteGarageRepository implements GarageRepository {
       final list = rows.map((map) => MaintenanceRecord.fromMap(map)).toList();
       return Result.success(list);
     } catch (e) {
-      return Result.failure(StorageError('Failed to fetch maintenance records: $e'));
+      return Result.failure(
+        StorageError('Failed to fetch maintenance records: $e'),
+      );
     }
   }
 
   @override
-  Future<Result<MaintenanceRecord>> addMaintenanceRecord(MaintenanceRecord record) async {
+  Future<Result<MaintenanceRecord>> addMaintenanceRecord(
+    MaintenanceRecord record,
+  ) async {
     try {
       final db = await _db;
-      await db.insert(
-        'maintenance_records',
-        record.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-
-      // Update vehicle's last service info and odometer
-      final vRes = await db.query('vehicles', where: 'id = ?', whereArgs: [record.vehicleId]);
-      if (vRes.isNotEmpty) {
-        final vehicle = VehicleModel.fromMap(vRes.first);
-        final nextDate = record.date.add(Duration(days: vehicle.serviceIntervalDays));
-        final updatedOdo = record.odometer > vehicle.odometerKm ? record.odometer : vehicle.odometerKm;
-
-        await db.update(
+      await db.transaction((txn) async {
+        final rows = await txn.query(
+          'vehicles',
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [record.vehicleId, record.userId],
+        );
+        if (rows.isEmpty ||
+            record.cost < 0 ||
+            !record.cost.isFinite ||
+            record.odometer < 0 ||
+            !record.odometer.isFinite) {
+          throw StateError('Invalid service record');
+        }
+        final vehicle = VehicleModel.fromMap(rows.first);
+        await txn.insert('maintenance_records', record.toMap());
+        if (vehicle.lastServiceDate != null &&
+            record.date.isBefore(vehicle.lastServiceDate!)) {
+          return;
+        }
+        await txn.update(
           'vehicles',
           {
             'last_service_date': record.date.toIso8601String(),
             'last_service_odometer': record.odometer,
-            'next_service_date': nextDate.toIso8601String(),
-            'odometer_km': updatedOdo,
+            'next_service_date': record.date
+                .add(Duration(days: vehicle.serviceIntervalDays))
+                .toIso8601String(),
+            'odometer_km': record.odometer > vehicle.odometerKm
+                ? record.odometer
+                : vehicle.odometerKm,
           },
-          where: 'id = ?',
-          whereArgs: [record.vehicleId],
+          where: 'id = ? AND user_id = ?',
+          whereArgs: [record.vehicleId, record.userId],
         );
-      }
-
+      });
       return Result.success(record);
     } catch (e) {
-      return Result.failure(StorageError('Failed to save maintenance record: $e'));
+      return Result.failure(
+        StorageError('Failed to save maintenance record: $e'),
+      );
     }
   }
 
   @override
-  Future<Result<List<GarageReminder>>> getReminders({required String userId}) async {
+  Future<Result<List<GarageReminder>>> getReminders({
+    required String userId,
+  }) async {
     try {
       final vRes = await getVehicles(userId: userId);
       final vehicles = vRes.dataOrNull ?? [];
@@ -191,17 +246,21 @@ class SqliteGarageRepository implements GarageRepository {
         if (v.insuranceExpiry != null) {
           final days = v.insuranceDaysRemaining!;
           if (days <= 30) {
-            reminders.add(GarageReminder(
-              id: 'rem_ins_${v.id}',
-              vehicleId: v.id,
-              title: days < 0 ? 'Insurance EXPIRED (${v.brand} ${v.model})' : 'Insurance Expiring Soon',
-              description: days < 0
-                  ? 'Expired ${days.abs()} days ago. Renew now to stay legal.'
-                  : 'Expires in $days days. Click to update policy.',
-              dueDate: v.insuranceExpiry!,
-              isOverdue: days < 0,
-              category: 'insurance',
-            ));
+            reminders.add(
+              GarageReminder(
+                id: 'rem_ins_${v.id}',
+                vehicleId: v.id,
+                title: days < 0
+                    ? 'Insurance EXPIRED (${v.brand} ${v.model})'
+                    : 'Insurance Expiring Soon',
+                description: days < 0
+                    ? 'Expired ${days.abs()} days ago. Renew now to stay legal.'
+                    : 'Expires in $days days. Click to update policy.',
+                dueDate: v.insuranceExpiry!,
+                isOverdue: days < 0,
+                category: 'insurance',
+              ),
+            );
           }
         }
 
@@ -209,39 +268,50 @@ class SqliteGarageRepository implements GarageRepository {
         if (v.pucExpiry != null) {
           final days = v.pucDaysRemaining!;
           if (days <= 15) {
-            reminders.add(GarageReminder(
-              id: 'rem_puc_${v.id}',
-              vehicleId: v.id,
-              title: days < 0 ? 'PUC Certificate EXPIRED (${v.brand} ${v.model})' : 'PUC Certificate Renewal Due',
-              description: days < 0
-                  ? 'Expired ${days.abs()} days ago. Obtain new PUC test.'
-                  : 'Expires in $days days.',
-              dueDate: v.pucExpiry!,
-              isOverdue: days < 0,
-              category: 'puc',
-            ));
+            reminders.add(
+              GarageReminder(
+                id: 'rem_puc_${v.id}',
+                vehicleId: v.id,
+                title: days < 0
+                    ? 'PUC Certificate EXPIRED (${v.brand} ${v.model})'
+                    : 'PUC Certificate Renewal Due',
+                description: days < 0
+                    ? 'Expired ${days.abs()} days ago. Obtain new PUC test.'
+                    : 'Expires in $days days.',
+                dueDate: v.pucExpiry!,
+                isOverdue: days < 0,
+                category: 'puc',
+              ),
+            );
           }
         }
 
         // Service reminder
-        if (v.isServiceDue) {
-          reminders.add(GarageReminder(
-            id: 'rem_service_${v.id}',
-            vehicleId: v.id,
-            title: 'Service Due (${v.brand} ${v.model})',
-            description: v.serviceKmRemaining <= 0
-                ? 'Scheduled service interval reached (${v.odometerKm.toStringAsFixed(0)} km).'
-                : 'Service due on ${v.calculatedNextServiceDate.day}/${v.calculatedNextServiceDate.month}/${v.calculatedNextServiceDate.year}',
-            dueDate: v.calculatedNextServiceDate,
-            isOverdue: DateTime.now().isAfter(v.calculatedNextServiceDate),
-            category: 'service',
-          ));
+        if ((v.lastServiceDate != null ||
+                v.nextServiceDate != null ||
+                v.lastServiceOdometer > 0) &&
+            v.isServiceDue) {
+          reminders.add(
+            GarageReminder(
+              id: 'rem_service_${v.id}',
+              vehicleId: v.id,
+              title: 'Service Due (${v.brand} ${v.model})',
+              description: v.serviceKmRemaining <= 0
+                  ? 'Scheduled service interval reached (${v.odometerKm.toStringAsFixed(0)} km).'
+                  : 'Service due on ${v.calculatedNextServiceDate.day}/${v.calculatedNextServiceDate.month}/${v.calculatedNextServiceDate.year}',
+              dueDate: v.calculatedNextServiceDate,
+              isOverdue: DateTime.now().isAfter(v.calculatedNextServiceDate),
+              category: 'service',
+            ),
+          );
         }
       }
 
       return Result.success(reminders);
     } catch (e) {
-      return Result.failure(StorageError('Failed to calculate garage reminders: $e'));
+      return Result.failure(
+        StorageError('Failed to calculate garage reminders: $e'),
+      );
     }
   }
 }

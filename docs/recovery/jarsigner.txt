@@ -1,0 +1,11 @@
+
+jar verified.
+
+Warning: 
+This jar contains entries whose certificate chain is invalid. Reason: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+This jar contains entries whose signer certificate is self-signed.
+This jar contains signatures that do not include a timestamp. Without a timestamp, users may not be able to validate this jar after any of the signer certificates expire (as early as 2054-01-17).
+POSIX file permission and/or symlink attributes detected. These attributes are ignored when signing and are not protected by the signature.
+
+Re-run with the -verbose and -certs options for more details.
+	 SHA256: B7:3A:43:D9:12:FC:A4:7B:73:48:DF:CB:6D:F0:6F:30:4D:40:5F:61:74:9A:31:1D:8D:05:3C:D6:EF:50:2B:FC

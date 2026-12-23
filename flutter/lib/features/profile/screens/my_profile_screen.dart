@@ -35,7 +35,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _loadProfileMetrics();
+    if (const bool.fromEnvironment('EXTENDED_CATALOG', defaultValue: true)) {
+      _loadProfileMetrics();
+    }
   }
 
   Future<void> _loadProfileMetrics() async {
@@ -58,7 +60,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
-        title: Text('Log Out of RiderMate?', style: AppTextStyles.headlineSm(color: Colors.white)),
+        title: Text(
+          'Log Out of RiderMate?',
+          style: AppTextStyles.headlineSm(color: Colors.white),
+        ),
         content: Text(
           'Your local telemetry and recorded rides remain safely stored on this device.',
           style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
@@ -66,12 +71,18 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancel', style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+            child: Text(
+              'Cancel',
+              style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('Log Out', style: AppTextStyles.bodyMd(color: Colors.white)),
+            child: Text(
+              'Log Out',
+              style: AppTextStyles.bodyMd(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -92,6 +103,141 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
     final garageController = context.watch<GarageController>();
     final user = profileController.userOrDefault;
     final primaryVehicle = garageController.primaryVehicle;
+    if (!const bool.fromEnvironment('EXTENDED_CATALOG', defaultValue: true)) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: ListView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                children: [
+                  Text(
+                    'Profile',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 26,
+                        backgroundColor: AppColors.circuitOrange,
+                        child: Text(
+                          user.fullName.trim().isEmpty
+                              ? 'R'
+                              : user.fullName
+                                    .trim()
+                                    .characters
+                                    .first
+                                    .toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.fullName.trim().isEmpty
+                                  ? 'Rider'
+                                  : user.fullName,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            if (primaryVehicle != null)
+                              Text(
+                                '${primaryVehicle.brand} ${primaryVehicle.model}',
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  for (final row in [
+                    (
+                      Icons.edit_outlined,
+                      'Edit profile',
+                      AppRoutes.editProfile,
+                    ),
+                    (
+                      Icons.shield_outlined,
+                      'Safety settings',
+                      AppRoutes.safetySettings,
+                    ),
+                    (
+                      Icons.contact_phone_outlined,
+                      'Emergency contacts',
+                      AppRoutes.emergencyContacts,
+                    ),
+                    (
+                      Icons.notifications_outlined,
+                      'Notifications',
+                      AppRoutes.notificationSettings,
+                    ),
+                    (Icons.settings_outlined, 'Settings', AppRoutes.settings),
+                    (
+                      Icons.palette_outlined,
+                      'Appearance',
+                      AppRoutes.appearance,
+                    ),
+                    (
+                      Icons.lock_outline,
+                      'Privacy and security',
+                      AppRoutes.privacySecurity,
+                    ),
+                    (
+                      Icons.help_outline,
+                      'Help and support',
+                      AppRoutes.helpSupport,
+                    ),
+                    (Icons.info_outline, 'About RiderMate', AppRoutes.about),
+                  ]) ...[
+                    if ([
+                      AppRoutes.safetySettings,
+                      AppRoutes.notificationSettings,
+                      AppRoutes.helpSupport,
+                    ].contains(row.$3))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 18, bottom: 4),
+                        child: Text(
+                          row.$3 == AppRoutes.safetySettings
+                              ? 'Safety'
+                              : row.$3 == AppRoutes.helpSupport
+                              ? 'Support'
+                              : 'Preferences',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                        ),
+                      ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(row.$1),
+                      title: Text(row.$2),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(row.$3),
+                    ),
+                  ],
+                  OutlinedButton(
+                    onPressed: _showLogoutDialog,
+                    child: const Text('Sign out'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -135,25 +281,40 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   icon: Icons.directions_bike_rounded,
                                   iconColor: AppColors.circuitOrange,
                                   title: 'Ride History & Telemetry',
-                                  subtitle: '${user.totalRides} total rides • ${user.totalDistanceKm.toStringAsFixed(1)} km recorded',
-                                  onTap: () => context.push(AppRoutes.rideHistory),
+                                  subtitle:
+                                      '${user.totalRides} total rides • ${user.totalDistanceKm.toStringAsFixed(1)} km recorded',
+                                  onTap: () =>
+                                      context.push(AppRoutes.rideHistory),
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
+                                ),
                                 _buildNavTile(
                                   icon: Icons.bar_chart_rounded,
                                   iconColor: Colors.cyanAccent,
-                                  title: 'Rider Analytics & Performance',
-                                  subtitle: 'Speed trends, elevation profiles & records',
-                                  onTap: () => context.push(AppRoutes.stats),
+                                  title: 'Ride insights',
+                                  subtitle:
+                                      'Distance and average speed from saved rides',
+                                  onTap: () => context.push('/ride-insights'),
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
-                                _buildNavTile(
-                                  icon: Icons.emoji_events_rounded,
-                                  iconColor: Colors.amber,
-                                  title: 'Achievements & Milestones',
-                                  subtitle: '${user.achievements.length} badges unlocked',
-                                  onTap: () => context.push(AppRoutes.achievements),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
                                 ),
+                                if (const bool.fromEnvironment(
+                                  'EXTENDED_CATALOG',
+                                  defaultValue: true,
+                                ))
+                                  _buildNavTile(
+                                    icon: Icons.emoji_events_rounded,
+                                    iconColor: Colors.amber,
+                                    title: 'Achievements & Milestones',
+                                    subtitle:
+                                        '${user.achievements.length} badges unlocked',
+                                    onTap: () =>
+                                        context.push(AppRoutes.achievements),
+                                  ),
                               ],
                             ),
                           ),
@@ -169,36 +330,54 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   leading: Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: AppColors.circuitOrange.withValues(alpha: 0.15),
+                                      color: AppColors.circuitOrange.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Icon(Icons.two_wheeler_rounded, color: AppColors.circuitOrange, size: 24),
+                                    child: const Icon(
+                                      Icons.two_wheeler_rounded,
+                                      color: AppColors.circuitOrange,
+                                      size: 24,
+                                    ),
                                   ),
                                   title: Text(
                                     primaryVehicle != null
                                         ? '${primaryVehicle.brand} ${primaryVehicle.model}'
                                         : (user.vehicles.isNotEmpty
-                                            ? '${user.vehicles[0].brand} ${user.vehicles[0].model}'
-                                            : 'No Vehicle Registered'),
+                                              ? '${user.vehicles[0].brand} ${user.vehicles[0].model}'
+                                              : 'No Vehicle Registered'),
                                     style: AppTextStyles.headlineSm(),
                                   ),
                                   subtitle: Text(
                                     primaryVehicle != null
                                         ? 'Odometer: ${primaryVehicle.odometerKm.toStringAsFixed(0)} km • ${primaryVehicle.maskedRegistrationNumber}'
                                         : 'Tap to add your motorcycle or scooter',
-                                    style: AppTextStyles.caption(color: AppColors.onSurfaceVariant),
+                                    style: AppTextStyles.caption(
+                                      color: AppColors.onSurfaceVariant,
+                                    ),
                                   ),
                                   trailing: IconButton(
-                                    icon: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.onSurfaceVariant, size: 16),
-                                    onPressed: () => context.push(AppRoutes.garage),
+                                    icon: const Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      color: AppColors.onSurfaceVariant,
+                                      size: 16,
+                                    ),
+                                    onPressed: () =>
+                                        context.push(AppRoutes.garage),
                                   ),
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
+                                ),
                                 _buildNavTile(
                                   icon: Icons.build_rounded,
                                   iconColor: Colors.lightBlueAccent,
                                   title: 'Garage & Maintenance Hub',
-                                  subtitle: 'Service due in ${primaryVehicle?.serviceKmRemaining.toStringAsFixed(0) ?? "5,000"} km • Insurance & PUC status',
+                                  subtitle: primaryVehicle == null
+                                      ? 'Add a vehicle to track maintenance'
+                                      : 'Service due in ${primaryVehicle.serviceKmRemaining.toStringAsFixed(0)} km • Insurance & PUC status',
                                   onTap: () => context.push(AppRoutes.garage),
                                 ),
                               ],
@@ -216,17 +395,27 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   icon: Icons.people_rounded,
                                   iconColor: Colors.greenAccent,
                                   title: 'Friends & Community Hub',
-                                  subtitle: '$_friendCount friends connected • Social stories & squads',
+                                  subtitle:
+                                      '$_friendCount friends connected • Social stories & squads',
                                   onTap: () => context.push(AppRoutes.friends),
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
-                                _buildNavTile(
-                                  icon: Icons.bookmark_rounded,
-                                  iconColor: AppColors.circuitOrange,
-                                  title: 'Saved Community Posts',
-                                  subtitle: 'View your bookmarked rides and social moments',
-                                  onTap: () => context.push(AppRoutes.savedPosts),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
                                 ),
+                                if (const bool.fromEnvironment(
+                                  'EXTENDED_CATALOG',
+                                  defaultValue: true,
+                                ))
+                                  _buildNavTile(
+                                    icon: Icons.bookmark_rounded,
+                                    iconColor: AppColors.circuitOrange,
+                                    title: 'Saved Community Posts',
+                                    subtitle:
+                                        'View your bookmarked rides and social moments',
+                                    onTap: () =>
+                                        context.push(AppRoutes.savedPosts),
+                                  ),
                               ],
                             ),
                           ),
@@ -242,16 +431,22 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   icon: Icons.photo_library_rounded,
                                   iconColor: Colors.purpleAccent,
                                   title: 'Rider Memories & Journal',
-                                  subtitle: 'Photo journal, geotags & ride stories',
+                                  subtitle:
+                                      'Photo journal, geotags & ride stories',
                                   onTap: () => context.push(AppRoutes.memories),
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
+                                ),
                                 _buildNavTile(
                                   icon: Icons.map_rounded,
                                   iconColor: Colors.orangeAccent,
                                   title: 'Geotagged Memory Map',
-                                  subtitle: 'Explore ride photos on interactive map',
-                                  onTap: () => context.push(AppRoutes.memoryMap),
+                                  subtitle:
+                                      'Explore ride photos on interactive map',
+                                  onTap: () =>
+                                      context.push(AppRoutes.memoryMap),
                                 ),
                               ],
                             ),
@@ -264,20 +459,33 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                           GlassCard(
                             child: Column(
                               children: [
-                                _buildNavTile(
-                                  icon: Icons.security_rounded,
-                                  iconColor: _safetyScore >= 90 ? Colors.greenAccent : Colors.orangeAccent,
-                                  title: 'Traffic Points & Safety Score',
-                                  subtitle: 'Safety Score: $_safetyScore / 100 • View overspeed & telemetry log',
-                                  onTap: () => context.push(AppRoutes.safetyPoints),
+                                if (const bool.fromEnvironment(
+                                  'EXTENDED_CATALOG',
+                                  defaultValue: true,
+                                ))
+                                  _buildNavTile(
+                                    icon: Icons.security_rounded,
+                                    iconColor: _safetyScore >= 90
+                                        ? Colors.greenAccent
+                                        : Colors.orangeAccent,
+                                    title: 'Traffic Points & Safety Score',
+                                    subtitle:
+                                        'Safety Score: $_safetyScore / 100 • View overspeed & telemetry log',
+                                    onTap: () =>
+                                        context.push(AppRoutes.safetyPoints),
+                                  ),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
                                 _buildNavTile(
                                   icon: Icons.contact_phone_rounded,
                                   iconColor: Colors.redAccent,
                                   title: 'Emergency Contacts & SOS',
-                                  subtitle: 'Manage SOS contacts & crash detection settings',
-                                  onTap: () => context.push(AppRoutes.emergencyContacts),
+                                  subtitle:
+                                      'Contacts, test mode and automatic alerts',
+                                  onTap: () =>
+                                      context.push(AppRoutes.safetySettings),
                                 ),
                               ],
                             ),
@@ -294,24 +502,36 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   icon: Icons.settings_outlined,
                                   iconColor: AppColors.onSurface,
                                   title: 'Settings & Configurations',
-                                  subtitle: 'Preferences, appearance, privacy & hardware',
+                                  subtitle:
+                                      'Preferences, appearance, privacy & hardware',
                                   onTap: () => context.push(AppRoutes.settings),
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
+                                ),
                                 _buildNavTile(
                                   icon: Icons.notifications_active_rounded,
                                   iconColor: AppColors.circuitOrange,
                                   title: 'Notification Preferences',
-                                  subtitle: 'Quiet settings for safety, ride, and maintenance alerts',
-                                  onTap: () => context.push(AppRoutes.notificationSettings),
+                                  subtitle:
+                                      'Quiet settings for safety, ride, and maintenance alerts',
+                                  onTap: () => context.push(
+                                    AppRoutes.notificationSettings,
+                                  ),
                                 ),
-                                const Divider(color: AppColors.glassBorder, height: 1),
+                                const Divider(
+                                  color: AppColors.glassBorder,
+                                  height: 1,
+                                ),
                                 _buildNavTile(
                                   icon: Icons.lock_outline_rounded,
                                   iconColor: AppColors.onSurfaceVariant,
                                   title: 'Privacy & Security Controls',
-                                  subtitle: 'Location permissions, friend visibility & memory sharing',
-                                  onTap: () => context.push(AppRoutes.privacySecurity),
+                                  subtitle:
+                                      'Location permissions, friend visibility & memory sharing',
+                                  onTap: () =>
+                                      context.push(AppRoutes.privacySecurity),
                                 ),
                               ],
                             ),
@@ -324,15 +544,34 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                               leading: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: Colors.redAccent.withValues(alpha: 0.15),
+                                  color: Colors.redAccent.withValues(
+                                    alpha: 0.15,
+                                  ),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(Icons.logout_rounded, color: Colors.redAccent, size: 22),
+                                child: const Icon(
+                                  Icons.logout_rounded,
+                                  color: Colors.redAccent,
+                                  size: 22,
+                                ),
                               ),
-                              title: Text('Log Out', style: AppTextStyles.bodyMd(color: Colors.redAccent)),
-                              subtitle: Text('Sign out of your account on this device',
-                                  style: AppTextStyles.caption(color: AppColors.onSurfaceVariant)),
-                              trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Colors.redAccent, size: 16),
+                              title: Text(
+                                'Log Out',
+                                style: AppTextStyles.bodyMd(
+                                  color: Colors.redAccent,
+                                ),
+                              ),
+                              subtitle: Text(
+                                'Sign out of your account on this device',
+                                style: AppTextStyles.caption(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                              ),
+                              trailing: const Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: Colors.redAccent,
+                                size: 16,
+                              ),
                               onTap: _showLogoutDialog,
                             ),
                           ),
@@ -354,7 +593,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.marginMobile, AppSpacing.lg, AppSpacing.marginMobile, AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.marginMobile,
+            AppSpacing.lg,
+            AppSpacing.marginMobile,
+            AppSpacing.lg,
+          ),
           color: AppColors.surfaceDark.withValues(alpha: 0.6),
           child: Column(
             children: [
@@ -364,11 +608,17 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   CircleAvatar(
                     radius: 36,
                     backgroundColor: AppColors.circuitOrange,
-                    backgroundImage: user.profilePhotoUrl.isNotEmpty ? NetworkImage(user.profilePhotoUrl) : null,
+                    backgroundImage: user.profilePhotoUrl.isNotEmpty
+                        ? NetworkImage(user.profilePhotoUrl)
+                        : null,
                     child: user.profilePhotoUrl.isEmpty
                         ? Text(
-                            user.fullName.isNotEmpty ? user.fullName.substring(0, 1) : 'R',
-                            style: AppTextStyles.headlineLg(color: Colors.white),
+                            user.fullName.isNotEmpty
+                                ? user.fullName.substring(0, 1)
+                                : 'R',
+                            style: AppTextStyles.headlineLg(
+                              color: Colors.white,
+                            ),
                           )
                         : null,
                   ),
@@ -377,32 +627,59 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(user.fullName, style: AppTextStyles.headlineLg(color: AppColors.onSurface)),
-                        Text('@${user.username}', style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant)),
+                        Text(
+                          user.fullName,
+                          style: AppTextStyles.headlineLg(
+                            color: AppColors.onSurface,
+                          ),
+                        ),
+                        Text(
+                          '@${user.username}',
+                          style: AppTextStyles.bodySm(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.circuitOrange.withValues(alpha: 0.2),
+                                color: AppColors.circuitOrange.withValues(
+                                  alpha: 0.2,
+                                ),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.circuitOrange),
+                                border: Border.all(
+                                  color: AppColors.circuitOrange,
+                                ),
                               ),
                               child: Text(
                                 user.riderLevel,
-                                style: AppTextStyles.labelCapsSm(color: AppColors.circuitOrange),
+                                style: AppTextStyles.labelCapsSm(
+                                  color: AppColors.circuitOrange,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text('${user.xp} XP', style: AppTextStyles.statLabel(color: Colors.amber)),
+                            Text(
+                              '${user.xp} XP',
+                              style: AppTextStyles.statLabel(
+                                color: Colors.amber,
+                              ),
+                            ),
                           ],
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.edit_outlined, color: AppColors.onSurfaceVariant),
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: AppColors.onSurfaceVariant,
+                    ),
                     onPressed: () => context.push(AppRoutes.editProfile),
                   ),
                 ],
@@ -419,7 +696,12 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
       children: [
         Expanded(child: _buildStatItem('Rides', '${user.totalRides}')),
         const SizedBox(width: 6),
-        Expanded(child: _buildStatItem('Distance', '${user.totalDistanceKm.toStringAsFixed(0)} km')),
+        Expanded(
+          child: _buildStatItem(
+            'Distance',
+            '${user.totalDistanceKm.toStringAsFixed(0)} km',
+          ),
+        ),
         const SizedBox(width: 6),
         Expanded(child: _buildStatItem('Safety', '$_safetyScore/100')),
         const SizedBox(width: 6),
@@ -461,7 +743,10 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: Text(title, style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+      child: Text(
+        title,
+        style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant),
+      ),
     );
   }
 
@@ -482,9 +767,19 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
         ),
         child: Icon(icon, color: iconColor, size: 22),
       ),
-      title: Text(title, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
-      subtitle: Text(subtitle, style: AppTextStyles.caption(color: AppColors.onSurfaceVariant)),
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.onSurfaceVariant, size: 16),
+      title: Text(
+        title,
+        style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: AppTextStyles.caption(color: AppColors.onSurfaceVariant),
+      ),
+      trailing: const Icon(
+        Icons.arrow_forward_ios_rounded,
+        color: AppColors.onSurfaceVariant,
+        size: 16,
+      ),
     );
   }
 }

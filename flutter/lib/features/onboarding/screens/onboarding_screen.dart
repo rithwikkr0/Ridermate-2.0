@@ -16,6 +16,12 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   int _currentIndex = 0;
 
   final List<Map<String, String>> _slides = [
@@ -36,10 +42,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'icon': 'psychology',
     },
     {
-      'badge': 'MANUAL SOS',
+      'badge': 'EMERGENCY SOS',
       'title': 'Reach a contact',
       'subtitle':
-          'Prepare a location pin and open a draft, a chat, or your dialer. You choose when to share.',
+          'Choose your contacts and channels. Try the countdown in test mode before enabling live alerts.',
       'image': 'assets/images/onboard_squad.jpg',
       'icon': 'groups',
     },
@@ -93,7 +99,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Align(
               alignment: Alignment.topCenter,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -104,9 +113,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           height: 32,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.circuitOrange, width: 1.5),
+                            border: Border.all(
+                              color: AppColors.circuitOrange,
+                              width: 1.5,
+                            ),
                             image: const DecorationImage(
-                              image: AssetImage('assets/images/ridermate_icon.png'),
+                              image: AssetImage(
+                                'assets/images/ridermate_icon.png',
+                              ),
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -114,10 +128,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(width: 8),
                         Text(
                           'RIDERMATE 2.0',
-                          style: AppTextStyles.labelCaps(color: Colors.white).copyWith(
-                            letterSpacing: 1.8,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: AppTextStyles.labelCaps(color: Colors.white)
+                              .copyWith(
+                                letterSpacing: 1.8,
+                                fontWeight: FontWeight.w800,
+                              ),
                         ),
                       ],
                     ),
@@ -125,11 +140,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       style: TextButton.styleFrom(
                         foregroundColor: Colors.white70,
                         backgroundColor: Colors.black26,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
                       ),
                       onPressed: () => context.go(AppRoutes.register),
-                      child: const Text('Fill Details', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                      child: const Text(
+                        'Fill Details',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -157,7 +183,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               _slides.length,
                               (index) => Expanded(
                                 child: Container(
-                                  margin: EdgeInsets.only(right: index == _slides.length - 1 ? 0 : 6),
+                                  margin: EdgeInsets.only(
+                                    right: index == _slides.length - 1 ? 0 : 6,
+                                  ),
                                   height: 4,
                                   decoration: BoxDecoration(
                                     color: _currentIndex == index
@@ -167,7 +195,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     boxShadow: _currentIndex == index
                                         ? [
                                             BoxShadow(
-                                              color: AppColors.circuitOrange.withValues(alpha: 0.6),
+                                              color: AppColors.circuitOrange
+                                                  .withValues(alpha: 0.6),
                                               blurRadius: 8,
                                             ),
                                           ]
@@ -197,12 +226,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   children: [
                                     // Badge
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.circuitOrange.withValues(alpha: 0.2),
+                                        color: AppColors.circuitOrange
+                                            .withValues(alpha: 0.2),
                                         borderRadius: BorderRadius.circular(6),
                                         border: Border.all(
-                                          color: AppColors.circuitOrange.withValues(alpha: 0.4),
+                                          color: AppColors.circuitOrange
+                                              .withValues(alpha: 0.4),
                                         ),
                                       ),
                                       child: Text(
@@ -222,23 +256,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       slide['title']!,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: AppTextStyles.headlineLg().copyWith(
-                                        color: AppColors.onSurface,
-                                        fontWeight: FontWeight.w800,
-                                      ),
+                                      style: AppTextStyles.headlineLg()
+                                          .copyWith(
+                                            color: AppColors.onSurface,
+                                            fontWeight: FontWeight.w800,
+                                          ),
                                     ),
                                     const SizedBox(height: 6),
 
                                     // Subtitle
-                                    Flexible(child: Text(
-                                      slide['subtitle']!,
-                                      maxLines: 3,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTextStyles.bodyMd().copyWith(
-                                        color: AppColors.onSurfaceVariant,
-                                        height: 1.35,
+                                    Flexible(
+                                      child: Text(
+                                        slide['subtitle']!,
+                                        maxLines: 3,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.bodyMd().copyWith(
+                                          color: AppColors.onSurfaceVariant,
+                                          height: 1.35,
+                                        ),
                                       ),
-                                    )),
+                                    ),
                                   ],
                                 );
                               },
@@ -265,7 +302,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   backgroundColor: AppColors.circuitOrange,
                                   foregroundColor: Colors.white,
                                   elevation: 6,
-                                  shadowColor: AppColors.circuitOrange.withValues(alpha: 0.5),
+                                  shadowColor: AppColors.circuitOrange
+                                      .withValues(alpha: 0.5),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
                                   ),
@@ -277,7 +315,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 onPressed: () {
                                   if (_currentIndex < _slides.length - 1) {
                                     _pageController.nextPage(
-                                      duration: const Duration(milliseconds: 350),
+                                      duration: const Duration(
+                                        milliseconds: 350,
+                                      ),
                                       curve: Curves.easeInOut,
                                     );
                                   } else {
@@ -288,7 +328,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      _currentIndex == _slides.length - 1 ? 'FILL DETAILS & START' : 'NEXT',
+                                      _currentIndex == _slides.length - 1
+                                          ? 'FILL DETAILS & START'
+                                          : 'NEXT',
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w800,
@@ -296,7 +338,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    const Icon(Icons.arrow_forward_rounded, size: 18),
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 18,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -309,11 +354,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               child: const Text.rich(
                                 TextSpan(
                                   text: 'Already have an account? ',
-                                  style: TextStyle(color: Colors.white60, fontSize: 12),
+                                  style: TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 12,
+                                  ),
                                   children: [
                                     TextSpan(
                                       text: 'Log In',
-                                      style: TextStyle(color: AppColors.circuitOrange, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        color: AppColors.circuitOrange,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ],
                                 ),

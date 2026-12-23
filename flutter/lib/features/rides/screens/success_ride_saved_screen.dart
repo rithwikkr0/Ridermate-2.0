@@ -1,107 +1,121 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/secondary_button.dart';
-import '../../../core/widgets/glass_card.dart';
-import '../../../core/router/app_router.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:provider/provider.dart';
+import '../controllers/ride_controller.dart';
+import '../models/ride_engine_model.dart';
+import '../../../core/utils/geo_utils.dart';
+import '../../../core/router/app_router.dart';
+
+String rideDistance(double km) =>
+    km < 1 ? '${(km * 1000).round()} m' : '${km.toStringAsFixed(2)} km';
+String rideComparison(RideEngineModel ride, List<RideEngineModel> history) {
+  final prior =
+      history
+          .where(
+            (r) =>
+                r.userId == ride.userId &&
+                r.startTime.isBefore(ride.startTime) &&
+                r.duration.inSeconds > 0 &&
+                r.id != ride.id &&
+                r.status == RideStatus.completed,
+          )
+          .toList()
+        ..sort((a, b) => b.startTime.compareTo(a.startTime));
+  if (prior.length < 5) {
+    return 'Five earlier completed rides are needed for a speed comparison.';
+  }
+  final mean =
+      prior.take(5).fold<double>(0, (total, r) => total + r.averageSpeedKmh) /
+      5;
+  return 'Average speed on this ride was ${ride.averageSpeedKmh.toStringAsFixed(1)} km/h. The previous five rides averaged ${mean.toStringAsFixed(1)} km/h.';
+}
 
 class SuccessRideSavedScreen extends StatelessWidget {
   const SuccessRideSavedScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
+    final ride = context.watch<RideController>().selectedRide;
     return Scaffold(
-      backgroundColor: AppColors.surfaceContainerLowest,
-      body: Stack(
+      appBar: AppBar(title: const Text('Ride record')),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            if (ride == null || ride.status != RideStatus.completed)
+              const Text('Choose a completed ride from history.')
+            else ...[
+              const Icon(Icons.save_outlined, size: 54),
+              const SizedBox(height: 16),
+              Text(
+                'Saved locally',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const Text(
+                'This ride is stored on this device. Cloud sync is unconfirmed.',
+              ),
+              const SizedBox(height: 24),
+              Text(ride.title),
+              Text(
+                'Distance · ${rideDistance(ride.distanceKm)}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Text(
+                'Duration · ${GeoUtils.formatDuration(ride.duration.inMilliseconds)}',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => context.push(AppRoutes.rideSummary),
+                child: const Text('Ride details'),
+              ),
+            ],
+            OutlinedButton(
+              onPressed: () => context.go(AppRoutes.rideHistory),
+              child: const Text('Ride history'),
+            ),
+            TextButton(
+              onPressed: () => context.go(AppRoutes.home),
+              child: const Text('Back to Home'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class LocalRideInsights extends StatelessWidget {
+  const LocalRideInsights({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final rides =
+        context
+            .watch<RideController>()
+            .rides
+            .where((r) => r.status == RideStatus.completed)
+            .toList()
+          ..sort((a, b) => b.startTime.compareTo(a.startTime));
+    final distance = rides.fold<double>(0, (d, r) => d + r.distanceKm);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ride insights')),
+      body: ListView(
+        padding: const EdgeInsets.all(22),
         children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(0, 0),
-                radius: 1.5,
-                colors: [Color(0x33FF6B00), Colors.transparent],
-              ),
+          if (rides.isEmpty)
+            const Text('No completed rides yet.')
+          else ...[
+            Text(
+              rideDistance(distance),
+              style: Theme.of(context).textTheme.headlineLarge,
             ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.marginMobile),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Spacer(),
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: AppColors.circuitOrange.withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.circuitOrange, width: 2),
-                    ),
-                    child: const Icon(Icons.check_rounded, color: AppColors.circuitOrange, size: 64),
-                  ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text('Ride Saved!', style: AppTextStyles.displayStat(color: AppColors.onSurface)).animate().fadeIn(delay: 200.ms).slideY(),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text('Your activity has been synced successfully.', style: AppTextStyles.bodyLg(color: AppColors.onSurfaceVariant)).animate().fadeIn(delay: 300.ms),
-                  const SizedBox(height: AppSpacing.xl),
-                  
-                  GlassCard(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Column(
-                          children: [
-                            Text('DISTANCE', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                            const SizedBox(height: 4),
-                            Text('42.5 km', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
-                          ],
-                        ),
-                        Container(width: 1, height: 40, color: AppColors.glassBorder),
-                        Column(
-                          children: [
-                            Text('TIME', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                            const SizedBox(height: 4),
-                            Text('1h 45m', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ).animate().fadeIn(delay: 400.ms).slideY(),
-                  const Spacer(),
-                  
-                  Column(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: PrimaryButton(
-                          text: 'View Summary',
-                          onPressed: () => context.go(AppRoutes.rideSummary),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SecondaryButton(
-                          text: 'Share Story',
-                          onPressed: () => context.go(AppRoutes.rideStory),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      TextButton(
-                        onPressed: () => context.go(AppRoutes.home),
-                        child: Text('Back to Home', style: AppTextStyles.statLabel(color: AppColors.onSurfaceVariant)),
-                      ),
-                    ],
-                  ).animate().fadeIn(delay: 500.ms).slideY(),
-                ],
-              ),
-            ),
+            Text('Total distance over ${rides.length} saved rides'),
+            const Divider(height: 36),
+            Text(rideComparison(rides.first, rides)),
+          ],
+          const SizedBox(height: 22),
+          OutlinedButton(
+            onPressed: () => context.push(AppRoutes.rideHistory),
+            child: const Text('Open history'),
           ),
         ],
       ),

@@ -1,0 +1,299 @@
+{"protocolVersion":"0.1.1","runnerVersion":null,"pid":11244,"type":"start","time":0}
+{"suite":{"id":0,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/active_ride_recovery_test.dart"},"type":"suite","time":1}
+{"test":{"id":1,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/active_ride_recovery_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":5}
+{"suite":{"id":2,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart"},"type":"suite","time":25}
+{"test":{"id":3,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart","suiteID":2,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":26}
+{"count":39,"time":36,"type":"allSuites"}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":19414}
+{"group":{"id":4,"suiteID":0,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":19421}
+{"test":{"id":5,"name":"(setUpAll)","suiteID":0,"groupIDs":[4],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":19423}
+{"testID":5,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":19705}
+{"group":{"id":6,"suiteID":0,"parentID":4,"name":"Active Ride Recovery & Persistence Tests","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":16,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/active_ride_recovery_test.dart"},"type":"group","time":19707}
+{"test":{"id":7,"name":"Active Ride Recovery & Persistence Tests saveActiveDraft and getActiveDraft persist ongoing ride state","suiteID":0,"groupIDs":[4,6],"metadata":{"skip":false,"skipReason":null},"line":59,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/active_ride_recovery_test.dart"},"type":"testStart","time":19708}
+{"testID":3,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":20206}
+{"group":{"id":8,"suiteID":2,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":null,"column":null,"url":null},"type":"group","time":20207}
+{"test":{"id":9,"name":"(setUpAll)","suiteID":2,"groupIDs":[8],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":20207}
+{"testID":9,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":20328}
+{"group":{"id":10,"suiteID":2,"parentID":8,"name":"AI Intelligence Engine Unit Tests","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":9,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart"},"type":"group","time":20329}
+{"test":{"id":11,"name":"AI Intelligence Engine Unit Tests MockAiProvider generates valid responses","suiteID":2,"groupIDs":[8,10],"metadata":{"skip":false,"skipReason":null},"line":10,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart"},"type":"testStart","time":20329}
+{"testID":7,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":20441}
+{"test":{"id":12,"name":"Active Ride Recovery & Persistence Tests clearActiveDraft removes persisted active draft","suiteID":0,"groupIDs":[4,6],"metadata":{"skip":false,"skipReason":null},"line":110,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/active_ride_recovery_test.dart"},"type":"testStart","time":20442}
+{"testID":12,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":20749}
+{"test":{"id":13,"name":"Active Ride Recovery & Persistence Tests RideController restores active tracking state on cold start","suiteID":0,"groupIDs":[4,6],"metadata":{"skip":false,"skipReason":null},"line":143,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/active_ride_recovery_test.dart"},"type":"testStart","time":20750}
+{"testID":11,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":21015}
+{"test":{"id":14,"name":"AI Intelligence Engine Unit Tests PromptBuilder constructs structured prompts","suiteID":2,"groupIDs":[8,10],"metadata":{"skip":false,"skipReason":null},"line":17,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart"},"type":"testStart","time":21016}
+{"testID":14,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":21027}
+{"test":{"id":15,"name":"AI Intelligence Engine Unit Tests ConversationMemory stores chat history","suiteID":2,"groupIDs":[8,10],"metadata":{"skip":false,"skipReason":null},"line":29,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart"},"type":"testStart","time":21028}
+{"testID":15,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":21044}
+{"test":{"id":16,"name":"AI Intelligence Engine Unit Tests RideCoachService produces defensive insights","suiteID":2,"groupIDs":[8,10],"metadata":{"skip":false,"skipReason":null},"line":36,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart"},"type":"testStart","time":21045}
+{"testID":16,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":21063}
+{"test":{"id":17,"name":"AI Intelligence Engine Unit Tests RecommendationEngine provides smart suggestions","suiteID":2,"groupIDs":[8,10],"metadata":{"skip":false,"skipReason":null},"line":42,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/ai_engine_test.dart"},"type":"testStart","time":21063}
+{"testID":17,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":21076}
+{"test":{"id":18,"name":"(tearDownAll)","suiteID":2,"groupIDs":[8],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":21077}
+{"testID":18,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":21094}
+{"suite":{"id":19,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/arrival_and_ble_test.dart"},"type":"suite","time":21240}
+{"test":{"id":20,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/arrival_and_ble_test.dart","suiteID":19,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":21240}
+{"testID":13,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":22815}
+{"test":{"id":21,"name":"(tearDownAll)","suiteID":0,"groupIDs":[4],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":22817}
+{"testID":21,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":22860}
+{"suite":{"id":22,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/auth_profile_test.dart"},"type":"suite","time":22947}
+{"test":{"id":23,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/auth_profile_test.dart","suiteID":22,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":22948}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":20,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":25694}
+{"group":{"id":24,"suiteID":19,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":25695}
+{"test":{"id":25,"name":"(setUpAll)","suiteID":19,"groupIDs":[24],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":25695}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":25,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":25830}
+{"test":{"id":26,"name":"a saved offline check-in restores after restart and can be extended and completed","suiteID":19,"groupIDs":[24],"metadata":{"skip":false,"skipReason":null},"line":7,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/arrival_and_ble_test.dart"},"type":"testStart","time":25830}
+{"testID":26,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":25941}
+{"test":{"id":27,"name":"overdue transition occurs at the deadline and is idempotent","suiteID":19,"groupIDs":[24],"metadata":{"skip":false,"skipReason":null},"line":36,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/arrival_and_ble_test.dart"},"type":"testStart","time":25942}
+{"testID":27,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":25953}
+{"test":{"id":28,"name":"BLE event separates real presses and tests and rejects malformed data","suiteID":19,"groupIDs":[24],"metadata":{"skip":false,"skipReason":null},"line":45,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/arrival_and_ble_test.dart"},"type":"testStart","time":25954}
+{"testID":28,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":25963}
+{"test":{"id":29,"name":"(tearDownAll)","suiteID":19,"groupIDs":[24],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":25964}
+{"testID":29,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":25981}
+{"suite":{"id":30,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_api_client_test.dart"},"type":"suite","time":26064}
+{"test":{"id":31,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_api_client_test.dart","suiteID":30,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":26064}
+{"testID":23,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":27392}
+{"group":{"id":32,"suiteID":22,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":27394}
+{"test":{"id":33,"name":"(setUpAll)","suiteID":22,"groupIDs":[32],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":27394}
+{"testID":33,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":27541}
+{"group":{"id":34,"suiteID":22,"parentID":32,"name":"Auth & User Management Unit Tests","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/auth_profile_test.dart"},"type":"group","time":27542}
+{"test":{"id":35,"name":"Auth & User Management Unit Tests MockAuthService completes login successfully","suiteID":22,"groupIDs":[32,34],"metadata":{"skip":false,"skipReason":null},"line":11,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/auth_profile_test.dart"},"type":"testStart","time":27543}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":35,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":27995}
+{"test":{"id":36,"name":"Auth & User Management Unit Tests SessionService persists tokens","suiteID":22,"groupIDs":[32,34],"metadata":{"skip":false,"skipReason":null},"line":18,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/auth_profile_test.dart"},"type":"testStart","time":27996}
+{"testID":36,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":28005}
+{"test":{"id":37,"name":"Auth & User Management Unit Tests UserRepository adds vehicle correctly","suiteID":22,"groupIDs":[32,34],"metadata":{"skip":false,"skipReason":null},"line":27,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/auth_profile_test.dart"},"type":"testStart","time":28006}
+{"testID":37,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":28017}
+{"test":{"id":38,"name":"(tearDownAll)","suiteID":22,"groupIDs":[32],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":28018}
+{"testID":38,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":28034}
+{"suite":{"id":39,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart"},"type":"suite","time":28128}
+{"test":{"id":40,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart","suiteID":39,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":28129}
+{"testID":31,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":29328}
+{"group":{"id":41,"suiteID":30,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":29329}
+{"test":{"id":42,"name":"(setUpAll)","suiteID":30,"groupIDs":[41],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":29329}
+{"testID":42,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":29511}
+{"group":{"id":43,"suiteID":30,"parentID":41,"name":"AzureApiClient Foundation & Offline Resilience Tests","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":8,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_api_client_test.dart"},"type":"group","time":29512}
+{"test":{"id":44,"name":"AzureApiClient Foundation & Offline Resilience Tests checkHealth returns failure when base URL is unconfigured","suiteID":30,"groupIDs":[41,43],"metadata":{"skip":false,"skipReason":null},"line":9,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_api_client_test.dart"},"type":"testStart","time":29513}
+{"testID":44,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29542}
+{"test":{"id":45,"name":"AzureApiClient Foundation & Offline Resilience Tests checkHealth parses 200 OK response from Azure","suiteID":30,"groupIDs":[41,43],"metadata":{"skip":false,"skipReason":null},"line":23,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_api_client_test.dart"},"type":"testStart","time":29543}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":45,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29628}
+{"test":{"id":46,"name":"AzureApiClient Foundation & Offline Resilience Tests analyzeSafety sends payload and returns structured analysis","suiteID":30,"groupIDs":[41,43],"metadata":{"skip":false,"skipReason":null},"line":51,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_api_client_test.dart"},"type":"testStart","time":29680}
+{"testID":46,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29706}
+{"test":{"id":47,"name":"AzureApiClient Foundation & Offline Resilience Tests analyzeSafety catches network errors without crashing offline app","suiteID":30,"groupIDs":[41,43],"metadata":{"skip":false,"skipReason":null},"line":85,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_api_client_test.dart"},"type":"testStart","time":29707}
+{"testID":47,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":29723}
+{"test":{"id":48,"name":"(tearDownAll)","suiteID":30,"groupIDs":[41],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":29724}
+{"testID":48,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":29742}
+{"suite":{"id":49,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"suite","time":29878}
+{"test":{"id":50,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart","suiteID":49,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":29878}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":40,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":31870}
+{"group":{"id":51,"suiteID":39,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":31870}
+{"test":{"id":52,"name":"(setUpAll)","suiteID":39,"groupIDs":[51],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":31871}
+{"testID":52,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":31947}
+{"group":{"id":53,"suiteID":39,"parentID":51,"name":"AzureApiClient Production Tests","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":16,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart"},"type":"group","time":31948}
+{"test":{"id":54,"name":"AzureApiClient Production Tests checkHealth returns success when 200 OK","suiteID":39,"groupIDs":[51,53],"metadata":{"skip":false,"skipReason":null},"line":17,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart"},"type":"testStart","time":31948}
+{"testID":54,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32021}
+{"test":{"id":55,"name":"AzureApiClient Production Tests createPost sends x-idempotency-key and payload correctly","suiteID":39,"groupIDs":[51,53],"metadata":{"skip":false,"skipReason":null},"line":44,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart"},"type":"testStart","time":32022}
+{"testID":55,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32041}
+{"group":{"id":56,"suiteID":39,"parentID":51,"name":"OfflineSyncEngine Integration Tests","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":88,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart"},"type":"group","time":32042}
+{"test":{"id":57,"name":"OfflineSyncEngine Integration Tests queues mutation and flushes to mock Azure API with idempotency key","suiteID":39,"groupIDs":[51,56],"metadata":{"skip":false,"skipReason":null},"line":120,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart"},"type":"testStart","time":32042}
+{"testID":57,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32340}
+{"test":{"id":58,"name":"OfflineSyncEngine Integration Tests increments retry count on network failure without deleting record","suiteID":39,"groupIDs":[51,56],"metadata":{"skip":false,"skipReason":null},"line":176,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/azure_cloud_integration_test.dart"},"type":"testStart","time":32341}
+{"testID":58,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32417}
+{"test":{"id":59,"name":"(tearDownAll)","suiteID":39,"groupIDs":[51],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":32418}
+{"testID":59,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":32433}
+{"suite":{"id":60,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/community_platform_test.dart"},"type":"suite","time":32514}
+{"test":{"id":61,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/community_platform_test.dart","suiteID":60,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":32514}
+{"testID":50,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":33635}
+{"group":{"id":62,"suiteID":49,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":13,"line":null,"column":null,"url":null},"type":"group","time":33636}
+{"test":{"id":63,"name":"(setUpAll)","suiteID":49,"groupIDs":[62],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":33636}
+{"testID":63,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":33756}
+{"group":{"id":64,"suiteID":49,"parentID":62,"name":"1. Community Models & Serialization Tests","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":23,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"group","time":33757}
+{"test":{"id":65,"name":"1. Community Models & Serialization Tests PostModel serialization toMap and fromMap works seamlessly","suiteID":49,"groupIDs":[62,64],"metadata":{"skip":false,"skipReason":null},"line":24,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":33757}
+{"testID":65,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33821}
+{"test":{"id":66,"name":"1. Community Models & Serialization Tests CommentModel serialization and replies nesting","suiteID":49,"groupIDs":[62,64],"metadata":{"skip":false,"skipReason":null},"line":55,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":33822}
+{"testID":66,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33838}
+{"test":{"id":67,"name":"1. Community Models & Serialization Tests SquadModel and GroupRideModel serialization","suiteID":49,"groupIDs":[62,64],"metadata":{"skip":false,"skipReason":null},"line":88,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":33839}
+{"testID":67,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":33852}
+{"group":{"id":68,"suiteID":49,"parentID":62,"name":"2. SqlitePostRepository CRUD, Likes, Comments, Saves & Privacy Tests","metadata":{"skip":false,"skipReason":null},"testCount":6,"line":112,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"group","time":33853}
+{"test":{"id":69,"name":"2. SqlitePostRepository CRUD, Likes, Comments, Saves & Privacy Tests Create post and retrieve via getFeed","suiteID":49,"groupIDs":[62,68],"metadata":{"skip":false,"skipReason":null},"line":131,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":33853}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":69,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":35985}
+{"test":{"id":70,"name":"2. SqlitePostRepository CRUD, Likes, Comments, Saves & Privacy Tests Atomic Like and Unlike toggle with real counter and duplicate prevention","suiteID":49,"groupIDs":[62,68],"metadata":{"skip":false,"skipReason":null},"line":151,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":35986}
+{"testID":61,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":36347}
+{"group":{"id":71,"suiteID":60,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":36348}
+{"test":{"id":72,"name":"(setUpAll)","suiteID":60,"groupIDs":[71],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":36348}
+{"testID":72,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":36471}
+{"group":{"id":73,"suiteID":60,"parentID":71,"name":"Community Platform Unit Tests","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":9,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_platform_test.dart"},"type":"group","time":36472}
+{"test":{"id":74,"name":"Community Platform Unit Tests MockFriendManagerService fetches friends list","suiteID":60,"groupIDs":[71,73],"metadata":{"skip":false,"skipReason":null},"line":10,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_platform_test.dart"},"type":"testStart","time":36472}
+{"testID":74,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":36501}
+{"test":{"id":75,"name":"Community Platform Unit Tests MockClubManagerService joins club","suiteID":60,"groupIDs":[71,73],"metadata":{"skip":false,"skipReason":null},"line":17,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_platform_test.dart"},"type":"testStart","time":36502}
+{"testID":75,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":36514}
+{"test":{"id":76,"name":"Community Platform Unit Tests MockChallengeEngineService returns active challenges","suiteID":60,"groupIDs":[71,73],"metadata":{"skip":false,"skipReason":null},"line":25,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_platform_test.dart"},"type":"testStart","time":36515}
+{"testID":76,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":36527}
+{"test":{"id":77,"name":"Community Platform Unit Tests MockCommunityRepository aggregates community data","suiteID":60,"groupIDs":[71,73],"metadata":{"skip":false,"skipReason":null},"line":31,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_platform_test.dart"},"type":"testStart","time":36528}
+{"testID":77,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":36538}
+{"test":{"id":78,"name":"(tearDownAll)","suiteID":60,"groupIDs":[71],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":36539}
+{"testID":78,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":36555}
+{"suite":{"id":79,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"suite","time":36619}
+{"test":{"id":80,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart","suiteID":79,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":36619}
+{"testID":70,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":36902}
+{"test":{"id":81,"name":"2. SqlitePostRepository CRUD, Likes, Comments, Saves & Privacy Tests Atomic Save and Unsave toggle with getSavedPosts verification","suiteID":49,"groupIDs":[62,68],"metadata":{"skip":false,"skipReason":null},"line":182,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":36903}
+{"testID":81,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":37712}
+{"test":{"id":82,"name":"2. SqlitePostRepository CRUD, Likes, Comments, Saves & Privacy Tests Comment creation, nested replies, count sync and delete authorization","suiteID":49,"groupIDs":[62,68],"metadata":{"skip":false,"skipReason":null},"line":214,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":37712}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":82,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":39237}
+{"test":{"id":83,"name":"2. SqlitePostRepository CRUD, Likes, Comments, Saves & Privacy Tests Data-Layer Privacy Enforcement: PRIVATE, FRIENDS and PUBLIC visibility rules","suiteID":49,"groupIDs":[62,68],"metadata":{"skip":false,"skipReason":null},"line":255,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":39238}
+{"testID":80,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":40343}
+{"group":{"id":84,"suiteID":79,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":7,"line":null,"column":null,"url":null},"type":"group","time":40344}
+{"test":{"id":85,"name":"(setUpAll)","suiteID":79,"groupIDs":[84],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":40344}
+{"testID":85,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":40484}
+{"group":{"id":86,"suiteID":79,"parentID":84,"name":"Emergency Contacts Schema Migration & CRUD Tests","metadata":{"skip":false,"skipReason":null},"testCount":7,"line":17,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"group","time":40484}
+{"test":{"id":87,"name":"Emergency Contacts Schema Migration & CRUD Tests 1. Migration from legacy v8 schema to v9 preserves all contacts and maps phone_number correctly","suiteID":79,"groupIDs":[84,86],"metadata":{"skip":false,"skipReason":null},"line":18,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"testStart","time":40485}
+{"testID":83,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42417}
+{"test":{"id":88,"name":"2. SqlitePostRepository CRUD, Likes, Comments, Saves & Privacy Tests Blocking completely hides posts bidirectionally","suiteID":49,"groupIDs":[62,68],"metadata":{"skip":false,"skipReason":null},"line":312,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":42417}
+{"testID":87,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42747}
+{"test":{"id":89,"name":"Emergency Contacts Schema Migration & CRUD Tests 2. Insert new contact into migrated table succeeds without exception (Issue Reproduction Fix)","suiteID":79,"groupIDs":[84,86],"metadata":{"skip":false,"skipReason":null},"line":131,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"testStart","time":42747}
+{"testID":89,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":42844}
+{"test":{"id":90,"name":"Emergency Contacts Schema Migration & CRUD Tests 3. Edit and Update contact persists correctly","suiteID":79,"groupIDs":[84,86],"metadata":{"skip":false,"skipReason":null},"line":152,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"testStart","time":42845}
+{"testID":90,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43109}
+{"test":{"id":91,"name":"Emergency Contacts Schema Migration & CRUD Tests 4. Primary contact switching enforces single primary contact","suiteID":79,"groupIDs":[84,86],"metadata":{"skip":false,"skipReason":null},"line":171,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"testStart","time":43109}
+{"testID":88,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43111}
+{"group":{"id":92,"suiteID":49,"parentID":62,"name":"3. SqliteSquadRepository Tests","metadata":{"skip":false,"skipReason":null},"testCount":2,"line":336,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"group","time":43112}
+{"test":{"id":93,"name":"3. SqliteSquadRepository Tests Create squad auto-assigns creator as owner and member","suiteID":49,"groupIDs":[62,92],"metadata":{"skip":false,"skipReason":null},"line":348,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":43113}
+{"testID":91,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43273}
+{"test":{"id":94,"name":"Emergency Contacts Schema Migration & CRUD Tests 5. Delete contact removes record cleanly","suiteID":79,"groupIDs":[84,86],"metadata":{"skip":false,"skipReason":null},"line":203,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"testStart","time":43274}
+{"testID":94,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43357}
+{"test":{"id":95,"name":"Emergency Contacts Schema Migration & CRUD Tests 6. User Isolation: User A contacts are isolated from User B","suiteID":79,"groupIDs":[84,86],"metadata":{"skip":false,"skipReason":null},"line":212,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"testStart","time":43357}
+{"testID":95,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43496}
+{"test":{"id":96,"name":"Emergency Contacts Schema Migration & CRUD Tests 7. Database Schema Self-Check: All required tables and columns exist in DatabaseService","suiteID":79,"groupIDs":[84,86],"metadata":{"skip":false,"skipReason":null},"line":236,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/emergency_contact_migration_test.dart"},"type":"testStart","time":43497}
+{"testID":96,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43543}
+{"test":{"id":97,"name":"(tearDownAll)","suiteID":79,"groupIDs":[84],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":43544}
+{"testID":93,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":43548}
+{"test":{"id":98,"name":"3. SqliteSquadRepository Tests Join squad, create group ride and toggle live location sharing","suiteID":49,"groupIDs":[62,92],"metadata":{"skip":false,"skipReason":null},"line":373,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":43549}
+{"testID":97,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":43581}
+{"suite":{"id":99,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/friend_system_test.dart"},"type":"suite","time":43651}
+{"test":{"id":100,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/friend_system_test.dart","suiteID":99,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":43651}
+{"testID":98,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":44724}
+{"group":{"id":101,"suiteID":49,"parentID":62,"name":"4. Multi-User Isolation & State Cleanliness Tests","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":425,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"group","time":44725}
+{"test":{"id":102,"name":"4. Multi-User Isolation & State Cleanliness Tests CommunityController refreshForUser wipes and restores user-isolated state correctly","suiteID":49,"groupIDs":[62,101],"metadata":{"skip":false,"skipReason":null},"line":436,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":44725}
+{"testID":102,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":45811}
+{"group":{"id":103,"suiteID":49,"parentID":62,"name":"5. Database Schema Version 10 Verification","metadata":{"skip":false,"skipReason":null},"testCount":1,"line":457,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"group","time":45812}
+{"test":{"id":104,"name":"5. Database Schema Version 10 Verification All 12 required Community SQLite tables exist with correct schema in DatabaseService","suiteID":49,"groupIDs":[62,103],"metadata":{"skip":false,"skipReason":null},"line":458,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/community_module_test.dart"},"type":"testStart","time":45812}
+{"testID":104,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":45847}
+{"test":{"id":105,"name":"(tearDownAll)","suiteID":49,"groupIDs":[62],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":45848}
+{"testID":105,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":45898}
+{"suite":{"id":106,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/gamification_test.dart"},"type":"suite","time":47505}
+{"test":{"id":107,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/gamification_test.dart","suiteID":106,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":47505}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":100,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":50189}
+{"group":{"id":108,"suiteID":99,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":null,"column":null,"url":null},"type":"group","time":50189}
+{"test":{"id":109,"name":"(setUpAll)","suiteID":99,"groupIDs":[108],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":50190}
+{"testID":109,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":50326}
+{"group":{"id":110,"suiteID":99,"parentID":108,"name":"Friends & Community System Tests","metadata":{"skip":false,"skipReason":null},"testCount":4,"line":16,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/friend_system_test.dart"},"type":"group","time":50326}
+{"test":{"id":111,"name":"Friends & Community System Tests 1. Send friend request creates pending request for receiver","suiteID":99,"groupIDs":[108,110],"metadata":{"skip":false,"skipReason":null},"line":63,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/friend_system_test.dart"},"type":"testStart","time":50327}
+{"testID":111,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":51529}
+{"test":{"id":112,"name":"Friends & Community System Tests 2. Accept friend request creates bidirectional accepted friendship","suiteID":99,"groupIDs":[108,110],"metadata":{"skip":false,"skipReason":null},"line":73,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/friend_system_test.dart"},"type":"testStart","time":51530}
+{"testID":107,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":51568}
+{"group":{"id":113,"suiteID":106,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":51569}
+{"test":{"id":114,"name":"(setUpAll)","suiteID":106,"groupIDs":[113],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":51569}
+{"testID":114,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":51692}
+{"test":{"id":115,"name":"XP awarding works and calculates correct level","suiteID":106,"groupIDs":[113],"metadata":{"skip":false,"skipReason":null},"line":97,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gamification_test.dart"},"type":"testStart","time":51693}
+{"testID":115,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":51940}
+{"test":{"id":116,"name":"Double-award prevention works","suiteID":106,"groupIDs":[113],"metadata":{"skip":false,"skipReason":null},"line":109,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gamification_test.dart"},"type":"testStart","time":51941}
+{"testID":116,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":51964}
+{"test":{"id":117,"name":"Challenge progress updates correctly","suiteID":106,"groupIDs":[113],"metadata":{"skip":false,"skipReason":null},"line":122,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gamification_test.dart"},"type":"testStart","time":51965}
+{"testID":112,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":51967}
+{"test":{"id":118,"name":"Friends & Community System Tests 3. Search users excludes current user and filters by term","suiteID":99,"groupIDs":[108,110],"metadata":{"skip":false,"skipReason":null},"line":93,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/friend_system_test.dart"},"type":"testStart","time":51968}
+{"testID":117,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":51999}
+{"test":{"id":119,"name":"(tearDownAll)","suiteID":106,"groupIDs":[113],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":52000}
+{"testID":119,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":52016}
+{"suite":{"id":120,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_management_test.dart"},"type":"suite","time":52096}
+{"test":{"id":121,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_management_test.dart","suiteID":120,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":52097}
+{"testID":118,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":52278}
+{"test":{"id":122,"name":"Friends & Community System Tests 4. Remove friend cleans up friendship record","suiteID":99,"groupIDs":[108,110],"metadata":{"skip":false,"skipReason":null},"line":103,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/friend_system_test.dart"},"type":"testStart","time":52279}
+{"testID":122,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":52703}
+{"test":{"id":123,"name":"(tearDownAll)","suiteID":99,"groupIDs":[108],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":52704}
+{"testID":123,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":52736}
+{"suite":{"id":124,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"suite","time":52807}
+{"test":{"id":125,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart","suiteID":124,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":52807}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":121,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":55326}
+{"group":{"id":126,"suiteID":120,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":null,"column":null,"url":null},"type":"group","time":55326}
+{"test":{"id":127,"name":"(setUpAll)","suiteID":120,"groupIDs":[126],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":55327}
+{"testID":127,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":55458}
+{"group":{"id":128,"suiteID":120,"parentID":126,"name":"Garage Management Unit Tests","metadata":{"skip":false,"skipReason":null},"testCount":3,"line":7,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_management_test.dart"},"type":"group","time":55458}
+{"test":{"id":129,"name":"Garage Management Unit Tests MockFuelManagerService calculates average mileage","suiteID":120,"groupIDs":[126,128],"metadata":{"skip":false,"skipReason":null},"line":8,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_management_test.dart"},"type":"testStart","time":55459}
+{"testID":129,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":55498}
+{"test":{"id":130,"name":"Garage Management Unit Tests ExpenseCalculatorService calculates cost per km correctly","suiteID":120,"groupIDs":[126,128],"metadata":{"skip":false,"skipReason":null},"line":14,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_management_test.dart"},"type":"testStart","time":55499}
+{"testID":130,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":55508}
+{"test":{"id":131,"name":"Garage Management Unit Tests GarageReminderEngine generates active reminders","suiteID":120,"groupIDs":[126,128],"metadata":{"skip":false,"skipReason":null},"line":19,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_management_test.dart"},"type":"testStart","time":55509}
+{"testID":131,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":55521}
+{"test":{"id":132,"name":"(tearDownAll)","suiteID":120,"groupIDs":[126],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":55522}
+{"testID":132,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":55540}
+{"suite":{"id":133,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart"},"type":"suite","time":56034}
+{"test":{"id":134,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart","suiteID":133,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":56035}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":125,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":57861}
+{"group":{"id":135,"suiteID":124,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":7,"line":null,"column":null,"url":null},"type":"group","time":57861}
+{"test":{"id":136,"name":"(setUpAll)","suiteID":124,"groupIDs":[135],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":57862}
+{"testID":136,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":57996}
+{"group":{"id":137,"suiteID":124,"parentID":135,"name":"Garage & Vehicle Management System Tests","metadata":{"skip":false,"skipReason":null},"testCount":7,"line":17,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"group","time":57996}
+{"test":{"id":138,"name":"Garage & Vehicle Management System Tests New vehicle with no service history produces no estimated reminder","suiteID":124,"groupIDs":[135,137],"metadata":{"skip":false,"skipReason":null},"line":69,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"testStart","time":57997}
+
+[{"event":"test.startedProcess","params":{"vmServiceUri":null}}]
+{"testID":138,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":59166}
+{"test":{"id":139,"name":"Garage & Vehicle Management System Tests Cross-account updates cannot replace the bike or add service records","suiteID":124,"groupIDs":[135,137],"metadata":{"skip":false,"skipReason":null},"line":86,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"testStart","time":59167}
+{"testID":139,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":59418}
+{"test":{"id":140,"name":"Garage & Vehicle Management System Tests Unknown primary ID preserves current selection","suiteID":124,"groupIDs":[135,137],"metadata":{"skip":false,"skipReason":null},"line":121,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"testStart","time":59419}
+{"testID":140,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":59613}
+{"test":{"id":141,"name":"Garage & Vehicle Management System Tests 1. Save and fetch vehicle with registration masking","suiteID":124,"groupIDs":[135,137],"metadata":{"skip":false,"skipReason":null},"line":141,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"testStart","time":59614}
+{"testID":141,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":59804}
+{"test":{"id":142,"name":"Garage & Vehicle Management System Tests 2. Primary vehicle switching clears primary on old vehicles","suiteID":124,"groupIDs":[135,137],"metadata":{"skip":false,"skipReason":null},"line":165,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"testStart","time":59804}
+{"testID":142,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":60105}
+{"test":{"id":143,"name":"Garage & Vehicle Management System Tests 3. Add maintenance record updates vehicle odometer and service due info","suiteID":124,"groupIDs":[135,137],"metadata":{"skip":false,"skipReason":null},"line":201,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"testStart","time":60106}
+{"testID":134,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":60179}
+{"group":{"id":144,"suiteID":133,"parentID":null,"name":"","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":null,"column":null,"url":null},"type":"group","time":60180}
+{"test":{"id":145,"name":"(setUpAll)","suiteID":133,"groupIDs":[144],"metadata":{"skip":false,"skipReason":null},"line":10,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":60180}
+{"testID":145,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":60292}
+{"group":{"id":146,"suiteID":133,"parentID":144,"name":"GPS Location & Telemetry Unit Tests","metadata":{"skip":false,"skipReason":null},"testCount":5,"line":7,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart"},"type":"group","time":60293}
+{"test":{"id":147,"name":"GPS Location & Telemetry Unit Tests Location model conversion correctly formats telemetry fields","suiteID":133,"groupIDs":[144,146],"metadata":{"skip":false,"skipReason":null},"line":8,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart"},"type":"testStart","time":60293}
+{"testID":147,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":60328}
+{"test":{"id":148,"name":"GPS Location & Telemetry Unit Tests Invalid coordinate handling detects out-of-bounds coordinates","suiteID":133,"groupIDs":[144,146],"metadata":{"skip":false,"skipReason":null},"line":27,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart"},"type":"testStart","time":60329}
+{"testID":148,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":60339}
+{"test":{"id":149,"name":"GPS Location & Telemetry Unit Tests Location model JSON serialization and deserialization preserves telemetry","suiteID":133,"groupIDs":[144,146],"metadata":{"skip":false,"skipReason":null},"line":53,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart"},"type":"testStart","time":60340}
+{"testID":149,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":60353}
+{"test":{"id":150,"name":"GPS Location & Telemetry Unit Tests MockLocationService provides valid simulated location stream for testing","suiteID":133,"groupIDs":[144,146],"metadata":{"skip":false,"skipReason":null},"line":74,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart"},"type":"testStart","time":60354}
+{"testID":143,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":60465}
+{"test":{"id":151,"name":"Garage & Vehicle Management System Tests 4. Reminders engine flags expiring insurance, PUC, and due service","suiteID":124,"groupIDs":[135,137],"metadata":{"skip":false,"skipReason":null},"line":246,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/garage_system_test.dart"},"type":"testStart","time":60466}
+{"testID":151,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":60729}
+{"test":{"id":152,"name":"(tearDownAll)","suiteID":124,"groupIDs":[135],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":60730}
+{"testID":152,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":60762}
+{"suite":{"id":153,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/journal_fab_layout_test.dart"},"type":"suite","time":60848}
+{"test":{"id":154,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/journal_fab_layout_test.dart","suiteID":153,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":60848}
+{"testID":150,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":63397}
+{"test":{"id":155,"name":"GPS Location & Telemetry Unit Tests LocationError correctly encapsulates typed error codes and messages","suiteID":133,"groupIDs":[144,146],"metadata":{"skip":false,"skipReason":null},"line":91,"column":5,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/gps_location_test.dart"},"type":"testStart","time":63398}
+{"testID":155,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":63409}
+{"test":{"id":156,"name":"(tearDownAll)","suiteID":133,"groupIDs":[144],"metadata":{"skip":false,"skipReason":null},"line":15,"column":3,"url":"file:///C:/Users/rithw/.codex/rm-recovery/flutter/test/flutter_test_config.dart"},"type":"testStart","time":63410}
+{"testID":156,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":63430}
+{"suite":{"id":157,"platform":"vm","path":"C:/Users/rithw/.codex/rm-recovery/flutter/test/manual_sos_handoff_test.dart"},"type":"suite","time":63504}
+{"test":{"id":158,"name":"loading C:/Users/rithw/.codex/rm-recovery/flutter/test/manual_sos_handoff_test.dart","suiteID":157,"groupIDs":[],"metadata":{"skip":false,"skipReason":null},"line":null,"column":null,"url":null},"type":"testStart","time":63504}

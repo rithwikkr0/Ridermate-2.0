@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>RiderMate | QA</title>
+<style>
+*{box-sizing:border-box}body{background:#101113;color:#f5f5f5;max-width:1480px;margin:auto;padding:26px;font:15px/1.5 system-ui}header,.bar,.summary,.pair{display:flex;gap:12px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{font-size:25px;color:#ff852d}h2{font-size:19px}h3{font-weight:550}a{color:#ffad75}input,button,select{background:#24262b;border:1px solid #4d5057;padding:10px;border-radius:8px;color:inherit;font:inherit}button{cursor:pointer}button[aria-selected=true],button:hover{background:#ff852d;color:#111}section,.metric,details{background:#1b1d21;padding:16px;border-radius:12px;margin:8px 0}section{overflow:auto}.metric{flex:1;min-width:130px}.metric b{display:block;font-size:26px}small,p,.metric{color:#bdc4cf}b{color:white}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:11px 12px;border-bottom:1px solid #36383f;vertical-align:top;max-width:440px;overflow-wrap:anywhere}th{color:#ffa368;position:sticky;top:0;background:#202228}tbody tr:hover{background:#262930}.pair{justify-content:center;align-items:flex-start}.pair img,.pair canvas{width:min(24vw,310px);height:auto;border-radius:9px}figure{margin:0}figcaption{color:#cdd1d9;padding:8px 0}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:14px}.gallery img{width:100%;border-radius:6px}#panes{margin:20px 0}.bad{color:#ff9b91}.good{color:#68dcaa}summary{cursor:pointer}#grid{max-height:740px}@media print{body,section,th,td{background:white;color:black}.bar,button{display:none}#grid{max-height:none;overflow:visible}}
+</style>
+<header><h1>RiderMate <span style="color:white">/ Android QA</span></h1><div class=bar><a href="../03_Test_Reports/RiderMate_Master_QA_Report.pdf">QA report</a><button onclick="window.print()">Print view</button><button id=exportRows>Export CSV</button></div></header>
+<div id=summary class=summary></div><p id=scope></p><nav id=panes class=bar></nav>
+<div class=bar id=filters><input id=q placeholder="Search evidence" aria-label="Search evidence"></div>
+<section id=grid></section>
+<section><h2>Before and after</h2><div class=bar><select id=before aria-label=Before></select><select id=after aria-label=After></select><button id=compare>Compare</button></div>
+<div class=pair><figure><figcaption>Before</figcaption><img id=b alt="Before"></figure><figure><figcaption>After</figcaption><img id=a alt="After"></figure><figure><figcaption>Pixel changes</figcaption><canvas id=diff></canvas></figure></div><p id=notice></p></section>
+<section><h2>Screenshot gallery</h2><div class=gallery id=gallery></div></section>
+<script src="results.js"></script>
+<script>
+const $=id=>document.getElementById(id),el=(type,text='')=>{let x=document.createElement(type);x.textContent=text;return x};
+let current='Results',active=[];
+for(let [key,value] of Object.entries(data.summary)){let m=el('div',key);m.className='metric';m.append(el('b',value));$('summary').append(m)}
+$('scope').textContent=data.scope;
+for(let name in data.tables){let btn=el('button',name);btn.onclick=()=>{current=name;document.querySelectorAll('#filters select').forEach(x=>x.value='');$('q').value='';draw()};$('panes').append(btn)}
+let fields=['Screen','Module','Severity','Device','Build','Status','Type','Scale','Theme'];
+for(let key of fields){let s=el('select');s.id=key;s.setAttribute('aria-label',key);s.add(new Option(key,''));let values=new Set();for(const rows of Object.values(data.tables)){const i=rows[0].indexOf(key);if(i>=0)for(const row of rows.slice(1))if(row[i])values.add(row[i])}
+for(const x of [...values].sort())s.add(new Option(x,x));s.onchange=draw;$('filters').append(s)}
+function draw(){
+for(let btn of $('panes').children)btn.setAttribute('aria-selected',btn.textContent===current);
+let [head,...body]=data.tables[current],term=$('q').value.toLowerCase();
+for(let k of fields)$(k).hidden=!head.includes(k);
+active=[head,...body.filter(r=>r.join(' ').toLowerCase().includes(term)&&fields.every(k=>!$(k).value||!head.includes(k)||r[head.indexOf(k)]===$(k).value))];
+let table=el('table');for(let [i,row] of active.entries()){let tr=el('tr');for(let item of row){let td=el(i?'td':'th',item);if(String(item).startsWith('../')){let link=el('a',item.split('/').pop());link.href=item;td.replaceChildren(link)}
+if(['FAIL','BLOCKED','Open'].includes(item))td.className='bad';if(['PASS','FIXED AND RETESTED','EMULATOR VERIFIED'].includes(item))td.className='good';tr.append(td)}table.append(tr)}
+$('grid').replaceChildren(el('h2',current+' · '+(active.length-1)),table);
+$('gallery').replaceChildren();for(let pic of data.photos.filter(p=>p.toLowerCase().includes(term)&&(!document.getElementById('Screen').value||p.includes($('Screen').value)))){let link=el('a');link.href=pic;let im=el('img');im.loading='lazy';im.src=pic;im.alt=pic.split('/').slice(-2).join(' / ');link.append(im,el('small',im.alt));$('gallery').append(link)}
+}
+$('q').oninput=draw;
+$('exportRows').onclick=()=>{let x=el('a');x.href=URL.createObjectURL(new Blob([active.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));x.download=current+'.csv';x.click()};
+for(let side of ['before','after'])for(let pic of data.photos.filter(p=>p.includes('/'+side+'/'))){let name=pic.split('/').pop();$(side).add(new Option(name,pic,false,name==='home.png'))}
+async function compare(){
+let a=$('a'),b=$('b'),c=$('diff');b.src=$('before').value;a.src=$('after').value;
+await Promise.all([a.decode(),b.decode()]);c.width=a.naturalWidth;c.height=a.naturalHeight;
+if(a.naturalWidth!==b.naturalWidth||a.naturalHeight!==b.naturalHeight){$('notice').textContent='Select images with matching dimensions for a pixel comparison.';return}
+try{let ctx=c.getContext('2d');const read=i=>{ctx.drawImage(i,0,0);return ctx.getImageData(0,0,c.width,c.height)};let p=read(a),u=read(b);let n=0;
+for(let i=0;i<p.data.length;i+=4){let d=[0,1,2].some(j=>Math.abs(p.data[i+j]-u.data[i+j])>20);if(d)n++;p.data.set(d?[255,121,25,255]:[24,26,30,255],i)}
+ctx.putImageData(p,0,0);$('notice').textContent=n.toLocaleString()+' pixels changed by more than 20 levels in any RGB channel. System bars and dynamic content are included.'}catch(e){$('notice').textContent='Use the local launcher to enable pixel comparison.'}}
+$('compare').onclick=compare;draw();compare();
+</script></html>

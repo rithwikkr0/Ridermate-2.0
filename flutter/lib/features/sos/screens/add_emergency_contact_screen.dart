@@ -1,3 +1,4 @@
+import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -16,10 +17,12 @@ class AddEditEmergencyContactScreen extends StatefulWidget {
   const AddEditEmergencyContactScreen({super.key, this.contact});
 
   @override
-  State<AddEditEmergencyContactScreen> createState() => _AddEditEmergencyContactScreenState();
+  State<AddEditEmergencyContactScreen> createState() =>
+      _AddEditEmergencyContactScreenState();
 }
 
-class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactScreen> {
+class _AddEditEmergencyContactScreenState
+    extends State<AddEditEmergencyContactScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _phoneController;
@@ -41,7 +44,9 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.contact?.name ?? '');
-    _phoneController = TextEditingController(text: widget.contact?.phoneNumber ?? '');
+    _phoneController = TextEditingController(
+      text: widget.contact?.phoneNumber ?? '',
+    );
     _selectedRelationship = widget.contact?.relationship ?? 'Parent';
     if (!_relationships.contains(_selectedRelationship)) {
       _selectedRelationship = 'Other';
@@ -63,11 +68,14 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
     final authUserId = context.read<AuthController>().currentUser?.id;
     final userId = (authUserId != null && authUserId.isNotEmpty)
         ? authUserId
-        : ((await SharedPreferencesStorageService().getString('user_id')) ?? 'user_guest');
+        : ((await SharedPreferencesStorageService().getString('user_id')) ??
+              'user_guest');
     final repo = SqliteEmergencyRepository();
 
     final contact = EmergencyContact(
-      id: widget.contact?.id ?? 'contact_${DateTime.now().millisecondsSinceEpoch}',
+      id:
+          widget.contact?.id ??
+          'contact_${DateTime.now().millisecondsSinceEpoch}',
       userId: userId,
       name: _nameController.text.trim(),
       phoneNumber: _phoneController.text.trim(),
@@ -78,6 +86,7 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
     );
 
     final res = await repo.saveContact(contact);
+    if (!mounted) return;
     setState(() => _isSaving = false);
 
     if (mounted) {
@@ -85,7 +94,9 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
         context.read<SosController>().loadContacts();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(widget.contact == null ? 'Contact Added' : 'Contact Updated'),
+            content: Text(
+              widget.contact == null ? 'Contact Added' : 'Contact Updated',
+            ),
             backgroundColor: Colors.green,
           ),
         );
@@ -115,7 +126,7 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
           onPressed: () => context.pop(),
         ),
         title: Text(
-          isEditing ? 'Edit Emergency Contact' : 'Add Emergency Contact',
+          isEditing ? 'Edit contact' : 'Add contact',
           style: AppTextStyles.headlineMd(),
         ),
       ),
@@ -132,21 +143,31 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Full Name', style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+                      Text(
+                        'Full Name',
+                        style: AppTextStyles.labelCapsSm(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _nameController,
                         style: AppTextStyles.bodyLg(color: AppColors.onSurface),
                         decoration: InputDecoration(
                           hintText: 'e.g. Ramesh Kumar',
-                          hintStyle: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                          hintStyle: AppTextStyles.bodyMd(
+                            color: AppColors.onSurfaceVariant,
+                          ),
                           filled: true,
                           fillColor: AppColors.surfaceContainerHigh,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
                           ),
-                          prefixIcon: const Icon(Icons.person_outline, color: AppColors.circuitOrange),
+                          prefixIcon: const Icon(
+                            Icons.person_outline,
+                            color: AppColors.circuitOrange,
+                          ),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -156,7 +177,40 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
                         },
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text('Phone Number', style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+                      TextButton.icon(
+                        icon: const Icon(Icons.contacts),
+                        label: const Text('Import phone contact'),
+                        onPressed: () async {
+                          try {
+                            if (!await FlutterContacts.requestPermission(
+                              readonly: true,
+                            )) {
+                              throw StateError('Permission required');
+                            }
+                            final c = await FlutterContacts.openExternalPick();
+                            if (!mounted || c == null) return;
+                            if (c.phones.isEmpty) throw StateError('No number');
+                            _nameController.text = c.displayName;
+                            _phoneController.text = c.phones.first.number;
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not read a number. Enter it manually.',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                      Text(
+                        'Phone Number',
+                        style: AppTextStyles.labelCapsSm(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _phoneController,
@@ -164,28 +218,37 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
                         style: AppTextStyles.bodyLg(color: AppColors.onSurface),
                         decoration: InputDecoration(
                           hintText: 'e.g. +91 98765 43210',
-                          hintStyle: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                          hintStyle: AppTextStyles.bodyMd(
+                            color: AppColors.onSurfaceVariant,
+                          ),
                           filled: true,
                           fillColor: AppColors.surfaceContainerHigh,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
                           ),
-                          prefixIcon: const Icon(Icons.phone_outlined, color: AppColors.circuitOrange),
+                          prefixIcon: const Icon(
+                            Icons.phone_outlined,
+                            color: AppColors.circuitOrange,
+                          ),
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Please enter phone number';
                           }
-                          final digits = value.replaceAll(RegExp(r'\D'), '');
-                          if (digits.length < 10) {
-                            return 'Enter a valid 10-digit phone number';
+                          if (personalNumber(value) == null) {
+                            return 'Use +country code or Indian mobile';
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      Text('Relationship', style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+                      Text(
+                        'Relationship',
+                        style: AppTextStyles.labelCapsSm(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -198,7 +261,9 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
                             selectedColor: AppColors.circuitOrange,
                             backgroundColor: AppColors.surfaceContainerHigh,
                             labelStyle: AppTextStyles.labelCapsSm(
-                              color: isSelected ? Colors.white : AppColors.onSurface,
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppColors.onSurface,
                             ),
                             onSelected: (selected) {
                               if (selected) {
@@ -211,10 +276,15 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
                       const SizedBox(height: AppSpacing.lg),
                       SwitchListTile(
                         value: _isPrimary,
-                        title: Text('Primary Emergency Contact', style: AppTextStyles.headlineSm()),
+                        title: Text(
+                          'Primary Emergency Contact',
+                          style: AppTextStyles.headlineSm(),
+                        ),
                         subtitle: Text(
                           'Selected first when you open SOS sharing options',
-                          style: AppTextStyles.bodyXs(color: AppColors.onSurfaceVariant),
+                          style: AppTextStyles.bodyXs(
+                            color: AppColors.onSurfaceVariant,
+                          ),
                         ),
                         activeThumbColor: AppColors.circuitOrange,
                         contentPadding: EdgeInsets.zero,
@@ -232,7 +302,9 @@ class _AddEditEmergencyContactScreenState extends State<AddEditEmergencyContactS
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.circuitOrange,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   onPressed: _isSaving ? null : _saveContact,
                   child: _isSaving

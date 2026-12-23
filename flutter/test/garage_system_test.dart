@@ -66,6 +66,78 @@ void main() {
       repo = SqliteGarageRepository();
     });
 
+    test(
+      'New vehicle with no service history produces no estimated reminder',
+      () async {
+        const bike = VehicleModel(
+          id: 'local1',
+          userId: 'A',
+          brand: 'QA',
+          model: 'Tour',
+          year: 2024,
+          registrationNumber: '',
+          odometerKm: 12345,
+          isPrimary: true,
+        );
+        expect((await repo.saveVehicle(bike)).isSuccess, isTrue);
+        expect((await repo.getReminders(userId: 'A')).dataOrNull, isEmpty);
+      },
+    );
+    test(
+      'Cross-account updates cannot replace the bike or add service records',
+      () async {
+        const bike = VehicleModel(
+          id: 'local2',
+          userId: 'A',
+          brand: 'QA',
+          model: 'Tour',
+          year: 2024,
+          registrationNumber: '',
+          odometerKm: 1200,
+          isPrimary: true,
+        );
+        await repo.saveVehicle(bike);
+        expect(
+          (await repo.saveVehicle(bike.copyWith(userId: 'B'))).isFailure,
+          isTrue,
+        );
+        final other = MaintenanceRecord(
+          id: 'bad',
+          vehicleId: 'local2',
+          userId: 'B',
+          serviceType: 'Check',
+          date: DateTime.now(),
+          odometer: 1400,
+          cost: 0,
+          createdAt: DateTime.now(),
+        );
+        expect((await repo.addMaintenanceRecord(other)).isFailure, isTrue);
+        expect(
+          (await repo.getPrimaryVehicle(userId: 'A')).dataOrNull!.odometerKm,
+          1200,
+        );
+      },
+    );
+    test('Unknown primary ID preserves current selection', () async {
+      const bike = VehicleModel(
+        id: 'local3',
+        userId: 'A',
+        brand: 'QA',
+        model: 'Tour',
+        year: 2024,
+        registrationNumber: '',
+        isPrimary: true,
+      );
+      await repo.saveVehicle(bike);
+      expect(
+        (await repo.setPrimaryVehicle(id: 'absent', userId: 'A')).dataOrNull,
+        isFalse,
+      );
+      expect(
+        (await repo.getPrimaryVehicle(userId: 'A')).dataOrNull!.isPrimary,
+        isTrue,
+      );
+    });
     test('1. Save and fetch vehicle with registration masking', () async {
       const v = VehicleModel(
         id: 'v1',
@@ -90,87 +162,119 @@ void main() {
       expect(fetched.isPrimary, true);
     });
 
-    test('2. Primary vehicle switching clears primary on old vehicles', () async {
-      const v1 = VehicleModel(id: 'v1', userId: 'user_A', brand: 'Honda', model: 'CB350', year: 2022, registrationNumber: 'KA02XY1111', isPrimary: true);
-      const v2 = VehicleModel(id: 'v2', userId: 'user_A', brand: 'KTM', model: 'Duke 390', year: 2024, registrationNumber: 'KA02XY2222', isPrimary: false);
+    test(
+      '2. Primary vehicle switching clears primary on old vehicles',
+      () async {
+        const v1 = VehicleModel(
+          id: 'v1',
+          userId: 'user_A',
+          brand: 'Honda',
+          model: 'CB350',
+          year: 2022,
+          registrationNumber: 'KA02XY1111',
+          isPrimary: true,
+        );
+        const v2 = VehicleModel(
+          id: 'v2',
+          userId: 'user_A',
+          brand: 'KTM',
+          model: 'Duke 390',
+          year: 2024,
+          registrationNumber: 'KA02XY2222',
+          isPrimary: false,
+        );
 
-      await repo.saveVehicle(v1);
-      await repo.saveVehicle(v2);
+        await repo.saveVehicle(v1);
+        await repo.saveVehicle(v2);
 
-      await repo.setPrimaryVehicle(id: 'v2', userId: 'user_A');
+        await repo.setPrimaryVehicle(id: 'v2', userId: 'user_A');
 
-      final list = (await repo.getVehicles(userId: 'user_A')).dataOrNull!;
-      final p1 = list.firstWhere((x) => x.id == 'v1');
-      final p2 = list.firstWhere((x) => x.id == 'v2');
+        final list = (await repo.getVehicles(userId: 'user_A')).dataOrNull!;
+        final p1 = list.firstWhere((x) => x.id == 'v1');
+        final p2 = list.firstWhere((x) => x.id == 'v2');
 
-      expect(p1.isPrimary, false);
-      expect(p2.isPrimary, true);
-    });
+        expect(p1.isPrimary, false);
+        expect(p2.isPrimary, true);
+      },
+    );
 
-    test('3. Add maintenance record updates vehicle odometer and service due info', () async {
-      const v = VehicleModel(
-        id: 'v1',
-        userId: 'user_A',
-        brand: 'Yamaha',
-        model: 'R15',
-        year: 2023,
-        registrationNumber: 'KA03ZZ9999',
-        odometerKm: 10000.0,
-        lastServiceOdometer: 5000.0,
-        serviceIntervalKm: 5000.0,
-      );
-      await repo.saveVehicle(v);
+    test(
+      '3. Add maintenance record updates vehicle odometer and service due info',
+      () async {
+        const v = VehicleModel(
+          id: 'v1',
+          userId: 'user_A',
+          brand: 'Yamaha',
+          model: 'R15',
+          year: 2023,
+          registrationNumber: 'KA03ZZ9999',
+          odometerKm: 10000.0,
+          lastServiceOdometer: 5000.0,
+          serviceIntervalKm: 5000.0,
+        );
+        await repo.saveVehicle(v);
 
-      final rec = MaintenanceRecord(
-        id: 'm1',
-        vehicleId: 'v1',
-        userId: 'user_A',
-        serviceType: 'Full Service',
-        date: DateTime(2026, 8, 1),
-        odometer: 11500.0,
-        cost: 3200.0,
-        createdAt: DateTime.now(),
-      );
+        final rec = MaintenanceRecord(
+          id: 'm1',
+          vehicleId: 'v1',
+          userId: 'user_A',
+          serviceType: 'Full Service',
+          date: DateTime(2026, 8, 1),
+          odometer: 11500.0,
+          cost: 3200.0,
+          createdAt: DateTime.now(),
+        );
 
-      final addRes = await repo.addMaintenanceRecord(rec);
-      expect(addRes.isSuccess, true);
+        final addRes = await repo.addMaintenanceRecord(rec);
+        expect(addRes.isSuccess, true);
 
-      final history = (await repo.getServiceHistory(vehicleId: 'v1', userId: 'user_A')).dataOrNull!;
-      expect(history.length, 1);
-      expect(history.first.cost, 3200.0);
+        final history = (await repo.getServiceHistory(
+          vehicleId: 'v1',
+          userId: 'user_A',
+        )).dataOrNull!;
+        expect(history.length, 1);
+        expect(history.first.cost, 3200.0);
 
-      final updatedV = (await repo.getPrimaryVehicle(userId: 'user_A')).dataOrNull!;
-      expect(updatedV.odometerKm, 11500.0);
-      expect(updatedV.lastServiceOdometer, 11500.0);
-    });
+        final updatedV = (await repo.getPrimaryVehicle(
+          userId: 'user_A',
+        )).dataOrNull!;
+        expect(updatedV.odometerKm, 11500.0);
+        expect(updatedV.lastServiceOdometer, 11500.0);
+      },
+    );
 
-    test('4. Reminders engine flags expiring insurance, PUC, and due service', () async {
-      final now = DateTime.now();
-      final v = VehicleModel(
-        id: 'v_rem',
-        userId: 'user_A',
-        brand: 'BMW',
-        model: 'G310GS',
-        year: 2023,
-        registrationNumber: 'KA05MH1000',
-        odometerKm: 15000.0,
-        lastServiceOdometer: 9000.0,
-        serviceIntervalKm: 5000.0, // 9000 + 5000 = 14000 (15000 is due!)
-        insuranceExpiry: now.add(const Duration(days: 10)), // expiring soon
-        pucExpiry: now.subtract(const Duration(days: 2)), // expired
-      );
-      await repo.saveVehicle(v);
+    test(
+      '4. Reminders engine flags expiring insurance, PUC, and due service',
+      () async {
+        final now = DateTime.now();
+        final v = VehicleModel(
+          id: 'v_rem',
+          userId: 'user_A',
+          brand: 'BMW',
+          model: 'G310GS',
+          year: 2023,
+          registrationNumber: 'KA05MH1000',
+          odometerKm: 15000.0,
+          lastServiceOdometer: 9000.0,
+          serviceIntervalKm: 5000.0, // 9000 + 5000 = 14000 (15000 is due!)
+          insuranceExpiry: now.add(const Duration(days: 10)), // expiring soon
+          pucExpiry: now.subtract(const Duration(days: 2)), // expired
+        );
+        await repo.saveVehicle(v);
 
-      final reminders = (await repo.getReminders(userId: 'user_A')).dataOrNull!;
-      expect(reminders.length, 3);
+        final reminders = (await repo.getReminders(
+          userId: 'user_A',
+        )).dataOrNull!;
+        expect(reminders.length, 3);
 
-      final insRem = reminders.firstWhere((r) => r.category == 'insurance');
-      final pucRem = reminders.firstWhere((r) => r.category == 'puc');
-      final servRem = reminders.firstWhere((r) => r.category == 'service');
+        final insRem = reminders.firstWhere((r) => r.category == 'insurance');
+        final pucRem = reminders.firstWhere((r) => r.category == 'puc');
+        final servRem = reminders.firstWhere((r) => r.category == 'service');
 
-      expect(insRem.isOverdue, false);
-      expect(pucRem.isOverdue, true);
-      expect(servRem.title.contains('Service Due'), true);
-    });
+        expect(insRem.isOverdue, false);
+        expect(pucRem.isOverdue, true);
+        expect(servRem.title.contains('Service Due'), true);
+      },
+    );
   });
 }

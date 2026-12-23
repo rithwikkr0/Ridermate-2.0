@@ -5,7 +5,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
-import '../../../core/services/shared_preferences_storage_service.dart';
+import 'package:provider/provider.dart';
+import '../../safety/controllers/sos_controller.dart';
 import '../../safety/models/sos_event_model.dart';
 import '../../safety/repositories/emergency_repository.dart';
 
@@ -29,12 +30,16 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
 
   Future<void> _loadEvents() async {
     setState(() => _isLoading = true);
-    final userId = (await SharedPreferencesStorageService().getString('user_id')) ?? 'user_guest';
+    final sos = context.read<SosController>();
+    final userId = sos.currentUserId;
     final res = await _repository.getSosEvents(userId: userId);
-    if (mounted) {
+    final entries = await Future.wait(
+      (res.data ?? <SosEventModel>[]).map(sos.reconcile),
+    );
+    if (mounted && userId == sos.currentUserId) {
       setState(() {
         _isLoading = false;
-        _events = res.data ?? [];
+        _events = entries;
       });
     }
   }
@@ -45,15 +50,6 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
       backgroundColor: AppColors.surfaceContainerLowest,
       body: Stack(
         children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-0.7, -0.4),
-                radius: 1.2,
-                colors: [Color(0x0DFF6B00), Colors.transparent],
-              ),
-            ),
-          ),
           SafeArea(
             child: RefreshIndicator(
               onRefresh: _loadEvents,
@@ -73,10 +69,21 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
                       children: [
                         GestureDetector(
                           onTap: () => context.pop(),
-                          child: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.onSurface, size: 20),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: AppColors.onSurface,
+                            size: 20,
+                          ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        Text('Emergency & Safety History', style: AppTextStyles.headlineLg(color: AppColors.onSurface)),
+                        Expanded(
+                          child: Text(
+                            'Safety history',
+                            style: AppTextStyles.headlineMd(
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                        ),
                       ],
                     ).animate().fadeIn(),
                     const SizedBox(height: AppSpacing.lg),
@@ -84,7 +91,9 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
                       const Center(
                         child: Padding(
                           padding: EdgeInsets.all(32),
-                          child: CircularProgressIndicator(color: AppColors.circuitOrange),
+                          child: CircularProgressIndicator(
+                            color: AppColors.circuitOrange,
+                          ),
                         ),
                       )
                     else if (_events.isEmpty)
@@ -93,13 +102,22 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
                           padding: const EdgeInsets.all(AppSpacing.xl),
                           child: Column(
                             children: [
-                              const Icon(Icons.shield_outlined, size: 60, color: Colors.greenAccent),
+                              const Icon(
+                                Icons.shield_outlined,
+                                size: 60,
+                                color: Colors.greenAccent,
+                              ),
                               const SizedBox(height: AppSpacing.md),
-                              Text('No Emergency Events', style: AppTextStyles.headlineSm()),
+                              Text(
+                                'No Emergency Events',
+                                style: AppTextStyles.headlineSm(),
+                              ),
                               const SizedBox(height: 8),
                               Text(
-                                'You have no recorded SOS alerts or emergency triggers. Stay safe on the road!',
-                                style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                                'No SOS events recorded.',
+                                style: AppTextStyles.bodyMd(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ],
@@ -107,10 +125,19 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
                         ),
                       )
                     else
-                      ..._events.map((event) => Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                            child: _buildEventCard(event),
-                          )).toList().animate().fadeIn(duration: 300.ms).slideY(begin: 0.05),
+                      ..._events
+                          .map(
+                            (event) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.md,
+                              ),
+                              child: _buildEventCard(event),
+                            ),
+                          )
+                          .toList()
+                          .animate()
+                          .fadeIn(duration: 300.ms)
+                          .slideY(begin: 0.05),
                   ],
                 ),
               ),
@@ -129,7 +156,7 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
     switch (event.status) {
       case SosStatus.completed:
         statusColor = Colors.greenAccent;
-        statusText = 'SOS RESOLVED — SAFE';
+        statusText = 'Marked safe';
         iconData = Icons.check_circle_outline;
         break;
       case SosStatus.cancelled:
@@ -141,18 +168,25 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
       case SosStatus.initiated:
       case SosStatus.countdown:
         statusColor = const Color(0xFFFF3333);
-        statusText = 'ACTIVE EMERGENCY';
+        statusText =
+            event.contactAttempts.firstOrNull?.startsWith('Simulation') == true
+            ? 'Test completed'
+            : 'Resolution unknown';
         iconData = Icons.warning_amber_rounded;
         break;
       case SosStatus.failed:
         statusColor = Colors.redAccent;
-        statusText = 'SOS ACTION FAILED';
+        statusText =
+            event.contactAttempts.firstOrNull?.startsWith('Interrupted') == true
+            ? 'SOS interrupted'
+            : 'SOS action failed';
         iconData = Icons.error_outline;
         break;
     }
 
     final localTime = event.startedAt.toLocal();
-    final dateStr = '${localTime.day}/${localTime.month}/${localTime.year} at ${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}';
+    final dateStr =
+        '${localTime.day}/${localTime.month}/${localTime.year} at ${localTime.hour.toString().padLeft(2, '0')}:${localTime.minute.toString().padLeft(2, '0')}';
 
     return GlassCard(
       child: Padding(
@@ -160,24 +194,36 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
               children: [
-                Row(
-                  children: [
-                    Icon(iconData, color: statusColor, size: 22),
-                    const SizedBox(width: 8),
-                    Text(statusText, style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 13)),
-                  ],
+                Icon(iconData, color: statusColor, size: 22),
+                Text(
+                  statusText,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
-                Text(dateStr, style: AppTextStyles.bodyXs(color: AppColors.onSurfaceVariant)),
+                Text(
+                  dateStr,
+                  style: AppTextStyles.bodyXs(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
             const Divider(color: AppColors.glassBorder, height: 20),
             if (event.latitude != null && event.longitude != null) ...[
               Row(
                 children: [
-                  const Icon(Icons.location_on, color: AppColors.circuitOrange, size: 16),
+                  const Icon(
+                    Icons.location_on,
+                    color: AppColors.circuitOrange,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'GPS: ${event.latitude!.toStringAsFixed(4)}, ${event.longitude!.toStringAsFixed(4)} (±${event.accuracy?.toStringAsFixed(0) ?? '?'}m)',
@@ -190,21 +236,40 @@ class _SafetyHistoryScreenState extends State<SafetyHistoryScreen> {
             if (event.rideId != null) ...[
               Row(
                 children: [
-                  const Icon(Icons.two_wheeler, color: AppColors.circuitOrange, size: 16),
+                  const Icon(
+                    Icons.two_wheeler,
+                    color: AppColors.circuitOrange,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
-                  Text('Associated Ride ID: ${event.rideId}', style: AppTextStyles.bodyXs(color: AppColors.onSurfaceVariant)),
+                  Text(
+                    'Associated Ride ID: ${event.rideId}',
+                    style: AppTextStyles.bodyXs(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
             ],
             if (event.contactAttempts.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('Contact actions', style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+              Text(
+                'Contact actions',
+                style: AppTextStyles.labelCapsSm(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
               const SizedBox(height: 4),
-              ...event.contactAttempts.map((attempt) => Padding(
-                    padding: const EdgeInsets.only(left: 8, top: 2),
-                    child: Text('• $attempt', style: AppTextStyles.bodyXs(color: AppColors.onSurface)),
-                  )),
+              ...event.contactAttempts.map(
+                (attempt) => Padding(
+                  padding: const EdgeInsets.only(left: 8, top: 2),
+                  child: Text(
+                    '• $attempt',
+                    style: AppTextStyles.bodyXs(color: AppColors.onSurface),
+                  ),
+                ),
+              ),
             ],
           ],
         ),

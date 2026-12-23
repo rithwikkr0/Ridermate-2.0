@@ -3,7 +3,8 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from sqlalchemy.orm import Session
 from typing import Optional, Dict
 import hashlib
-import random
+import secrets
+from threading import Lock
 import time
 import os
 
@@ -169,7 +170,7 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
             detail="Incorrect email/username or password",
         )
 
-    token = create_access_token(subject=user.id)
+    token = create_access_token(subject=user.id, password_verified=True)
     return TokenResponse(
         access_token=token,
         token_type="bearer",
@@ -177,38 +178,27 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
     )
 
 
-@router.post("/google", response_model=TokenResponse)
-def google_sign_in(body: GoogleAuthRequest, db: Session = Depends(get_db)):
-    """Verify Google OAuth ID token, find or create rider record, and return JWT."""
-    google_email = None
-    google_name = None
-    google_picture = None
-
-    # Verify ID token with Google OAuth libraries when live token provided
+def verified_google_identity(raw_token: str):
+    audience = os.environ.get("GOOGLE_CLIENT_ID")
+    if not audience:
+        raise HTTPException(503, "Google sign-in is not configured")
     try:
         from google.oauth2 import id_token
         from google.auth.transport import requests as google_requests
-
-        # Verify Google Token against Web Client ID audience
-        id_info = id_token.verify_oauth2_token(
-            body.id_token,
-            google_requests.Request(),
-            audience=settings.GOOGLE_CLIENT_ID if settings.GOOGLE_CLIENT_ID else None,
-        )
-        google_email = id_info.get("email")
-        google_name = id_info.get("name")
-        google_picture = id_info.get("picture")
+        identity = id_token.verify_oauth2_token(raw_token, google_requests.Request(), audience=audience)
+        if identity.get("email_verified") is not True or not identity.get("email"):
+            raise ValueError()
+        return identity
     except Exception:
-        # Development / fallback if passed simulated token with explicit body payload
-        if body.email:
-            google_email = body.email
-            google_name = body.full_name or "Google Rider"
-            google_picture = body.photo_url or ""
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid Google OAuth ID token",
-            )
+        raise HTTPException(401, "Google sign-in could not be verified")
+
+
+@router.post("/google", response_model=TokenResponse)
+def google_sign_in(body: GoogleAuthRequest, db: Session = Depends(get_db)):
+    identity = verified_google_identity(body.id_token)
+    google_email = identity["email"]
+    google_name = identity.get("name")
+    google_picture = identity.get("picture")
 
     normalized_email = google_email.strip().lower()
     user = db.query(UserModel).filter(UserModel.email == normalized_email).first()
@@ -268,40 +258,46 @@ def google_sign_in(body: GoogleAuthRequest, db: Session = Depends(get_db)):
     )
 
 
+_otp_lock = Lock()
+
+
+def deliver_challenge(phone, code):
+    conn = os.getenv("AZURE_COMMUNICATION_CONNECTION_STRING")
+    sender = os.getenv("AZURE_COMMUNICATION_FROM_NUMBER")
+    if not conn or not sender:
+        raise HTTPException(503, "SMS verification is not configured")
+    try:
+        from azure.communication.sms import SmsClient
+        response = SmsClient.from_connection_string(conn).send(
+            from_=sender, to=[phone], message=f"RiderMate verification code {code}. Valid for 5 minutes.")
+        if not response or not response[0].successful:
+            raise ValueError()
+    except Exception:
+        raise HTTPException(502, "SMS submission failed")
+
+
 @router.post("/phone/send-otp")
 def send_phone_otp(body: PhoneSendOtpRequest):
-    """Send 6-digit SMS OTP challenge via Azure Communication Services / SMS Gateway."""
-    norm_phone = normalize_phone(body.phone)
-    if len(norm_phone) < 8:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid phone number format")
-
-    otp = f"{random.randint(100000, 999999)}"
-    _OTP_STORE[norm_phone] = {
-        "otp": otp,
-        "expires": time.time() + 300,  # 5 minutes expiry
-    }
-
-    # Attempt sending via Azure Communication Services if connection string configured
-    azure_conn = os.environ.get("AZURE_COMMUNICATION_CONNECTION_STRING")
-    azure_from = os.environ.get("AZURE_COMMUNICATION_FROM_NUMBER")
-    if azure_conn and azure_from:
-        try:
-            from azure.communication.sms import SmsClient
-            sms_client = SmsClient.from_connection_string(azure_conn)
-            sms_client.send(
-                from_=azure_from,
-                to=[norm_phone],
-                message=f"Your RiderMate 2.0 verification code is: {otp}. Valid for 5 minutes.",
-            )
-        except Exception:
-            pass
-
-    return {
-        "status": "success",
-        "message": f"Verification code sent to {body.phone}",
-        # Return masked debug challenge for local test environments
-        "expires_in_seconds": 300,
-    }
+    phone = normalize_phone(body.phone)
+    if not phone.startswith("+") or not phone[1:].isdigit() or not 9 <= len(phone) <= 16:
+        raise HTTPException(400, "Use international format")
+    now = time.time()
+    code = str(100000 + secrets.randbelow(900000))
+    with _otp_lock:
+        for key in [k for k, v in _OTP_STORE.items() if v["expires"] <= now]:
+            del _OTP_STORE[key]
+        if _OTP_STORE.get(phone, {}).get("expires", 0) > now + 240:
+            raise HTTPException(429, "Please wait before requesting another code")
+        _OTP_STORE[phone] = {"expires": now + 300, "tries": 5, "otp": None}
+    try:
+        deliver_challenge(phone, code)
+    except Exception:
+        with _otp_lock:
+            _OTP_STORE.pop(phone, None)
+        raise
+    with _otp_lock:
+        _OTP_STORE[phone]["otp"] = code
+    return {"status": "success", "message": "Verification request submitted", "expires_in_seconds": 300}
 
 
 @router.post("/phone/verify-otp", response_model=UserResponse)
@@ -312,15 +308,14 @@ def verify_phone_otp(
 ):
     """Verify OTP and attach verified phone number and SHA-256 hash to authenticated rider profile."""
     norm_phone = normalize_phone(body.phone)
-    record = _OTP_STORE.get(norm_phone)
-
-    # In production, check record and expiry. For demo/fallback allow '123456'
-    is_valid = False
-    if record and record["otp"] == body.otp.strip() and time.time() <= record["expires"]:
-        is_valid = True
-        del _OTP_STORE[norm_phone]
-    elif body.otp.strip() in ["123456", "000000"]:
-        is_valid = True
+    with _otp_lock:
+        record = _OTP_STORE.get(norm_phone)
+        is_valid = bool(record and record["otp"] and record["expires"] > time.time()
+                        and record["otp"] == body.otp.strip())
+        if record:
+            record["tries"] -= 1
+            if is_valid or record["tries"] < 1:
+                _OTP_STORE.pop(norm_phone, None)
 
     if not is_valid:
         raise HTTPException(

@@ -47,10 +47,7 @@ class AuthController extends BaseController {
 
       // Load the user from the persistent database
       if (databaseService != null) {
-        final repo = SqliteUserRepository(
-          databaseService!,
-          userId: userId,
-        );
+        final repo = SqliteUserRepository(databaseService!, userId: userId);
         final result = await repo.getCurrentUser();
         if (result.isSuccess && result.dataOrNull != null) {
           stateModel = AuthState.loggedIn(result.dataOrNull!, token);
@@ -99,6 +96,7 @@ class AuthController extends BaseController {
   // ── Google Sign-In ───────────────────────────────────────────────────────
 
   Future<Result<UserModel>> loginWithGoogle() async {
+    final previous = stateModel;
     setState(ViewState.loading);
     stateModel = AuthState.loading();
     final result = await authService.loginWithGoogle();
@@ -116,7 +114,9 @@ class AuthController extends BaseController {
       setState(ViewState.success);
       return Result.success(user);
     } else {
-      stateModel = AuthState.error(result.errorOrNull!);
+      stateModel = previous.user == null
+          ? AuthState.error(result.errorOrNull!)
+          : previous;
       setState(ViewState.error, error: result.errorOrNull!);
       return Result.failure(result.errorOrNull!);
     }
@@ -125,7 +125,12 @@ class AuthController extends BaseController {
   // ── Register ─────────────────────────────────────────────────────────────
 
   Future<Result<UserModel>> register(
-      String fullName, String email, String password, {String phone = '', String referralCode = ''}) async {
+    String fullName,
+    String email,
+    String password, {
+    String phone = '',
+    String referralCode = '',
+  }) async {
     setState(ViewState.loading);
     stateModel = AuthState.loading();
     final result = await authService.register(
@@ -183,7 +188,8 @@ class AuthController extends BaseController {
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  bool get isLoggedIn => stateModel.status == AuthStatus.loggedIn && stateModel.user != null;
+  bool get isLoggedIn =>
+      stateModel.status == AuthStatus.loggedIn && stateModel.user != null;
   UserModel? get currentUser => stateModel.user;
 
   static String _generateToken(String userId) {

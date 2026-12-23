@@ -19,7 +19,8 @@ class AddBikeOnboardingScreen extends StatefulWidget {
   const AddBikeOnboardingScreen({super.key});
 
   @override
-  State<AddBikeOnboardingScreen> createState() => _AddBikeOnboardingScreenState();
+  State<AddBikeOnboardingScreen> createState() =>
+      _AddBikeOnboardingScreenState();
 }
 
 class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
@@ -31,16 +32,6 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
   String _selectedFuel = 'Petrol';
   bool _isSubmitting = false;
   bool _isLookingUp = false;
-
-  void _autoFillSampleBike() {
-    setState(() {
-      _regController.text = 'KA04EL274';
-      _brandController.text = 'Royal Enfield';
-      _modelController.text = 'Classic 350';
-      _yearController.text = '2024';
-      _detectedCc = 349;
-    });
-  }
 
   @override
   void dispose() {
@@ -55,7 +46,9 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
     final cleanReg = _regController.text.trim().toUpperCase();
     if (cleanReg.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a registration plate number.')),
+        const SnackBar(
+          content: Text('Please enter a registration plate number.'),
+        ),
       );
       return;
     }
@@ -75,13 +68,19 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Fetched: ${data.makerModel} (${data.engineCc} cc) • ${data.source}'),
+            content: Text(
+              'Fetched: ${data.makerModel} (${data.engineCc} cc) • ${data.source}',
+            ),
             backgroundColor: Colors.green.shade800,
           ),
         );
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Registration lookup unavailable. Enter vehicle details manually.')),
+          const SnackBar(
+            content: Text(
+              'Registration lookup unavailable. Enter vehicle details manually.',
+            ),
+          ),
         );
       }
     } finally {
@@ -97,7 +96,9 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
 
     if (brand.isEmpty || model.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter bike brand and model, or tap Skip')),
+        const SnackBar(
+          content: Text('Please enter bike brand and model, or tap Skip'),
+        ),
       );
       return;
     }
@@ -111,8 +112,11 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
 
       int finalCc = _detectedCc;
       final matchingSpec = VehicleIntelligenceService.catalogue.firstWhere(
-        (s) => s.brand.toLowerCase() == brand.toLowerCase() && s.model.toLowerCase() == model.toLowerCase(),
-        orElse: () => MotorcycleSpec(brand: brand, model: model, engineCc: _detectedCc),
+        (s) =>
+            s.brand.toLowerCase() == brand.toLowerCase() &&
+            s.model.toLowerCase() == model.toLowerCase(),
+        orElse: () =>
+            MotorcycleSpec(brand: brand, model: model, engineCc: _detectedCc),
       );
       finalCc = matchingSpec.engineCc;
 
@@ -177,42 +181,43 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.circuitOrange.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.circuitOrange.withValues(alpha: 0.4), width: 1.5),
+                        border: Border.all(
+                          color: AppColors.circuitOrange.withValues(alpha: 0.4),
+                          width: 1.5,
+                        ),
                       ),
-                      child: const Icon(Icons.two_wheeler_rounded, size: 40, color: AppColors.circuitOrange),
+                      child: const Icon(
+                        Icons.two_wheeler_rounded,
+                        size: 40,
+                        color: AppColors.circuitOrange,
+                      ),
                     ),
-                  ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
+                  ).animate().scale(
+                    duration: 400.ms,
+                    curve: Curves.easeOutBack,
+                  ),
                   const SizedBox(height: AppSpacing.md),
 
                   Center(
                     child: Text(
                       'ADD YOUR MOTORCYCLE',
-                      style: AppTextStyles.headlineMd(color: AppColors.onSurface).copyWith(letterSpacing: 1.1),
+                      style: AppTextStyles.headlineMd(
+                        color: AppColors.onSurface,
+                      ).copyWith(letterSpacing: 1.1),
                       textAlign: TextAlign.center,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Center(
                     child: Text(
-                      'Auto-fetch vehicle details from RTO or pick a model below.',
-                      style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                      'Enter the details of your vehicle or choose a model.',
+                      style: AppTextStyles.bodyMd(
+                        color: AppColors.onSurfaceVariant,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Center(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.circuitOrange,
-                        side: const BorderSide(color: AppColors.circuitOrange, width: 1.2),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      ),
-                      icon: const Icon(Icons.bolt, size: 16),
-                      label: const Text('AUTO-FILL DEMO BIKE (KA04EL274)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                      onPressed: _autoFillSampleBike,
-                    ),
-                  ),
+
                   const SizedBox(height: AppSpacing.lg),
 
                   // Form Glass Card
@@ -223,7 +228,12 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Reg Number with Lookup Button
-                          Text('REGISTRATION NUMBER', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                          Text(
+                            'REGISTRATION NUMBER',
+                            style: AppTextStyles.labelCaps(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           Row(
                             children: [
@@ -240,22 +250,38 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.circuitOrange,
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                 ),
-                                onPressed: _isLookingUp ? null : _handleLookupReg,
+                                onPressed: _isLookingUp
+                                    ? null
+                                    : _handleLookupReg,
                                 child: _isLookingUp
                                     ? const SizedBox(
                                         width: 18,
                                         height: 18,
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
                                       )
                                     : const Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(Icons.search, size: 16),
                                           SizedBox(width: 4),
-                                          Text('FETCH', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                          Text(
+                                            'FETCH',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 12,
+                                            ),
+                                          ),
                                         ],
                                       ),
                               ),
@@ -264,71 +290,126 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                           const SizedBox(height: AppSpacing.md),
 
                           // Popular Brand Selector Chips
-                          Text('QUICK SELECT BRAND', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                          Text(
+                            'QUICK SELECT BRAND',
+                            style: AppTextStyles.labelCaps(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
-                              children: VehicleIntelligenceService.popularBrands.map((brandName) {
-                                final isSelected = _brandController.text.toLowerCase() == brandName.toLowerCase();
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: 6),
-                                  child: FilterChip(
-                                    selected: isSelected,
-                                    label: Text(brandName, style: TextStyle(fontSize: 12, color: isSelected ? Colors.white : Colors.white70)),
-                                    backgroundColor: Colors.white10,
-                                    selectedColor: AppColors.circuitOrange,
-                                    checkmarkColor: Colors.white,
-                                    onSelected: (selected) {
-                                      setState(() {
-                                        _brandController.text = brandName;
-                                        final models = VehicleIntelligenceService.getModelsForBrand(brandName);
-                                        if (models.isNotEmpty) {
-                                          _modelController.text = models.first.model;
-                                          _detectedCc = models.first.engineCc;
-                                          _selectedFuel = models.first.fuelType;
-                                        }
-                                      });
-                                    },
-                                  ),
-                                );
-                              }).toList(),
+                              children: VehicleIntelligenceService.popularBrands
+                                  .map((brandName) {
+                                    final isSelected =
+                                        _brandController.text.toLowerCase() ==
+                                        brandName.toLowerCase();
+                                    return Padding(
+                                      padding: const EdgeInsets.only(right: 6),
+                                      child: FilterChip(
+                                        selected: isSelected,
+                                        label: Text(
+                                          brandName,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: isSelected
+                                                ? Colors.white
+                                                : Colors.white70,
+                                          ),
+                                        ),
+                                        backgroundColor: Colors.white10,
+                                        selectedColor: AppColors.circuitOrange,
+                                        checkmarkColor: Colors.white,
+                                        onSelected: (selected) {
+                                          setState(() {
+                                            _brandController.text = brandName;
+                                            final models =
+                                                VehicleIntelligenceService.getModelsForBrand(
+                                                  brandName,
+                                                );
+                                            if (models.isNotEmpty) {
+                                              _modelController.text =
+                                                  models.first.model;
+                                              _detectedCc =
+                                                  models.first.engineCc;
+                                              _selectedFuel =
+                                                  models.first.fuelType;
+                                            }
+                                          });
+                                        },
+                                      ),
+                                    );
+                                  })
+                                  .toList(),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.sm),
 
                           // Matching Models Chips
                           if (_brandController.text.isNotEmpty) ...[
-                            Text('SELECT MODEL', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                            Text(
+                              'SELECT MODEL',
+                              style: AppTextStyles.labelCaps(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
                             const SizedBox(height: AppSpacing.xs),
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
-                                children: VehicleIntelligenceService.getModelsForBrand(_brandController.text).map((spec) {
-                                  final isSelected = _modelController.text.toLowerCase() == spec.model.toLowerCase();
-                                  return Padding(
-                                    padding: const EdgeInsets.only(right: 6),
-                                    child: ActionChip(
-                                      backgroundColor: isSelected ? AppColors.circuitOrange.withValues(alpha: 0.3) : Colors.white10,
-                                      side: BorderSide(color: isSelected ? AppColors.circuitOrange : Colors.white24),
-                                      label: Text('${spec.model} (${spec.engineCc} cc)',
-                                          style: TextStyle(fontSize: 11, color: isSelected ? AppColors.circuitOrange : Colors.white)),
-                                      onPressed: () {
-                                        setState(() {
-                                          _modelController.text = spec.model;
-                                          _detectedCc = spec.engineCc;
-                                          _selectedFuel = spec.fuelType;
-                                        });
-                                      },
-                                    ),
-                                  );
-                                }).toList(),
+                                children:
+                                    VehicleIntelligenceService.getModelsForBrand(
+                                      _brandController.text,
+                                    ).map((spec) {
+                                      final isSelected =
+                                          _modelController.text.toLowerCase() ==
+                                          spec.model.toLowerCase();
+                                      return Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 6,
+                                        ),
+                                        child: ActionChip(
+                                          backgroundColor: isSelected
+                                              ? AppColors.circuitOrange
+                                                    .withValues(alpha: 0.3)
+                                              : Colors.white10,
+                                          side: BorderSide(
+                                            color: isSelected
+                                                ? AppColors.circuitOrange
+                                                : Colors.white24,
+                                          ),
+                                          label: Text(
+                                            '${spec.model} (${spec.engineCc} cc)',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: isSelected
+                                                  ? AppColors.circuitOrange
+                                                  : Colors.white,
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            setState(() {
+                                              _modelController.text =
+                                                  spec.model;
+                                              _detectedCc = spec.engineCc;
+                                              _selectedFuel = spec.fuelType;
+                                            });
+                                          },
+                                        ),
+                                      );
+                                    }).toList(),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.md),
                           ],
 
-                          Text('BRAND / MAKE', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                          Text(
+                            'BRAND / MAKE',
+                            style: AppTextStyles.labelCaps(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           RmTextField(
                             controller: _brandController,
@@ -338,7 +419,12 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                           ),
                           const SizedBox(height: AppSpacing.md),
 
-                          Text('MODEL NAME', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                          Text(
+                            'MODEL NAME',
+                            style: AppTextStyles.labelCaps(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           RmTextField(
                             controller: _modelController,
@@ -354,7 +440,12 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('YEAR', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                                    Text(
+                                      'YEAR',
+                                      style: AppTextStyles.labelCaps(
+                                        color: AppColors.onSurfaceVariant,
+                                      ),
+                                    ),
                                     const SizedBox(height: AppSpacing.xs),
                                     RmTextField(
                                       controller: _yearController,
@@ -371,15 +462,26 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('ENGINE CC', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                                    Text(
+                                      'ENGINE CC',
+                                      style: AppTextStyles.labelCaps(
+                                        color: AppColors.onSurfaceVariant,
+                                      ),
+                                    ),
                                     const SizedBox(height: AppSpacing.xs),
                                     Container(
                                       height: 52,
-                                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.05),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.05,
+                                        ),
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: Colors.white12),
+                                        border: Border.all(
+                                          color: Colors.white12,
+                                        ),
                                       ),
                                       alignment: Alignment.centerLeft,
                                       child: Text(
@@ -399,7 +501,9 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                           const SizedBox(height: AppSpacing.xl),
 
                           PrimaryButton(
-                            text: _isSubmitting ? 'SAVING VEHICLE...' : 'SAVE & ENTER COCKPIT',
+                            text: _isSubmitting
+                                ? 'SAVING VEHICLE...'
+                                : 'SAVE & ENTER COCKPIT',
                             onPressed: _isSubmitting ? null : _handleSaveBike,
                             isFullWidth: true,
                           ),
@@ -410,7 +514,9 @@ class _AddBikeOnboardingScreenState extends State<AddBikeOnboardingScreen> {
                               onPressed: _handleSkip,
                               child: Text(
                                 'Skip for now — you can add this anytime from Garage',
-                                style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                                style: AppTextStyles.bodySm(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
                                 textAlign: TextAlign.center,
                               ),
                             ),

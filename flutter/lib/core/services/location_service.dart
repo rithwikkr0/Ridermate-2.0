@@ -47,7 +47,8 @@ class MockLocationService implements LocationService {
 /// Real device location source. Uses the hardware GPS sensor on Android via Geolocator.
 /// Never invents fake coordinates: returns typed errors when location or permissions are unavailable.
 class DeviceLocationService implements LocationService {
-  const DeviceLocationService();
+  final bool prompt;
+  const DeviceLocationService({this.prompt=true});
 
   /// Checks if location service (GPS) is enabled on the device.
   Future<bool> isGpsEnabled() async {
@@ -76,7 +77,7 @@ class DeviceLocationService implements LocationService {
 
     var permission = await checkPermissionStatus();
     if (permission == LocationPermission.denied) {
-      permission = await requestPermission();
+      if(prompt) permission = await requestPermission();
     }
 
     if (permission == LocationPermission.denied) {

@@ -93,7 +93,20 @@ class RideController extends BaseController {
   /// Updates the authenticated user ID used for notifications.
   /// Call from AuthController.onUserChanged via main.dart.
   void setUserId(String userId) {
-    _currentUserId = userId.isNotEmpty ? userId : 'user_guest';
+    final next = userId.isNotEmpty ? userId : 'user_guest';
+    if (next == _currentUserId) return;
+    _locationSub?.cancel();
+    _clockTimer?.cancel();
+    _points.clear();
+    _startedAt = null;
+    _lastPoint = null;
+    _distanceKm = 0;
+    _maxSpeedKmh = 0;
+    _rideState = RideState.idle;
+    selectedRide = null;
+    rides.clear();
+    _currentUserId = next;
+    unawaited(loadHistory());
   }
 
   // ── Selected ride (for summary screen) ─────────────────────────────────
@@ -117,8 +130,7 @@ class RideController extends BaseController {
 
   double get distanceKm => _distanceKm;
 
-  double get currentSpeedKmh =>
-      _points.isEmpty ? 0.0 : _points.last.speedKmh;
+  double get currentSpeedKmh => _points.isEmpty ? 0.0 : _points.last.speedKmh;
 
   double get averageSpeedKmh {
     if (_points.isEmpty || duration.inSeconds == 0) return 0.0;
@@ -139,10 +151,14 @@ class RideController extends BaseController {
 
   String get gpsSignalLabel {
     switch (gpsSignalStatus) {
-      case GpsSignalStatus.good:     return 'GOOD';
-      case GpsSignalStatus.fair:     return 'FAIR';
-      case GpsSignalStatus.poor:     return 'POOR';
-      case GpsSignalStatus.noSignal: return 'NO SIGNAL';
+      case GpsSignalStatus.good:
+        return 'GOOD';
+      case GpsSignalStatus.fair:
+        return 'FAIR';
+      case GpsSignalStatus.poor:
+        return 'POOR';
+      case GpsSignalStatus.noSignal:
+        return 'NO SIGNAL';
     }
   }
 
@@ -150,11 +166,13 @@ class RideController extends BaseController {
 
   // ── History & Active Ride Recovery ──────────────────────────────────────
   Future<void> loadHistory() async {
+    final owner = _currentUserId;
     final result = await repository.getAll();
+    if (owner != _currentUserId) return;
     if (result.isSuccess && !_isDisposed) {
       rides
         ..clear()
-        ..addAll(result.dataOrNull!);
+        ..addAll(result.dataOrNull!.where((r) => r.userId == owner));
       notifyListeners();
     }
     if (!_isDisposed) await restoreActiveRideIfAny();
@@ -168,7 +186,13 @@ class RideController extends BaseController {
     String origin = '',
     String destination = '',
   }) async {
-    if (isTracking || _rideState == RideState.stopping) return;
+    if (isTracking ||
+        _rideState == RideState.stopping ||
+        _rideState == RideState.starting ||
+        _rideState == RideState.preparing) {
+      return;
+    }
+    final owner = _currentUserId;
 
     _rideMode = mode;
     _origin = origin;
@@ -182,6 +206,11 @@ class RideController extends BaseController {
     _transition(RideState.starting);
     final firstResult = await locationService.getCurrentLocation();
 
+    if (_isDisposed ||
+        owner != _currentUserId ||
+        _rideState != RideState.starting) {
+      return;
+    }
     if (firstResult.isFailure) {
       _fail('GPS unavailable: ${firstResult.errorOrNull!.message}');
       return;
@@ -206,7 +235,8 @@ class RideController extends BaseController {
 
     NotificationService.instance.notifyRideEvent(
       title: 'Ride Started',
-      body: '${_rideMode == 'group' ? 'Group' : 'Solo'} ride recording initiated.',
+      body:
+          '${_rideMode == 'group' ? 'Group' : 'Solo'} ride recording initiated.',
       rideId: 'ride-${_startedAt!.millisecondsSinceEpoch}',
       isCompleted: false,
       userId: _currentUserId,
@@ -239,7 +269,8 @@ class RideController extends BaseController {
       final rideId = 'ride-${_startedAt?.millisecondsSinceEpoch ?? 0}';
       NotificationService.instance.notifySafetyWarning(
         title: '⚠️ Overspeed Warning',
-        body: 'Speed ${point.speed.toStringAsFixed(0)} km/h exceeds safe urban limit.',
+        body:
+            'Speed ${point.speed.toStringAsFixed(0)} km/h exceeds safe urban limit.',
         rideId: rideId,
         userId: _currentUserId,
         cooldown: const Duration(seconds: 30),
@@ -289,12 +320,16 @@ class RideController extends BaseController {
   }
 
   // ── GPS point validation ───────────────────────────────────────────────
-  bool _isValidPoint(RidePointModel point, {required RidePointModel? previous}) {
+  bool _isValidPoint(
+    RidePointModel point, {
+    required RidePointModel? previous,
+  }) {
     // 1. Basic coordinate bounds
     if (!point.isValid) return false;
 
     // 2. Accuracy threshold (0.0 means not reported — allow through)
-    if (point.accuracy > _GpsFilter.maxAccuracyMeters && point.accuracy != 0.0) {
+    if (point.accuracy > _GpsFilter.maxAccuracyMeters &&
+        point.accuracy != 0.0) {
       return false;
     }
 
@@ -414,7 +449,8 @@ class RideController extends BaseController {
 
     NotificationService.instance.notifyRideEvent(
       title: 'Active Ride Recovered',
-      body: 'Resumed tracking ongoing ride (${_distanceKm.toStringAsFixed(1)} km).',
+      body:
+          'Resumed tracking ongoing ride (${_distanceKm.toStringAsFixed(1)} km).',
       rideId: 'ride-${_startedAt!.millisecondsSinceEpoch}',
       isCompleted: false,
       userId: _currentUserId,
@@ -427,6 +463,8 @@ class RideController extends BaseController {
   // ── Stop ───────────────────────────────────────────────────────────────
   Future<void> stopRide() async {
     if (!isTracking) return;
+    final finalDuration = duration;
+    final owner = _currentUserId;
     _transition(RideState.stopping);
 
     await _locationSub?.cancel();
@@ -435,7 +473,7 @@ class RideController extends BaseController {
     _clockTimer = null;
 
     final endTime = DateTime.now();
-    final finalDuration = duration;
+    if (_isDisposed || owner != _currentUserId) return;
     final avgSpeed = finalDuration.inSeconds == 0
         ? 0.0
         : _distanceKm / (finalDuration.inSeconds / 3600.0);
@@ -467,6 +505,7 @@ class RideController extends BaseController {
     );
 
     final result = await repository.save(ride);
+    if (_isDisposed || owner != _currentUserId) return;
     if (result.isFailure) {
       _fail('Failed to save ride: ${result.errorOrNull!.message}');
       return;
@@ -474,6 +513,7 @@ class RideController extends BaseController {
 
     await _draftWrite;
     final cleared = await repository.clearActiveDraft(ride.userId);
+    if (_isDisposed || owner != _currentUserId) return;
     if (cleared.isFailure) {
       _fail('Ride was saved, but its recovery draft could not be cleared.');
       return;
@@ -485,7 +525,8 @@ class RideController extends BaseController {
 
     NotificationService.instance.notifyRideEvent(
       title: 'Ride Completed',
-      body: 'Your ride (${ride.distanceKm.toStringAsFixed(1)} km, ${ride.duration.inMinutes} min) is ready.',
+      body:
+          'Your ride (${ride.distanceKm.toStringAsFixed(1)} km, ${ride.duration.inMinutes} min) is ready.',
       rideId: ride.id,
       isCompleted: true,
       userId: _currentUserId,

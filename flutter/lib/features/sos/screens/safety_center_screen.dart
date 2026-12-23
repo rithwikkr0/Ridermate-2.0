@@ -8,7 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/router/app_router.dart';
 import '../../safety/controllers/sos_controller.dart';
-import '../../safety/widgets/sos_button.dart';
+import '../../home/screens/dashboard_screen.dart';
 import '../../safety/services/emergency_call_service.dart';
 import 'add_emergency_contact_screen.dart';
 
@@ -101,14 +101,14 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '⚠ Emergency Contact Missing',
+                                  'Add a contact',
                                   style: AppTextStyles.headlineSm(
                                     color: Colors.amber,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Add a contact so RiderMate can send your GPS during SOS.',
+                                  'Select a trusted person for alerts.',
                                   style: AppTextStyles.bodyXs(
                                     color: AppColors.onSurface,
                                   ),
@@ -148,8 +148,7 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> {
                       ),
                     ).animate().fadeIn().slideY(begin: -0.1),
 
-                  // SOS Button Widget
-                  SosButton(onPressed: () => context.push('/sos/countdown')),
+                  const DashboardSos(),
                   const SizedBox(height: AppSpacing.xl),
 
                   // Safety Controls

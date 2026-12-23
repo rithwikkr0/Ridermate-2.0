@@ -35,8 +35,9 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
       memoryCtrl.resetDraft();
     }
     _captionController = TextEditingController(text: memoryCtrl.draftCaption);
-    _locationNameController =
-        TextEditingController(text: memoryCtrl.draftLocationName ?? '');
+    _locationNameController = TextEditingController(
+      text: memoryCtrl.draftLocationName ?? '',
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<RideController>().loadHistory();
     });
@@ -86,7 +87,10 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.arrow_back, color: AppColors.onSurface),
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          color: AppColors.onSurface,
+                        ),
                         onPressed: () {
                           if (context.canPop()) {
                             context.pop();
@@ -97,8 +101,12 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
-                        memoryCtrl.draftId == null ? 'Create Memory' : 'Edit Memory',
-                        style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+                        memoryCtrl.draftId == null
+                            ? 'Create Memory'
+                            : 'Edit Memory',
+                        style: AppTextStyles.headlineMd(
+                          color: AppColors.onSurface,
+                        ),
                       ),
                     ],
                   ).animate().fadeIn(),
@@ -108,7 +116,9 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                   // ── PHOTO SECTION ─────────────────────────────────────
                   Text(
                     'PHOTO',
-                    style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.labelCaps(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
 
@@ -126,11 +136,15 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                             const SizedBox(height: 12),
                             Text(
                               'Add a photo to your memory',
-                              style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                              style: AppTextStyles.bodyMd(
+                                color: AppColors.onSurfaceVariant,
+                              ),
                             ),
                             const SizedBox(height: 16),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 12,
+                              runSpacing: 8,
                               children: [
                                 ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
@@ -142,18 +156,24 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                   ),
                                   icon: const Icon(Icons.camera_alt, size: 18),
                                   label: const Text('Take Photo'),
-                                  onPressed: () => memoryCtrl.captureFromCamera(),
+                                  onPressed: () =>
+                                      memoryCtrl.captureFromCamera(),
                                 ),
-                                const SizedBox(width: 12),
+
                                 OutlinedButton.icon(
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.onSurface,
-                                    side: BorderSide(color: AppColors.glassBorder),
+                                    side: BorderSide(
+                                      color: AppColors.glassBorder,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                   ),
-                                  icon: const Icon(Icons.photo_library, size: 18),
+                                  icon: const Icon(
+                                    Icons.photo_library,
+                                    size: 18,
+                                  ),
                                   label: const Text('Gallery'),
                                   onPressed: () => memoryCtrl.pickFromGallery(),
                                 ),
@@ -176,19 +196,36 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                               border: Border.all(color: AppColors.glassBorder),
                             ),
                             child: memoryCtrl.draftImagePath!.startsWith('http')
-                                ? Image.network(memoryCtrl.draftImagePath!, fit: BoxFit.cover)
-                                : memoryCtrl.draftImagePath!.startsWith('assets/')
-                                    ? Image.asset(memoryCtrl.draftImagePath!, fit: BoxFit.cover)
-                                    : Image.file(File(memoryCtrl.draftImagePath!), fit: BoxFit.cover),
+                                ? Image.network(
+                                    memoryCtrl.draftImagePath!,
+                                    fit: BoxFit.cover,
+                                  )
+                                : memoryCtrl.draftImagePath!.startsWith(
+                                    'assets/',
+                                  )
+                                ? Image.asset(
+                                    memoryCtrl.draftImagePath!,
+                                    fit: BoxFit.cover,
+                                  )
+                                : Image.file(
+                                    File(memoryCtrl.draftImagePath!),
+                                    fit: BoxFit.cover,
+                                  ),
                           ),
                           Positioned(
                             top: 12,
                             right: 12,
                             child: CircleAvatar(
-                              backgroundColor: Colors.black.withValues(alpha: 0.7),
+                              backgroundColor: Colors.black.withValues(
+                                alpha: 0.7,
+                              ),
                               child: IconButton(
-                                icon: const Icon(Icons.delete_outline, color: Colors.white),
-                                onPressed: () => memoryCtrl.removeSelectedImage(),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.white,
+                                ),
+                                onPressed: () =>
+                                    memoryCtrl.removeSelectedImage(),
                               ),
                             ),
                           ),
@@ -198,18 +235,32 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                             child: Row(
                               children: [
                                 CircleAvatar(
-                                  backgroundColor: Colors.black.withValues(alpha: 0.7),
+                                  backgroundColor: Colors.black.withValues(
+                                    alpha: 0.7,
+                                  ),
                                   child: IconButton(
-                                    icon: const Icon(Icons.camera_alt, color: Colors.white, size: 18),
-                                    onPressed: () => memoryCtrl.captureFromCamera(),
+                                    icon: const Icon(
+                                      Icons.camera_alt,
+                                      color: Colors.white,
+                                      size: 18,
+                                    ),
+                                    onPressed: () =>
+                                        memoryCtrl.captureFromCamera(),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 CircleAvatar(
-                                  backgroundColor: Colors.black.withValues(alpha: 0.7),
+                                  backgroundColor: Colors.black.withValues(
+                                    alpha: 0.7,
+                                  ),
                                   child: IconButton(
-                                    icon: const Icon(Icons.photo_library, color: Colors.white, size: 18),
-                                    onPressed: () => memoryCtrl.pickFromGallery(),
+                                    icon: const Icon(
+                                      Icons.photo_library,
+                                      color: Colors.white,
+                                      size: 18,
+                                    ),
+                                    onPressed: () =>
+                                        memoryCtrl.pickFromGallery(),
                                   ),
                                 ),
                               ],
@@ -224,7 +275,9 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                   // ── CAPTION SECTION ───────────────────────────────────
                   Text(
                     'CAPTION',
-                    style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.labelCaps(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   RmTextField(
@@ -240,7 +293,9 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                   // ── LOCATION SECTION ──────────────────────────────────
                   Text(
                     'LOCATION',
-                    style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.labelCaps(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   GlassCard(
@@ -260,25 +315,31 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                           (memoryCtrl.draftLatitude != null
                                               ? '${memoryCtrl.draftLatitude!.toStringAsFixed(4)}, ${memoryCtrl.draftLongitude!.toStringAsFixed(4)}'
                                               : 'No location selected'),
-                                      style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+                                      style: AppTextStyles.bodyMd(
+                                        color: AppColors.onSurface,
+                                      ),
                                     ),
                                     if (memoryCtrl.draftLatitude != null)
                                       Text(
                                         'GPS: ${memoryCtrl.draftLatitude!.toStringAsFixed(5)}, ${memoryCtrl.draftLongitude!.toStringAsFixed(5)}',
                                         style: AppTextStyles.labelCapsSm(
-                                            color: AppColors.circuitOrange),
+                                          color: AppColors.circuitOrange,
+                                        ),
                                       ),
                                   ],
                                 ),
                               ),
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.surfaceContainerHigh,
+                                  backgroundColor:
+                                      AppColors.surfaceContainerHigh,
                                   foregroundColor: AppColors.circuitOrange,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    side: BorderSide(color: AppColors.glassBorder),
+                                    side: BorderSide(
+                                      color: AppColors.glassBorder,
+                                    ),
                                   ),
                                 ),
                                 icon: memoryCtrl.isLocating
@@ -291,12 +352,17 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                                         ),
                                       )
                                     : const Icon(Icons.my_location, size: 16),
-                                label: Text(memoryCtrl.isLocating ? 'Locating...' : 'Use Current Location'),
+                                label: Text(
+                                  memoryCtrl.isLocating
+                                      ? 'Locating...'
+                                      : 'Use Current Location',
+                                ),
                                 onPressed: memoryCtrl.isLocating
                                     ? null
                                     : () async {
                                         await memoryCtrl.fetchCurrentLocation();
-                                        if (memoryCtrl.draftLocationName != null) {
+                                        if (memoryCtrl.draftLocationName !=
+                                            null) {
                                           _locationNameController.text =
                                               memoryCtrl.draftLocationName!;
                                         }
@@ -327,7 +393,9 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                   // ── ASSOCIATE RIDE SECTION ─────────────────────────────
                   Text(
                     'ASSOCIATE RIDE',
-                    style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.labelCaps(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   GlassCard(
@@ -337,17 +405,25 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           DropdownButtonFormField<String?>(
-                            initialValue: (memoryCtrl.draftRideId != null &&
-                                    rideCtrl.rides.any((r) => r.id == memoryCtrl.draftRideId))
+                            initialValue:
+                                (memoryCtrl.draftRideId != null &&
+                                    rideCtrl.rides.any(
+                                      (r) => r.id == memoryCtrl.draftRideId,
+                                    ))
                                 ? memoryCtrl.draftRideId
                                 : null,
                             decoration: const InputDecoration(
                               labelText: 'Select Ride',
-                              prefixIcon: Icon(Icons.directions_bike, color: AppColors.circuitOrange),
+                              prefixIcon: Icon(
+                                Icons.directions_bike,
+                                color: AppColors.circuitOrange,
+                              ),
                               border: InputBorder.none,
                             ),
                             dropdownColor: AppColors.surfaceContainerHigh,
-                            style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+                            style: AppTextStyles.bodyMd(
+                              color: AppColors.onSurface,
+                            ),
                             items: [
                               const DropdownMenuItem<String?>(
                                 value: null,
@@ -399,7 +475,9 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                   // ── PRIVACY SECTION ───────────────────────────────────
                   Text(
                     'PRIVACY',
-                    style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.labelCaps(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   GlassCard(
@@ -426,19 +504,25 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                             avatar: Icon(
                               icon,
                               size: 16,
-                              color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppColors.onSurfaceVariant,
                             ),
                             label: Text(
                               label,
                               style: AppTextStyles.labelCapsSm(
-                                color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.onSurfaceVariant,
                               ),
                             ),
                             selected: isSelected,
                             selectedColor: AppColors.circuitOrange,
                             backgroundColor: AppColors.surfaceContainerHigh,
                             side: BorderSide(
-                              color: isSelected ? AppColors.circuitOrange : AppColors.glassBorder,
+                              color: isSelected
+                                  ? AppColors.circuitOrange
+                                  : AppColors.glassBorder,
                             ),
                             onSelected: (_) => memoryCtrl.setPrivacy(privacy),
                           );
@@ -470,11 +554,14 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                         ),
                         elevation: 4,
                       ),
-                      onPressed: (!memoryCtrl.canSaveDraft ||
+                      onPressed:
+                          (!memoryCtrl.canSaveDraft ||
                               memoryCtrl.memoryState == MemoryState.saving)
                           ? null
                           : () async {
-                              final success = await memoryCtrl.saveMemory(userId);
+                              final success = await memoryCtrl.saveMemory(
+                                userId,
+                              );
                               if (success && context.mounted) {
                                 context.pop();
                               }
@@ -489,8 +576,12 @@ class _CreateMemoryScreenState extends State<CreateMemoryScreen> {
                               ),
                             )
                           : Text(
-                              memoryCtrl.draftId == null ? 'SAVE MEMORY' : 'UPDATE MEMORY',
-                              style: AppTextStyles.headlineMd(color: Colors.white),
+                              memoryCtrl.draftId == null
+                                  ? 'SAVE MEMORY'
+                                  : 'UPDATE MEMORY',
+                              style: AppTextStyles.headlineMd(
+                                color: Colors.white,
+                              ),
                             ),
                     ),
                   ).animate().fadeIn(delay: 300.ms),

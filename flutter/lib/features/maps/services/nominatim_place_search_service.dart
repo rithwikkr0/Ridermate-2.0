@@ -18,13 +18,15 @@ class NominatimPlaceSearchService implements PlaceSearchService {
         'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent(query)}&format=json&limit=5&addressdetails=1',
       );
 
-      final response = await http.get(
-        uri,
-        headers: {
-          'User-Agent': 'RiderMateApp/2.0 (com.ridermate.ridermate)',
-          'Accept': 'application/json',
-        },
-      ).timeout(const Duration(seconds: 5));
+      final response = await http
+          .get(
+            uri,
+            headers: {
+              'User-Agent': 'RiderMateApp/2.0 (com.ridermate.ridermate)',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(const Duration(seconds: 5));
 
       if (response.statusCode == 200) {
         final List data = jsonDecode(response.body);
@@ -39,7 +41,10 @@ class NominatimPlaceSearchService implements PlaceSearchService {
           final parts = displayName.split(',');
           final title = parts.isNotEmpty ? parts.first.trim() : displayName;
           final subtitle = parts.length > 1
-              ? parts.sublist(1, parts.length > 3 ? 3 : parts.length).join(',').trim()
+              ? parts
+                    .sublist(1, parts.length > 3 ? 3 : parts.length)
+                    .join(',')
+                    .trim()
               : 'Location';
 
           if (lat != 0.0 && lon != 0.0) {
@@ -76,7 +81,9 @@ class NominatimPlaceSearchService implements PlaceSearchService {
   Future<List<PlaceItem>> getRecentSearches() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final jsonStr = prefs.getString(_recentKey);
+      final jsonStr = prefs.getString(
+        '${_recentKey}_${prefs.getString("session_user_id") ?? "guest"}',
+      );
       if (jsonStr != null && jsonStr.isNotEmpty) {
         final List list = jsonDecode(jsonStr);
         return list.map((item) {
@@ -92,44 +99,12 @@ class NominatimPlaceSearchService implements PlaceSearchService {
       }
     } catch (_) {}
 
-    return const [
-      PlaceItem(
-        id: 'rec_1',
-        title: 'Nandi Hills Peak',
-        subtitle: 'Chikkaballapur, KA',
-        latitude: 13.3702,
-        longitude: 77.6835,
-      ),
-      PlaceItem(
-        id: 'rec_2',
-        title: 'Bangalore Palace',
-        subtitle: 'Vasanth Nagar, Bengaluru',
-        latitude: 12.9988,
-        longitude: 77.5921,
-      ),
-    ];
+    return const [];
   }
 
   @override
   Future<List<PlaceItem>> getSavedPlaces() async {
-    return const [
-      PlaceItem(
-        id: 'sav_1',
-        title: 'Home Base',
-        subtitle: 'Koramangala, Bengaluru',
-        latitude: 12.9352,
-        longitude: 77.6245,
-        isFavorite: true,
-      ),
-      PlaceItem(
-        id: 'sav_2',
-        title: 'Tech Park Work',
-        subtitle: 'Outer Ring Rd, Bellandur',
-        latitude: 12.9279,
-        longitude: 77.6811,
-        isFavorite: true,
-      ),
-    ];
+    return const [];
   }
 
   Future<void> _saveRecentSearches(PlaceItem newPlace) async {
@@ -141,17 +116,24 @@ class NominatimPlaceSearchService implements PlaceSearchService {
       ].take(5).toList();
 
       final prefs = await SharedPreferences.getInstance();
-      final encoded = jsonEncode(updated
-          .map((p) => {
+      final encoded = jsonEncode(
+        updated
+            .map(
+              (p) => {
                 'id': p.id,
                 'title': p.title,
                 'subtitle': p.subtitle,
                 'lat': p.latitude,
                 'lng': p.longitude,
                 'isFavorite': p.isFavorite,
-              })
-          .toList());
-      await prefs.setString(_recentKey, encoded);
+              },
+            )
+            .toList(),
+      );
+      await prefs.setString(
+        '${_recentKey}_${prefs.getString("session_user_id") ?? "guest"}',
+        encoded,
+      );
     } catch (_) {}
   }
 }

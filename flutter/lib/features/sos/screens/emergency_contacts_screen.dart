@@ -18,7 +18,8 @@ class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({super.key});
 
   @override
-  State<EmergencyContactsScreen> createState() => _EmergencyContactsScreenState();
+  State<EmergencyContactsScreen> createState() =>
+      _EmergencyContactsScreenState();
 }
 
 class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
@@ -36,16 +37,25 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
         title: Text('Delete Contact?', style: AppTextStyles.headlineSm()),
-        content: Text('Remove ${contact.name} from emergency contacts?', style: AppTextStyles.bodyMd()),
+        content: Text(
+          'Remove ${contact.name} from emergency contacts?',
+          style: AppTextStyles.bodyMd(),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('CANCEL', style: AppTextStyles.button(color: AppColors.onSurfaceVariant)),
+            child: Text(
+              'CANCEL',
+              style: AppTextStyles.button(color: AppColors.onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('DELETE', style: AppTextStyles.button(color: Colors.white)),
+            child: Text(
+              'DELETE',
+              style: AppTextStyles.button(color: Colors.white),
+            ),
           ),
         ],
       ),
@@ -55,13 +65,17 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       final authUserId = context.read<AuthController>().currentUser?.id;
       final userId = (authUserId != null && authUserId.isNotEmpty)
           ? authUserId
-          : ((await SharedPreferencesStorageService().getString('user_id')) ?? 'user_guest');
+          : ((await SharedPreferencesStorageService().getString('user_id')) ??
+                'user_guest');
       final repo = SqliteEmergencyRepository();
       await repo.deleteContact(contact.id, userId: userId);
       if (mounted) {
         context.read<SosController>().loadContacts();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Contact Removed'), backgroundColor: Colors.redAccent),
+          const SnackBar(
+            content: Text('Contact Removed'),
+            backgroundColor: Colors.redAccent,
+          ),
         );
       }
     }
@@ -71,13 +85,17 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final authUserId = context.read<AuthController>().currentUser?.id;
     final userId = (authUserId != null && authUserId.isNotEmpty)
         ? authUserId
-        : ((await SharedPreferencesStorageService().getString('user_id')) ?? 'user_guest');
+        : ((await SharedPreferencesStorageService().getString('user_id')) ??
+              'user_guest');
     final repo = SqliteEmergencyRepository();
     await repo.setPrimaryContact(contact.id, userId: userId);
     if (mounted) {
       context.read<SosController>().loadContacts();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${contact.name} set as primary contact'), backgroundColor: Colors.green),
+        SnackBar(
+          content: Text('${contact.name} set as primary contact'),
+          backgroundColor: Colors.green,
+        ),
       );
     }
   }
@@ -92,15 +110,6 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       extendBodyBehindAppBar: true,
       body: Stack(
         children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment(-0.7, -0.4),
-                radius: 1.2,
-                colors: [Color(0x0DFF6B00), Colors.transparent],
-              ),
-            ),
-          ),
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
@@ -115,17 +124,27 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.arrow_back, color: AppColors.onSurface),
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          color: AppColors.onSurface,
+                        ),
                         onPressed: () => context.pop(),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Text('Emergency Contacts', style: AppTextStyles.headlineMd()),
+                      Expanded(
+                        child: Text(
+                          'Emergency contacts',
+                          style: AppTextStyles.headlineMd(),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    'Use these contacts to open a call, SMS draft or WhatsApp chat from SOS. You complete the action in the external app.',
-                    style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                    'Choose who gets a call or WhatsApp alert. Manage channels in Safety settings.',
+                    style: AppTextStyles.bodyMd(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   if (contacts.isEmpty)
@@ -134,13 +153,22 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                         padding: const EdgeInsets.all(AppSpacing.xl),
                         child: Column(
                           children: [
-                            const Icon(Icons.contact_phone_outlined, size: 64, color: AppColors.circuitOrange),
+                            const Icon(
+                              Icons.contact_phone_outlined,
+                              size: 64,
+                              color: AppColors.circuitOrange,
+                            ),
                             const SizedBox(height: AppSpacing.md),
-                            Text('No Emergency Contacts', style: AppTextStyles.headlineSm()),
+                            Text(
+                              'No Emergency Contacts',
+                              style: AppTextStyles.headlineSm(),
+                            ),
                             const SizedBox(height: 8),
                             Text(
                               'Add trusted contacts who can respond quickly during an emergency.',
-                              style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                              style: AppTextStyles.bodyMd(
+                                color: AppColors.onSurfaceVariant,
+                              ),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: AppSpacing.lg),
@@ -148,25 +176,42 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.circuitOrange,
                                 foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
                               onPressed: () => Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (_) => const AddEditEmergencyContactScreen()),
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      const AddEditEmergencyContactScreen(),
+                                ),
                               ).then((_) => sosController.loadContacts()),
                               icon: const Icon(Icons.add),
-                              label: const Text('ADD CONTACT'),
+                              label: const Text('Add contact'),
                             ),
                           ],
                         ),
                       ),
                     )
                   else
-                    ...contacts.map((contact) => Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                          child: _buildContactCard(contact),
-                        )).toList().animate().fadeIn(duration: 300.ms).slideY(begin: 0.1),
+                    ...contacts
+                        .map(
+                          (contact) => Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.md,
+                            ),
+                            child: _buildContactCard(contact),
+                          ),
+                        )
+                        .toList()
+                        .animate()
+                        .fadeIn(duration: 300.ms)
+                        .slideY(begin: 0.1),
                 ],
               ),
             ),
@@ -177,11 +222,16 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           ? FloatingActionButton.extended(
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const AddEditEmergencyContactScreen()),
+                MaterialPageRoute(
+                  builder: (_) => const AddEditEmergencyContactScreen(),
+                ),
               ).then((_) => sosController.loadContacts()),
               backgroundColor: AppColors.circuitOrange,
               icon: const Icon(Icons.add, color: Colors.white),
-              label: Text('ADD CONTACT', style: AppTextStyles.button(color: Colors.white)),
+              label: Text(
+                'Add contact',
+                style: AppTextStyles.button(color: Colors.white),
+              ),
             )
           : null,
     );
@@ -202,9 +252,13 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                       ? AppColors.circuitOrange.withValues(alpha: 0.2)
                       : AppColors.surfaceContainerHigh,
                   child: Text(
-                    contact.name.isNotEmpty ? contact.name[0].toUpperCase() : '?',
+                    contact.name.isNotEmpty
+                        ? contact.name[0].toUpperCase()
+                        : '?',
                     style: AppTextStyles.headlineSm(
-                      color: contact.isPrimary ? AppColors.circuitOrange : AppColors.onSurface,
+                      color: contact.isPrimary
+                          ? AppColors.circuitOrange
+                          : AppColors.onSurface,
                     ),
                   ),
                 ),
@@ -225,7 +279,10 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                           if (contact.isPrimary) ...[
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.amber.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(6),
@@ -233,7 +290,11 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                               ),
                               child: const Text(
                                 'PRIMARY',
-                                style: TextStyle(color: Colors.amber, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: Colors.amber,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -241,52 +302,101 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.circuitOrange.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.circuitOrange.withValues(alpha: 0.5)),
+                          border: Border.all(
+                            color: AppColors.circuitOrange.withValues(
+                              alpha: 0.5,
+                            ),
+                          ),
                         ),
                         child: Text(
                           contact.relationship,
-                          style: AppTextStyles.labelCapsSm(color: AppColors.circuitOrange),
+                          style: AppTextStyles.labelCapsSm(
+                            color: AppColors.circuitOrange,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(contact.phoneNumber, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+                      Text(
+                        contact.phoneNumber,
+                        style: AppTextStyles.bodyMd(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.phone_forwarded_rounded, color: Colors.greenAccent, size: 26),
-                  onPressed: () => const EmergencyCallService().placeCall(contact.phoneNumber),
+                  icon: const Icon(
+                    Icons.phone_forwarded_rounded,
+                    color: Colors.greenAccent,
+                    size: 26,
+                  ),
+                  onPressed: () => const EmergencyCallService().placeCall(
+                    contact.phoneNumber,
+                  ),
                 ),
               ],
             ),
             const Divider(color: AppColors.glassBorder, height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            Wrap(
+              alignment: WrapAlignment.end,
               children: [
                 if (!contact.isPrimary)
                   TextButton.icon(
                     onPressed: () => _setPrimary(contact),
-                    icon: const Icon(Icons.star_outline, size: 16, color: Colors.amber),
-                    label: const Text('Set Primary', style: TextStyle(color: Colors.amber, fontSize: 12)),
+                    icon: const Icon(
+                      Icons.star_outline,
+                      size: 16,
+                      color: Colors.amber,
+                    ),
+                    label: const Text(
+                      'Set primary',
+                      style: TextStyle(color: Colors.amber, fontSize: 12),
+                    ),
                   ),
                 TextButton.icon(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => AddEditEmergencyContactScreen(contact: contact)),
-                  ).then((_) {
-                    if (mounted) context.read<SosController>().loadContacts();
-                  }),
-                  icon: const Icon(Icons.edit, size: 16, color: AppColors.onSurfaceVariant),
-                  label: Text('Edit', style: AppTextStyles.bodyXs(color: AppColors.onSurfaceVariant)),
+                  onPressed: () =>
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              AddEditEmergencyContactScreen(contact: contact),
+                        ),
+                      ).then((_) {
+                        if (mounted) {
+                          context.read<SosController>().loadContacts();
+                        }
+                      }),
+                  icon: const Icon(
+                    Icons.edit,
+                    size: 16,
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                  label: Text(
+                    'Edit',
+                    style: AppTextStyles.bodyXs(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: () => _deleteContact(contact),
-                  icon: const Icon(Icons.delete_outline, size: 16, color: Colors.redAccent),
-                  label: const Text('Remove', style: TextStyle(color: Colors.redAccent, fontSize: 12)),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 16,
+                    color: Colors.redAccent,
+                  ),
+                  label: const Text(
+                    'Remove',
+                    style: TextStyle(color: Colors.redAccent, fontSize: 12),
+                  ),
                 ),
               ],
             ),

@@ -20,10 +20,14 @@ class OsrmRoutingService implements RoutePlanningService {
       final url =
           'https://router.project-osrm.org/route/v1/driving/$startLng,$startLat;$destLng,$destLat?overview=full&geometries=geojson&steps=true';
 
-      final response = await http.get(
-        Uri.parse(url),
-        headers: {'User-Agent': 'RiderMateApp/2.0 (com.ridermate.ridermate)'},
-      ).timeout(const Duration(seconds: 8));
+      final response = await http
+          .get(
+            Uri.parse(url),
+            headers: {
+              'User-Agent': 'RiderMateApp/2.0 (com.ridermate.ridermate)',
+            },
+          )
+          .timeout(const Duration(seconds: 8));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -34,8 +38,10 @@ class OsrmRoutingService implements RoutePlanningService {
 
           for (var idx = 0; idx < routes.length; idx++) {
             final routeData = routes[idx];
-            final distanceMeters = (routeData['distance'] as num?)?.toDouble() ?? 0.0;
-            final durationSeconds = (routeData['duration'] as num?)?.toDouble() ?? 0.0;
+            final distanceMeters =
+                (routeData['distance'] as num?)?.toDouble() ?? 0.0;
+            final durationSeconds =
+                (routeData['duration'] as num?)?.toDouble() ?? 0.0;
 
             final geometry = routeData['geometry'];
             final List<RoutePoint> routePoints = [];
@@ -52,9 +58,9 @@ class OsrmRoutingService implements RoutePlanningService {
                   RoutePoint(
                     latitude: lat,
                     longitude: lng,
-                    speedKmh: 45.0,
-                    timestamp: nowMs + (i * 5000),
-                    elevationMeters: 100.0,
+                    speedKmh: 0,
+                    timestamp: nowMs,
+                    elevationMeters: 0,
                   ),
                 );
               }
@@ -70,7 +76,7 @@ class OsrmRoutingService implements RoutePlanningService {
                 type: idx == 0 ? RouteType.fastest : RouteType.scenic,
                 distanceKm: double.parse(distKm.toStringAsFixed(1)),
                 estimatedDuration: Duration(minutes: durMins > 0 ? durMins : 1),
-                elevationGainMeters: 120.0,
+                elevationGainMeters: 0,
                 difficulty: distKm > 30 ? 'Moderate' : 'Easy',
                 hasTolls: avoidTolls,
                 hasHighways: !avoidHighways,
@@ -85,15 +91,17 @@ class OsrmRoutingService implements RoutePlanningService {
         }
       }
     } catch (_) {
-      // Fallback to straight-line interpolation if network/OSRM is offline
+      // Fail closed when the provider is unavailable.
     }
 
-    // Fallback route geometry calculation if offline
-    return _generateFallbackRoute(startLat, startLng, destLat, destLng);
+    // No synthetic route or ETA.
+    return [];
   }
 
   /// Extracts turn-by-turn navigation instructions from OSRM JSON steps response
-  List<TurnByTurnInstruction> parseInstructions(Map<String, dynamic> osrmStepData) {
+  List<TurnByTurnInstruction> parseInstructions(
+    Map<String, dynamic> osrmStepData,
+  ) {
     final List<TurnByTurnInstruction> instructions = [];
     try {
       final legs = osrmStepData['legs'] as List?;
@@ -115,47 +123,19 @@ class OsrmRoutingService implements RoutePlanningService {
 
             instructions.add(
               TurnByTurnInstruction(
-                instructionText: name.isNotEmpty ? 'Onto $name' : 'Continue straight',
+                instructionText: name.isNotEmpty
+                    ? 'Onto $name'
+                    : 'Continue straight',
                 distanceMeters: distance.toDouble(),
                 direction: dir,
                 iconName: modifier,
               ),
             );
-
           }
         }
       }
     } catch (_) {}
 
     return instructions;
-  }
-
-  List<NavigationRouteModel> _generateFallbackRoute(
-      double sLat, double sLng, double dLat, double dLng) {
-    final points = List.generate(20, (i) {
-      final ratio = i / 19.0;
-      return RoutePoint(
-        latitude: sLat + (dLat - sLat) * ratio,
-        longitude: sLng + (dLng - sLng) * ratio,
-        speedKmh: 40.0,
-        timestamp: DateTime.now().millisecondsSinceEpoch + (i * 60000),
-        elevationMeters: 100.0,
-      );
-    });
-
-    return [
-      NavigationRouteModel(
-        id: 'osrm_fallback',
-        name: 'Direct GPS Trajectory',
-        type: RouteType.fastest,
-        distanceKm: 15.4,
-        estimatedDuration: const Duration(minutes: 24),
-        elevationGainMeters: 80.0,
-        difficulty: 'Easy',
-        hasTolls: false,
-        hasHighways: true,
-        points: points,
-      ),
-    ];
   }
 }

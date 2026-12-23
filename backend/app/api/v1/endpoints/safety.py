@@ -69,7 +69,7 @@ def trigger_sos(
     current_user: Optional[UserModel] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    """Log an emergency SOS / crash event for emergency dispatch."""
+    """Record an event only. This endpoint does not contact anyone."""
     user_id = current_user.id if current_user else "anonymous_rider"
 
     event = SafetyEventModel(
@@ -86,5 +86,8 @@ def trigger_sos(
     return {
         "status": "acknowledged",
         "event_id": event.id,
-        "message": "Emergency SOS logged. Emergency contacts broadcast initiated.",
+        "message": "SOS event recorded. No contacts were notified by this service.",
     }
+
+from .whatsapp import router as whatsapp_router
+router.include_router(whatsapp_router)

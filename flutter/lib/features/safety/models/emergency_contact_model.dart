@@ -1,3 +1,19 @@
+String? personalNumber(String raw) {
+  var n = raw.replaceAll(RegExp(r'[\s().-]'), '');
+  if (n.startsWith('00')) n = '+${n.substring(2)}';
+  if (RegExp(r'^0?[6-9]\d{9}$').hasMatch(n)) {
+    n = '+91${n.substring(n.length - 10)}';
+  }
+  if (RegExp(r'^91[6-9]\d{9}$').hasMatch(n)) n = '+$n';
+  if (n.startsWith('+91') && !RegExp(r'^\+91[6-9]\d{9}$').hasMatch(n)) {
+    return null;
+  }
+  if (n.startsWith('+1') && !RegExp(r'^\+1[2-9]\d{9}$').hasMatch(n)) {
+    return null;
+  }
+  return RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(n) ? n : null;
+}
+
 /// RiderMate 2.0 — Canonical Emergency Contact Model
 class EmergencyContact {
   final String id;
@@ -66,9 +82,16 @@ class EmergencyContact {
       id: map['id'] as String? ?? '',
       userId: map['user_id'] as String? ?? '',
       name: map['name'] as String? ?? '',
-      phoneNumber: map['phone_number'] as String? ?? map['phone'] as String? ?? '',
-      relationship: map['relationship'] as String? ?? map['relation'] as String? ?? 'Contact',
-      isPrimary: (map['is_primary'] == 1 || map['is_primary'] == true || map['order_index'] == 0),
+      phoneNumber:
+          map['phone_number'] as String? ?? map['phone'] as String? ?? '',
+      relationship:
+          map['relationship'] as String? ??
+          map['relation'] as String? ??
+          'Contact',
+      isPrimary:
+          (map['is_primary'] == 1 ||
+          map['is_primary'] == true ||
+          map['order_index'] == 0),
       createdAt: parseDate(map['created_at']),
       updatedAt: parseDate(map['updated_at']),
     );

@@ -44,8 +44,8 @@ class WeatherDetailsScreen extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('CURRENT LOCATION', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                          Text('Mumbai, MH', style: AppTextStyles.headlineLg(color: AppColors.onSurface)),
+                          Text('WEATHER PREVIEW', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                          Text('No live API key configured', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
                         ],
                       ),
                       const Icon(Icons.light_mode, color: AppColors.circuitOrange, size: 48),

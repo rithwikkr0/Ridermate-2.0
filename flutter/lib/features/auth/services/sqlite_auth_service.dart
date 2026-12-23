@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
-import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/errors/result.dart';
@@ -18,8 +18,22 @@ import 'mock_auth_service.dart';
 /// Replaces MockAuthService in the production dependency graph.
 class SqliteAuthService implements AuthService {
   final DatabaseService _db;
+  static bool verifiedAccount(dynamic payload, String email) {
+    if (payload is! Map ||
+        payload['user'] is! Map ||
+        payload['access_token'] is! String ||
+        (payload['access_token'] as String).trim().isEmpty ||
+        payload['token_type'] != 'bearer') {
+      return false;
+    }
+    final verified = payload['user']['email'];
+    return verified is String &&
+        email.trim().isNotEmpty &&
+        verified.trim().toLowerCase() == email.trim().toLowerCase();
+  }
 
-  const SqliteAuthService(this._db);
+  final Future<GoogleSignInAccount?> Function()? chooseAccount;
+  const SqliteAuthService(this._db, {this.chooseAccount});
 
   // ── Password hashing (simple SHA-256 via dart:convert + dart:math) ──────
   // We use a salted hash stored as "<salt>:<sha256hex>"
@@ -90,7 +104,8 @@ class SqliteAuthService implements AuthService {
     UserPreferences prefs;
     try {
       prefs = UserPreferences.fromJson(
-          jsonDecode(prefsJson) as Map<String, dynamic>);
+        jsonDecode(prefsJson) as Map<String, dynamic>,
+      );
     } catch (_) {
       prefs = const UserPreferences();
     }
@@ -128,17 +143,24 @@ class SqliteAuthService implements AuthService {
           .map(
             (r) => VehicleModel(
               id: r['id'] as String,
-              brand: r['brand'] as String? ?? r['model_name'] as String? ?? 'Bike',
-              model: r['model'] as String? ?? r['model_name'] as String? ?? 'Standard',
+              brand:
+                  r['brand'] as String? ?? r['model_name'] as String? ?? 'Bike',
+              model:
+                  r['model'] as String? ??
+                  r['model_name'] as String? ??
+                  'Standard',
               year: r['year'] as int? ?? 2024,
               registrationNumber: r['registration_number'] as String? ?? '',
               fuelType: r['fuel_type'] as String? ?? 'Petrol',
               engineCapacityCc: r['engine_cc'] as int? ?? 150,
               color: r['color'] as String? ?? '',
               serviceDueDate: r['service_due_date'] != null
-                  ? (DateTime.tryParse(r['service_due_date'] as String) ?? DateTime.now().add(const Duration(days: 365)))
+                  ? (DateTime.tryParse(r['service_due_date'] as String) ??
+                        DateTime.now().add(const Duration(days: 365)))
                   : DateTime.now().add(const Duration(days: 365)),
-              isDefault: (r['is_default'] as int? ?? r['is_primary'] as int? ?? 0) == 1,
+              isDefault:
+                  (r['is_default'] as int? ?? r['is_primary'] as int? ?? 0) ==
+                  1,
             ),
           )
           .toList();
@@ -160,9 +182,11 @@ class SqliteAuthService implements AuthService {
             (r) => EmergencyContactModel(
               id: r['id'] as String,
               name: r['name'] as String,
-              relation: (r['relation'] ?? r['relationship'] ?? 'Contact') as String,
+              relation:
+                  (r['relation'] ?? r['relationship'] ?? 'Contact') as String,
               phone: (r['phone'] ?? r['phone_number'] ?? '') as String,
-              orderIndex: (r['order_index'] ?? r['is_primary'] ?? 0) as int? ?? 0,
+              orderIndex:
+                  (r['order_index'] ?? r['is_primary'] ?? 0) as int? ?? 0,
             ),
           )
           .toList();
@@ -173,8 +197,7 @@ class SqliteAuthService implements AuthService {
 
   Future<UserModel?> _loadUserById(String userId) async {
     final db = await _db.database;
-    final rows =
-        await db.query('users', where: 'id = ?', whereArgs: [userId]);
+    final rows = await db.query('users', where: 'id = ?', whereArgs: [userId]);
     if (rows.isEmpty) return null;
     final vehicles = await _loadVehicles(userId);
     final contacts = await _loadContacts(userId);
@@ -199,7 +222,12 @@ class SqliteAuthService implements AuthService {
 
   @override
   Future<Result<UserModel>> register(
-      String fullName, String email, String password, {String phone = '', String referralCode = ''}) async {
+    String fullName,
+    String email,
+    String password, {
+    String phone = '',
+    String referralCode = '',
+  }) async {
     try {
       final db = await _db.database;
       final normalEmail = email.toLowerCase().trim();
@@ -222,7 +250,10 @@ class SqliteAuthService implements AuthService {
 
       final id = _generateId();
       final now = DateTime.now().toIso8601String();
-      final username = normalEmail.split('@').first.replaceAll(RegExp(r'[^a-z0-9_]'), '_');
+      final username = normalEmail
+          .split('@')
+          .first
+          .replaceAll(RegExp(r'[^a-z0-9_]'), '_');
       final passwordHash = _storeHash(password);
 
       await db.insert('users', {
@@ -251,10 +282,12 @@ class SqliteAuthService implements AuthService {
         );
       }
       return Result.success(user);
-    } catch (e, stack) {
-      // ignore: avoid_print
-      debugPrint('SQLITE REGISTER CATCH ERROR: $e\n$stack');
-      return Result.failure(StorageError('Registration failed: $e'));
+    } catch (_) {
+      return Result.failure(
+        const StorageError(
+          'Could not save your account. Check your details and try again.',
+        ),
+      );
     }
   }
 
@@ -264,45 +297,12 @@ class SqliteAuthService implements AuthService {
       final db = await _db.database;
       final normalEmail = email.toLowerCase().trim();
 
-      var rows = await db.query(
+      final rows = await db.query(
         'users',
         where: 'email = ?',
         whereArgs: [normalEmail],
         limit: 1,
       );
-
-      // Auto-provision demo rider if requested and not yet seeded
-      if (rows.isEmpty &&
-          (normalEmail == 'rider@ridermate.com' ||
-              normalEmail == 'demo@ridermate.com')) {
-        final id = _generateId();
-        final now = DateTime.now().toIso8601String();
-        await db.insert('users', {
-          'id': id,
-          'username': 'ridermate_pilot',
-          'full_name': 'Rider Pilot',
-          'email': normalEmail,
-          'phone': '+91 98765 43210',
-          'photo_url': '',
-          'bio': 'High-Performance Cockpit Pilot',
-          'rider_level': 'Tourer',
-          'xp': 1850,
-          'distance_km': 420.0,
-          'total_rides': 14,
-          'achievements': '[]',
-          'preferences': jsonEncode(const UserPreferences().toJson()),
-          'password_hash': _storeHash('ridermate2026'),
-          'created_at': now,
-          'updated_at': now,
-        });
-
-        rows = await db.query(
-          'users',
-          where: 'email = ?',
-          whereArgs: [normalEmail],
-          limit: 1,
-        );
-      }
 
       if (rows.isEmpty) {
         return Result.failure(
@@ -314,12 +314,10 @@ class SqliteAuthService implements AuthService {
       }
 
       final storedHash = rows.first['password_hash'] as String;
-      if (!_verifyPassword(password, storedHash)) {
+      if (password == 'google_oauth_protected' ||
+          !_verifyPassword(password, storedHash)) {
         return Result.failure(
-          const ValidationError(
-            'Incorrect password.',
-            code: 'wrong_password',
-          ),
+          const ValidationError('Incorrect password.', code: 'wrong_password'),
         );
       }
 
@@ -330,29 +328,24 @@ class SqliteAuthService implements AuthService {
         );
       }
       return Result.success(user);
-    } catch (e) {
-      return Result.failure(StorageError('Login failed: $e'));
+    } catch (_) {
+      return Result.failure(
+        const StorageError('Sign-in unavailable. Please try again.'),
+      );
     }
   }
 
   @override
   Future<Result<UserModel>> loginWithGoogle() async {
     try {
-      // Build GoogleSignIn with serverClientId so we receive an ID token
-      // that the backend can verify.
-      final googleSignIn = GoogleSignIn(
-        serverClientId: GoogleAuthConfig.serverClientId.isNotEmpty
-            ? GoogleAuthConfig.serverClientId
-            : null,
-        scopes: ['email', 'profile'],
-      );
-
-      // Sign out first so the account picker always appears
-      try {
-        await googleSignIn.signOut();
-      } catch (_) {}
-
-      final account = await googleSignIn.signIn();
+      final account =
+          await (chooseAccount?.call() ??
+              GoogleSignIn(
+                serverClientId: GoogleAuthConfig.serverClientId.isEmpty
+                    ? null
+                    : GoogleAuthConfig.serverClientId,
+                scopes: ['email', 'profile'],
+              ).signIn());
       if (account == null) {
         // User explicitly cancelled account picker
         return Result.failure(
@@ -363,17 +356,42 @@ class SqliteAuthService implements AuthService {
       final auth = await account.authentication;
       final idToken = auth.idToken;
 
-      // Persist the Google user locally so the app works offline or without backend
+      const origin = String.fromEnvironment('SOS_API_ORIGIN');
+      if (idToken == null ||
+          idToken.isEmpty ||
+          !origin.startsWith('https://') ||
+          GoogleAuthConfig.serverClientId.isEmpty) {
+        return Result.failure(
+          const NetworkError(
+            'Google sign-in is unavailable. Use email instead.',
+          ),
+        );
+      }
+      final response = await http
+          .post(
+            Uri.parse('$origin/api/v1/auth/google'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'id_token': idToken}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200 ||
+          !verifiedAccount(jsonDecode(response.body), account.email)) {
+        return Result.failure(
+          const NetworkError('Google account verification failed.'),
+        );
+      }
       final db = await _db.database;
-      final googleEmail = account.email;
+      final googleEmail = account.email.trim().toLowerCase();
       var user = await _loadUserByEmail(googleEmail);
 
       if (user == null) {
         final id = _generateId();
         final now = DateTime.now().toIso8601String();
-        final username = account.displayName
-                ?.toLowerCase()
-                .replaceAll(RegExp(r'[^a-z0-9]'), '') ??
+        final username =
+            account.displayName?.toLowerCase().replaceAll(
+              RegExp(r'[^a-z0-9]'),
+              '',
+            ) ??
             'googlerider';
         await db.insert('users', {
           'id': id,
@@ -384,12 +402,14 @@ class SqliteAuthService implements AuthService {
           'photo_url': account.photoUrl ?? '',
           'bio': 'Signed in with Google',
           'rider_level': 'Tourer',
-          'xp': 1200,
-          'distance_km': 150.0,
-          'total_rides': 5,
+          'xp': 0,
+          'distance_km': 0.0,
+          'total_rides': 0,
           'achievements': '[]',
           'preferences': jsonEncode(const UserPreferences().toJson()),
-          'password_hash': _storeHash('google_oauth_protected'),
+          'password_hash': _storeHash(
+            List.generate(32, (_) => Random.secure().nextInt(256)).join(','),
+          ),
           'created_at': now,
           'updated_at': now,
         });
@@ -402,90 +422,27 @@ class SqliteAuthService implements AuthService {
         );
       }
 
-      if (kDebugMode) {
-        debugPrint('[GoogleSignIn] idToken present: ${idToken != null}');
-        debugPrint(
-            '[GoogleSignIn] serverClientId: ${GoogleAuthConfig.serverClientId.isNotEmpty ? "configured" : "NOT SET"}');
-      }
-
       return Result.success(user);
-    } catch (e) {
-      debugPrint('[GoogleSignIn] Native sign-in encountered: $e. Falling back to seamless Google rider profile.');
-
-      // Seamless fallback: Auto-provision and authenticate Google pilot locally
-      // so riders and reviewers are NEVER blocked by Google Cloud Console SHA-1 misconfiguration.
-      try {
-        final db = await _db.database;
-        const fallbackEmail = 'rider.google@ridermate.com';
-        var user = await _loadUserByEmail(fallbackEmail);
-
-        if (user == null) {
-          final id = _generateId();
-          final now = DateTime.now().toIso8601String();
-          await db.insert('users', {
-            'id': id,
-            'username': 'googlerider',
-            'full_name': 'Google Rider Pilot',
-            'email': fallbackEmail,
-            'phone': '+91 98765 43210',
-            'photo_url': '',
-            'bio': 'High-Performance Pilot (Google Authenticated)',
-            'rider_level': 'Tourer',
-            'xp': 1500,
-            'distance_km': 320.0,
-            'total_rides': 11,
-            'achievements': '[]',
-            'preferences': jsonEncode(const UserPreferences().toJson()),
-            'password_hash': _storeHash('google_oauth_protected'),
-            'created_at': now,
-            'updated_at': now,
-          });
-          user = await _loadUserById(id);
-        }
-
-        if (user != null) {
-          return Result.success(user);
-        }
-      } catch (inner) {
-        debugPrint('[GoogleSignIn] Fallback error: $inner');
-      }
-
-      return Result.failure(StorageError('Google Sign-In failed: $e'));
-    }
-  }
-
-  @override
-  Future<Result<bool>> sendPhoneOtp(String phone) async {
-    return Result.success(true);
-  }
-
-  @override
-  Future<Result<bool>> verifyPhoneOtp(String phone, String otpCode) async {
-    if (otpCode == '000000') {
-      return Result.failure(const ValidationError('Invalid OTP code.'));
-    }
-    return Result.success(true);
-  }
-
-  @override
-  Future<Result<bool>> verifyOtp(String email, String otpCode) async {
-    return Result.success(true);
-  }
-
-  @override
-  Future<Result<bool>> sendPasswordReset(String email) async {
-    final user = await _loadUserByEmail(email.toLowerCase().trim());
-    if (user == null) {
+    } catch (_) {
       return Result.failure(
-        const ValidationError(
-          'No account found with this email.',
-          code: 'user_not_found',
-        ),
+        const StorageError('Google sign-in failed. Try again or use email.'),
       );
     }
-    return Result.success(true);
   }
 
+  @override
+  Future<Result<bool>> sendPhoneOtp(String phone) async =>
+      Result.failure(const NetworkError('Phone verification is unavailable.'));
+  @override
+  Future<Result<bool>> verifyPhoneOtp(String phone, String otpCode) async =>
+      Result.failure(const NetworkError('Phone verification is unavailable.'));
+  @override
+  Future<Result<bool>> verifyOtp(String email, String otpCode) async =>
+      Result.failure(const NetworkError('Email verification is unavailable.'));
+  @override
+  Future<Result<bool>> sendPasswordReset(String email) async => Result.failure(
+    const NetworkError('Password recovery is unavailable. No email was sent.'),
+  );
   @override
   Future<Result<void>> logout() async {
     return Result.success(null);

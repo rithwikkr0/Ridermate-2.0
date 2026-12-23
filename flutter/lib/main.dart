@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'features/safety/repositories/emergency_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -67,19 +68,26 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
 
   // ── Real persistent services ──────────────────────────────────────────────
   final storageService = SharedPreferencesStorageService();
   final databaseService = DatabaseService.instance;
 
   // Warm up the database on startup so first operations are fast
-  await databaseService.database;
+  final db = await databaseService.database;
+  try {
+    await SqliteEmergencyRepository.recoverInterrupted(db);
+  } catch (_) {
+    debugPrint('SOS history recovery unavailable');
+  }
 
   // Seed default challenges for gamification
   await ChallengeSeeder.seedDefaultChallenges();
@@ -118,7 +126,9 @@ void main() async {
   final rideController = RideController(rideRepository, locationService);
 
   // ── Gamification ──────────────────────────────────────────────────────────
-  final gamificationRepository = SqliteGamificationRepository(dbService: databaseService);
+  final gamificationRepository = SqliteGamificationRepository(
+    dbService: databaseService,
+  );
   final gamificationController = GamificationController(gamificationRepository);
 
   // ── AI — mock until Phase 13 ──────────────────────────────────────────────
@@ -149,11 +159,21 @@ void main() async {
 
   // Build the NotificationController and SosController so we can pass them to AuthController.
   final notificationController = NotificationController();
-  final sosController = SosController(onAccessorySos: () {
-    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-      appRouter.push('/sos/countdown');
-    }
-  });
+  final sosController = SosController(
+    nameFor: (uid) {
+      final u = profileController.userOrDefault;
+      return u.id == uid && u.fullName.trim().isNotEmpty ? u.fullName : null;
+    },
+    vehicleFor: (uid) {
+      final v = garageController.primaryVehicle;
+      return v != null && v.userId == uid ? '${v.brand} ${v.model}' : null;
+    },
+    onAccessorySos: () {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        appRouter.push('/sos/countdown');
+      }
+    },
+  );
   final aiController = AiController(aiRepository);
 
   // Build AuthController with onUserChanged callback.
@@ -187,8 +207,11 @@ void main() async {
         ChangeNotifierProvider(create: (_) => gamificationController),
         ChangeNotifierProvider(create: (_) => NavigationController()),
         ChangeNotifierProvider(
-            create: (_) => WeatherController(weatherService)),
-        ChangeNotifierProvider(create: (_) => MemoryController(memoryRepository, locationService)),
+          create: (_) => WeatherController(weatherService),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => MemoryController(memoryRepository, locationService),
+        ),
         ChangeNotifierProvider(create: (_) => notificationController),
         ChangeNotifierProvider(create: (_) => OfflineSyncEngine.instance),
         ChangeNotifierProvider(create: (_) => LiveLocationService.instance),
@@ -202,25 +225,37 @@ void main() async {
 class ThemeNotifier extends ChangeNotifier {
   ThemeMode _mode = ThemeMode.dark;
   ThemeMode get mode => _mode;
+  final _storage = SharedPreferencesStorageService();
+  bool _changed = false;
+  ThemeNotifier() {
+    _load();
+  }
+  Future<void> _load() async {
+    final name = await _storage.getString('appearance_mode');
+    if (!_changed && name != null) {
+      _mode =
+          ThemeMode.values.where((m) => m.name == name).firstOrNull ??
+          ThemeMode.dark;
+      notifyListeners();
+    }
+  }
 
-  void toggle() {
-    _mode = _mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+  void _apply(ThemeMode value) {
+    _changed = true;
+    _mode = value;
+    _storage.setString('appearance_mode', value.name);
     notifyListeners();
   }
 
-  void setDark() {
-    _mode = ThemeMode.dark;
-    notifyListeners();
-  }
-
-  void setLight() {
-    _mode = ThemeMode.light;
-    notifyListeners();
-  }
-
-  void setSystem() {
-    _mode = ThemeMode.system;
-    notifyListeners();
+  void toggle() =>
+      _apply(_mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
+  void setDark() => _apply(ThemeMode.dark);
+  void setLight() => _apply(ThemeMode.light);
+  void setSystem() => _apply(ThemeMode.system);
+  @override
+  void dispose() {
+    _changed = true;
+    super.dispose();
   }
 }
 
@@ -236,6 +271,54 @@ class RiderMateApp extends StatelessWidget {
       themeMode: themeNotifier.mode,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
+      builder: (context, child) => ListenableBuilder(
+        listenable: appRouter.routeInformationProvider,
+        child: child,
+        builder: (context, body) {
+          final path = appRouter.routeInformationProvider.value.uri.path;
+          final preview = [
+            '/coach',
+            '/stats',
+            '/achievements',
+            '/rides/hud',
+            '/rides/story',
+            '/rides/export',
+            '/nav/compare',
+            '/social/challenges',
+            '/social/leaderboard',
+            '/profile/safety-points',
+            '/nav/heatmap',
+            '/nav/live',
+          ].any((base) => path == base || path.startsWith('$base/'));
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              ?body,
+              if (preview)
+                Positioned(
+                  top: MediaQuery.paddingOf(context).top + 52,
+                  left: 12,
+                  child: const IgnorePointer(
+                    child: Material(
+                      color: Color(0xff542600),
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        child: Text(
+                          'Preview · may show sample data',
+                          style: TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
       routerConfig: appRouter,
     );
   }

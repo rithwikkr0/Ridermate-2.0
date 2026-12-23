@@ -53,6 +53,15 @@ void main() {
       } catch (_) {}
     });
 
+    test('RM-024 login never seeds a demo account', () async {
+      for (final address in ['rider@ridermate.com', 'demo@ridermate.com']) {
+        final result = await authService.login(address, 'test-only');
+        expect(result.isFailure, isTrue);
+      }
+      final db = await dbService.database;
+      expect(await db.query('users'), isEmpty);
+    });
+
     test('Register new user succeeds and saves to SQLite', () async {
       final res = await authService.register(
         'Rithwik Rider',

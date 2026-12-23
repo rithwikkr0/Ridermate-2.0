@@ -182,6 +182,14 @@ def test_squads_and_invite_codes():
     assert details_resp.json()["members_count"] == 2
 
 
+def test_sos_records_event_without_claiming_dispatch():
+    response = client.post("/api/safety/sos", json={"event_type": "test"})
+    assert response.status_code == 201
+    event = response.json()
+    assert event["event_id"]
+    assert event["message"] == "SOS event recorded. No contacts were notified by this service."
+
+
 def test_safety_analyze_endpoint():
     resp = client.post(
         "/api/safety/analyze",
@@ -255,7 +263,11 @@ def test_media_upload_and_sas():
     assert "url" in sas_resp.json()
 
 
-def test_google_sign_in():
+def test_google_sign_in(monkeypatch):
+    from app.api.v1.endpoints import auth
+    monkeypatch.setattr(auth, "verified_google_identity", lambda token: {
+        "email": "googlerider@gmail.com", "name": "Google Explorer", "email_verified": True,
+    })
     resp = client.post(
         "/api/v1/auth/google",
         json={
@@ -272,7 +284,10 @@ def test_google_sign_in():
     assert data["user"]["username"].startswith("googlerider")
 
 
-def test_phone_otp_and_verification():
+def test_phone_otp_and_verification(monkeypatch):
+    from app.api.v1.endpoints import auth
+    captured = {}
+    monkeypatch.setattr(auth, "deliver_challenge", lambda phone, code: captured.update(code=code))
     login_resp = client.post(
         "/api/v1/auth/login",
         json={"email": "rider1@ridermate.app", "password": "SecurePassword123!"},
@@ -287,7 +302,7 @@ def test_phone_otp_and_verification():
     # 2. Verify OTP
     verify_resp = client.post(
         "/api/v1/auth/phone/verify-otp",
-        json={"phone": "+919876543210", "otp": "123456"},
+        json={"phone": "+919876543210", "otp": captured["code"]},
         headers={"Authorization": f"Bearer {token}"},
     )
     assert verify_resp.status_code == 200
@@ -317,3 +332,33 @@ def test_contact_matching_privacy():
     assert matches[0]["username"] == "rithwik"
 
 
+
+
+def test_unconfigured_auth_providers_fail_closed(monkeypatch):
+    monkeypatch.delenv("GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("AZURE_COMMUNICATION_CONNECTION_STRING", raising=False)
+    assert client.post("/api/v1/auth/google", json={"id_token": "mock", "email": "qa@example.org"}).status_code == 503
+    assert client.post("/api/v1/auth/phone/send-otp", json={"phone": "+12025550101"}).status_code == 503
+
+
+@pytest.mark.parametrize("case", ["expired", "unverified", "offline", "wrong_audience"])
+def test_google_rejected_credentials(monkeypatch, case):
+    from google.oauth2 import id_token
+
+    audience = "test.apps.example.invalid"
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", audience)
+    calls = []
+
+    def reject(token, request, audience):
+        calls.append((token, audience))
+        if case == "unverified":
+            return {"email_verified": False, "email": "qa@example.invalid"}
+        if case == "offline":
+            raise ConnectionError("offline")
+        raise ValueError(case)
+
+    monkeypatch.setattr(id_token, "verify_oauth2_token", reject)
+    response = client.post("/api/v1/auth/google", json={"id_token": "fixture"})
+    assert calls == [("fixture", audience)]
+    assert response.status_code == 401
+    assert "access_token" not in response.json()

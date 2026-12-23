@@ -6,7 +6,7 @@ class AppColors {
   AppColors._();
 
   // ── Brand ───────────────────────────────────────────────────
-  static const Color circuitOrange = Color(0xFFFF6B00);   // primary-container / CTA
+  static const Color circuitOrange = Color(0xFFFF7300);   // primary-container / CTA
   static const Color softOrange    = Color(0xFFFFB693);   // primary / accent
   static const Color orangeFixed   = Color(0xFFFFDBCC);   // primary-fixed
 
@@ -17,20 +17,20 @@ class AppColors {
   static const Color textSecondary = onSurfaceVariant;
 
   // ── Surface (Dark) ──────────────────────────────────────────
-  static const Color surfaceDark            = Color(0xFF121414);
-  static const Color surfaceDim             = Color(0xFF121414);
-  static const Color surfaceContainerLowest = Color(0xFF0C0F0F);
+  static const Color surfaceDark            = Color(0xFF101113);
+  static const Color surfaceDim             = Color(0xFF101113);
+  static const Color surfaceContainerLowest = Color(0xFF101113);
   static const Color surfaceContainerLow    = Color(0xFF1A1C1C);
-  static const Color surfaceContainer       = Color(0xFF1E2020);
+  static const Color surfaceContainer       = Color(0xFF1B1D21);
   static const Color surfaceContainerHigh   = Color(0xFF282A2B);
   static const Color surfaceContainerHighest= Color(0xFF333535);
   static const Color surfaceBright          = Color(0xFF37393A);
   static const Color surfaceVariant         = Color(0xFF333535);
 
   // ── Text ────────────────────────────────────────────────────
-  static const Color onSurface        = Color(0xFFE2E2E2);   // high contrast text
-  static const Color onSurfaceVariant = Color(0xFFE2BFB0);   // muted/label text
-  static const Color onBackground     = Color(0xFFE2E2E2);
+  static const Color onSurface        = Color(0xFFF5F5F5);   // high contrast text
+  static const Color onSurfaceVariant = Color(0xFFB0B5BE);   // muted/label text
+  static const Color onBackground     = Color(0xFFF5F5F5);
 
   // ── Secondary ───────────────────────────────────────────────
   static const Color secondary              = Color(0xFFC8C6C5);

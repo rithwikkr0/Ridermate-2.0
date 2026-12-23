@@ -17,7 +17,9 @@ class NotificationSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NotificationController>();
-    final prefs = controller.preferences ?? NotificationPreferences(userId: controller.currentUserId);
+    final prefs =
+        controller.preferences ??
+        NotificationPreferences(userId: controller.currentUserId);
 
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
@@ -34,7 +36,7 @@ class NotificationSettingsScreen extends StatelessWidget {
             }
           },
         ),
-        title: Text('Notification Settings', style: AppTextStyles.headlineMd()),
+        title: Text('Notifications', style: AppTextStyles.headlineMd()),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -46,7 +48,7 @@ class NotificationSettingsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionHeader('CATEGORY QUIET SETTINGS'),
+            _buildSectionHeader('Notification categories'),
             const SizedBox(height: AppSpacing.sm),
             GlassCard(
               child: Column(
@@ -55,9 +57,11 @@ class NotificationSettingsScreen extends StatelessWidget {
                     icon: NotificationType.emergency.icon,
                     iconColor: NotificationType.emergency.color,
                     title: 'Emergency Alerts',
-                    subtitle: 'SOS, crash detection, critical distress alerts (Locked ON for safety)',
+                    subtitle:
+                        'Always enabled here. Android permissions still apply.',
                     value: true,
-                    onChanged: null, // Disabled toggle - emergency cannot be turned off
+                    onChanged:
+                        null, // Disabled toggle - emergency cannot be turned off
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
@@ -66,7 +70,9 @@ class NotificationSettingsScreen extends StatelessWidget {
                     title: 'Safety Warnings',
                     subtitle: 'Overspeed, high lean angle, hazard warnings',
                     value: prefs.safetyEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(safetyEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(safetyEnabled: v),
+                    ),
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
@@ -75,34 +81,45 @@ class NotificationSettingsScreen extends StatelessWidget {
                     title: 'Ride Telemetry',
                     subtitle: 'Ride start, auto-pause, completion & summaries',
                     value: prefs.rideEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(rideEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(rideEnabled: v),
+                    ),
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
                     icon: NotificationType.social.icon,
                     iconColor: NotificationType.social.color,
                     title: 'Social & Squads',
-                    subtitle: 'Friend requests, squad ride invites, group alerts',
+                    subtitle:
+                        'Friend requests, squad ride invites, group alerts',
                     value: prefs.socialEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(socialEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(socialEnabled: v),
+                    ),
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
                     icon: NotificationType.ai.icon,
                     iconColor: NotificationType.ai.color,
                     title: 'AI Co-Pilot',
-                    subtitle: 'Weekly insights, pre-ride briefings, coach suggestions',
+                    subtitle:
+                        'Weekly insights, pre-ride briefings, coach suggestions',
                     value: prefs.aiEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(aiEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(aiEnabled: v),
+                    ),
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
                     icon: NotificationType.maintenance.icon,
                     iconColor: NotificationType.maintenance.color,
                     title: 'Maintenance',
-                    subtitle: 'Service due, PUC, insurance, tire pressure reminders',
+                    subtitle:
+                        'Service due, PUC, insurance, tire pressure reminders',
                     value: prefs.maintenanceEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(maintenanceEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(maintenanceEnabled: v),
+                    ),
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
@@ -111,16 +128,21 @@ class NotificationSettingsScreen extends StatelessWidget {
                     title: 'Achievements',
                     subtitle: 'Badges unlocked, distance milestones, level ups',
                     value: prefs.achievementEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(achievementEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(achievementEnabled: v),
+                    ),
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
                     icon: NotificationType.system.icon,
                     iconColor: NotificationType.system.color,
                     title: 'System Updates',
-                    subtitle: 'App updates, sync notifications, security alerts',
+                    subtitle:
+                        'App updates, sync notifications, security alerts',
                     value: prefs.systemEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(systemEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(systemEnabled: v),
+                    ),
                   ),
                 ],
               ),
@@ -137,7 +159,9 @@ class NotificationSettingsScreen extends StatelessWidget {
                     title: 'Notification Sound',
                     subtitle: 'Play audio chime for notifications',
                     value: prefs.soundEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(soundEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(soundEnabled: v),
+                    ),
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
                   _buildToggleTile(
@@ -146,7 +170,9 @@ class NotificationSettingsScreen extends StatelessWidget {
                     title: 'Vibration',
                     subtitle: 'Vibrate device on alert delivery',
                     value: prefs.vibrationEnabled,
-                    onChanged: (v) => controller.updatePreferences(prefs.copyWith(vibrationEnabled: v)),
+                    onChanged: (v) => controller.updatePreferences(
+                      prefs.copyWith(vibrationEnabled: v),
+                    ),
                   ),
                 ],
               ),
@@ -164,14 +190,26 @@ class NotificationSettingsScreen extends StatelessWidget {
                         color: AppColors.circuitOrange.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.bedtime_rounded, color: AppColors.circuitOrange, size: 20),
+                      child: const Icon(
+                        Icons.bedtime_rounded,
+                        color: AppColors.circuitOrange,
+                        size: 20,
+                      ),
                     ),
-                    title: Text('Quiet Hours', style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+                    title: Text(
+                      'Quiet Hours',
+                      style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+                    ),
                     subtitle: Text(
                       'Do Not Disturb: ${prefs.quietHoursStart} – ${prefs.quietHoursEnd}\nNotifications saved but OS push is silenced',
-                      style: AppTextStyles.caption(color: AppColors.onSurfaceVariant),
+                      style: AppTextStyles.caption(
+                        color: AppColors.onSurfaceVariant,
+                      ),
                     ),
-                    trailing: const Icon(Icons.chevron_right, color: AppColors.onSurfaceVariant),
+                    trailing: const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.onSurfaceVariant,
+                    ),
                     isThreeLine: true,
                   ),
                   const Divider(color: AppColors.glassBorder, height: 1),
@@ -206,7 +244,10 @@ class NotificationSettingsScreen extends StatelessWidget {
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: Text(title, style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
+      child: Text(
+        title,
+        style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant),
+      ),
     );
   }
 
@@ -230,7 +271,10 @@ class NotificationSettingsScreen extends StatelessWidget {
         ),
         child: Icon(icon, color: AppColors.circuitOrange, size: 20),
       ),
-      title: Text(label, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+      title: Text(
+        label,
+        style: AppTextStyles.bodyMd(color: AppColors.onSurface),
+      ),
       trailing: Text(
         currentTime,
         style: AppTextStyles.bodyMd(color: AppColors.circuitOrange),
@@ -266,16 +310,15 @@ class NotificationSettingsScreen extends StatelessWidget {
       onChanged: onChanged,
       activeThumbColor: AppColors.circuitOrange,
       activeTrackColor: AppColors.circuitOrange.withValues(alpha: 0.4),
-      secondary: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: iconColor.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, color: iconColor, size: 20),
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        title,
+        style: AppTextStyles.bodyMd(color: AppColors.onSurface),
       ),
-      title: Text(title, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
-      subtitle: Text(subtitle, style: AppTextStyles.caption(color: AppColors.onSurfaceVariant)),
+      subtitle: Text(
+        subtitle,
+        style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+      ),
     );
   }
 }

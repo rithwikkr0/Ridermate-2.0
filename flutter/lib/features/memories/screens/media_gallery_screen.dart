@@ -20,6 +20,18 @@ class MediaGalleryScreen extends StatefulWidget {
 
 class _MediaGalleryScreenState extends State<MediaGalleryScreen> {
   String _activeFilter = 'All';
+  bool initialized = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!initialized) {
+      final value = GoRouterState.of(context).uri.queryParameters['filter'];
+      if (value == 'Rides' || value == 'Location') {
+        _activeFilter = value!;
+      }
+      initialized = true;
+    }
+  }
 
   @override
   void initState() {
@@ -34,11 +46,15 @@ class _MediaGalleryScreenState extends State<MediaGalleryScreen> {
   @override
   Widget build(BuildContext context) {
     final memoryCtrl = context.watch<MemoryController>();
-    final allMemories = memoryCtrl.memories;
+    final id =
+        context.watch<AuthController>().currentUser?.id ?? 'default_user';
+    final allMemories = memoryCtrl.memories.where((e) => e.userId == id);
 
     final filteredMemories = allMemories.where((m) {
       if (_activeFilter == 'Rides') return m.rideId != null;
-      if (_activeFilter == 'Location') return m.latitude != null && m.longitude != null;
+      if (_activeFilter == 'Location') {
+        return m.latitude != null && m.longitude != null;
+      }
       return true;
     }).toList();
 
@@ -77,11 +93,19 @@ class _MediaGalleryScreenState extends State<MediaGalleryScreen> {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.arrow_back, color: AppColors.onSurface),
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          color: AppColors.onSurface,
+                        ),
                         onPressed: () => context.pop(),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Text('Media Gallery', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                      Text(
+                        'Media Gallery',
+                        style: AppTextStyles.headlineMd(
+                          color: AppColors.onSurface,
+                        ),
+                      ),
                     ],
                   ).animate().fadeIn(),
                   const SizedBox(height: AppSpacing.md),
@@ -96,14 +120,18 @@ class _MediaGalleryScreenState extends State<MediaGalleryScreen> {
                             label: Text(
                               filter,
                               style: AppTextStyles.labelCapsSm(
-                                color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.onSurfaceVariant,
                               ),
                             ),
                             selected: isSelected,
                             selectedColor: AppColors.circuitOrange,
                             backgroundColor: AppColors.surfaceContainerHigh,
                             side: BorderSide(
-                              color: isSelected ? AppColors.circuitOrange : AppColors.glassBorder,
+                              color: isSelected
+                                  ? AppColors.circuitOrange
+                                  : AppColors.glassBorder,
                             ),
                             onSelected: (_) {
                               setState(() {
@@ -122,21 +150,31 @@ class _MediaGalleryScreenState extends State<MediaGalleryScreen> {
                         padding: const EdgeInsets.all(40),
                         child: Column(
                           children: [
-                            const Icon(Icons.photo_library_outlined, size: 48, color: AppColors.onSurfaceVariant),
+                            const Icon(
+                              Icons.photo_library_outlined,
+                              size: 48,
+                              color: AppColors.onSurfaceVariant,
+                            ),
                             const SizedBox(height: 12),
-                            Text('No photos in gallery', style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+                            Text(
+                              'No photos in gallery',
+                              style: AppTextStyles.bodyMd(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     )
                   else
                     GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        crossAxisSpacing: AppSpacing.sm,
-                        mainAxisSpacing: AppSpacing.sm,
-                        childAspectRatio: 1.0,
-                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: AppSpacing.sm,
+                            mainAxisSpacing: AppSpacing.sm,
+                            childAspectRatio: 1.0,
+                          ),
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: filteredMemories.length,
@@ -154,23 +192,36 @@ class _MediaGalleryScreenState extends State<MediaGalleryScreen> {
                             child: Container(
                               decoration: BoxDecoration(
                                 color: AppColors.surfaceContainerHigh,
-                                border: Border.all(color: AppColors.glassBorder),
+                                border: Border.all(
+                                  color: AppColors.glassBorder,
+                                ),
                               ),
                               child: isAsset
-                                  ? Image.asset(memory.imagePath, fit: BoxFit.cover)
+                                  ? Image.asset(
+                                      memory.imagePath,
+                                      fit: BoxFit.cover,
+                                    )
                                   : Image.file(
                                       File(memory.imagePath),
                                       fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) => const Center(
-                                        child: Icon(
-                                          Icons.broken_image,
-                                          color: AppColors.onSurfaceVariant,
-                                        ),
-                                      ),
+                                      errorBuilder:
+                                          (
+                                            context,
+                                            error,
+                                            stackTrace,
+                                          ) => const Center(
+                                            child: Icon(
+                                              Icons.broken_image,
+                                              color: AppColors.onSurfaceVariant,
+                                            ),
+                                          ),
                                     ),
                             ),
                           ),
-                        ).animate().fadeIn(duration: 200.ms, delay: Duration(milliseconds: 30 * index));
+                        ).animate().fadeIn(
+                          duration: 200.ms,
+                          delay: Duration(milliseconds: 30 * index),
+                        );
                       },
                     ),
                 ],

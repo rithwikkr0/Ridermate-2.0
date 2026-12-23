@@ -7,7 +7,8 @@ import '../../safety/controllers/sos_controller.dart';
 import '../../rides/controllers/ride_controller.dart';
 
 class SosCountdownScreen extends StatefulWidget {
-  const SosCountdownScreen({super.key});
+  final bool start;
+  const SosCountdownScreen({super.key, this.start = true});
 
   @override
   State<SosCountdownScreen> createState() => _SosCountdownScreenState();
@@ -18,7 +19,7 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || !widget.start) return;
       final rideController = context.read<RideController>();
       final isRideActive = rideController.isRideActive;
       final currentRide = rideController.currentRide;
@@ -31,29 +32,19 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
     });
   }
 
-  void _triggerImmediate() {
-    final rideController = context.read<RideController>();
-    final isRideActive = rideController.isRideActive;
-    final currentRide = rideController.currentRide;
-
-    context.read<SosController>().triggerImmediateSos(
-      rideId: isRideActive ? currentRide?.id : null,
-      rideDistanceKm: isRideActive ? currentRide?.distanceKm : null,
-      rideDuration: isRideActive ? currentRide?.duration : null,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final sosController = context.watch<SosController>();
     final isEmergencyActive =
         sosController.sosState == SosState.activeEmergency;
-    final primary = sosController.primaryContact;
-    final contacts = sosController.contacts;
+    final contacts = sosController.targets;
+    final primary = contacts.where((c) => c.isPrimary).firstOrNull;
 
     if (isEmergencyActive) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.pushReplacement('/sos/tracking');
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          context.pushReplacement('/sos/tracking');
+        }
       });
     }
 
@@ -63,138 +54,107 @@ class _SosCountdownScreenState extends State<SosCountdownScreen> {
               ? contacts.map((c) => c.name).join(', ')
               : 'No contacts configured');
 
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF4A0000), Color(0xFFE50914)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 10),
-                const Icon(
-                  Icons.warning_amber_rounded,
-                  size: 70,
-                  color: Colors.white,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'EMERGENCY SOS',
-                  style: AppTextStyles.headlineLg(
-                    color: Colors.white,
-                  ).copyWith(letterSpacing: 2),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Choose how to contact someone after the countdown',
-                  style: AppTextStyles.bodyMd(color: Colors.white70),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // Countdown Circle
-                Container(
-                  width: 130,
-                  height: 130,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.15),
-                    border: Border.all(color: Colors.white, width: 4),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${sosController.countdownSeconds}',
-                      style: AppTextStyles.displayStat(
-                        color: Colors.white,
-                      ).copyWith(fontSize: 75),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // Target Contact Display
-                Text(
-                  'Target Emergency Contact:',
-                  style: AppTextStyles.labelCapsSm(color: Colors.white70),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  targetNames,
-                  style: AppTextStyles.headlineSm(color: Colors.white),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // Instant One-Click Trigger Buttons
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.send_rounded, color: Colors.white),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFFCC0000),
-                      elevation: 4,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: _triggerImmediate,
-                    label: Text(
-                      'OPEN SOS OPTIONS NOW',
-                      style:
-                          AppTextStyles.button(
-                            color: const Color(0xFFCC0000),
-                          ).copyWith(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            letterSpacing: 0.5,
-                          ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-
-                const SizedBox(height: AppSpacing.md),
-
-                // Cancel Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Colors.white, width: 2),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      backgroundColor: Colors.black.withValues(alpha: 0.25),
-                    ),
-                    onPressed: () {
-                      context.read<SosController>().cancelSos();
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) sosController.cancelSos();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF990014),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(68),
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xff990014),
+              ),
+              onPressed: isEmergencyActive
+                  ? null
+                  : () {
+                      sosController.cancelSos();
                       context.pop();
                     },
-                    child: Text(
-                      'CANCEL SOS',
-                      style: AppTextStyles.button(color: Colors.white).copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
+              child: const Text(
+                'Cancel SOS',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ),
+        body: Container(
+          width: double.infinity,
+          color: const Color(0xff990014),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.md,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 10),
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 44,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Emergency SOS',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.headlineLg(
+                      color: Colors.white,
+                    ).copyWith(fontSize: 24),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    sosController.simulation
+                        ? 'Test only. No calls or messages.'
+                        : 'Automatic alerts start when time runs out.',
+                    style: AppTextStyles.bodyMd(color: Colors.white70),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // Countdown Circle
+                  Container(
+                    width: 130,
+                    height: 130,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.15),
+                      border: Border.all(color: Colors.white, width: 4),
+                    ),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${sosController.countdownSeconds}',
+                          style: AppTextStyles.displayStat(
+                            color: Colors.white,
+                          ).copyWith(fontSize: 72),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+
+                  // Target Contact Display
+                  Text(
+                    'Emergency contact',
+                    style: AppTextStyles.labelCapsSm(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    targetNames,
+                    style: AppTextStyles.headlineSm(color: Colors.white),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+              ),
             ),
           ),
         ),

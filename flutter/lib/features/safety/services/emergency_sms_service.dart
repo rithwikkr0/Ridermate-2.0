@@ -6,6 +6,35 @@ import '../../../core/errors/result.dart';
 class EmergencySmsService {
   const EmergencySmsService();
 
+  String alert(
+    String name,
+    DateTime time, {
+    double? lat,
+    double? lon,
+    DateTime? captured,
+    String? vehicle,
+    bool share = true,
+  }) {
+    final location = !share
+        ? 'Sharing off'
+        : lat == null || lon == null
+        ? 'Location unavailable'
+        : 'https://maps.google.com/?q=${lat.toStringAsFixed(6)},${lon.toStringAsFixed(6)}';
+    return [
+      'EMERGENCY SOS - RiderMate',
+      '',
+      '$name has activated an emergency alert and may need immediate assistance.',
+      '',
+      'Location: $location',
+      if (share && captured != null)
+        'Location updated: ${captured.toUtc().toIso8601String()}',
+      'Time: ${time.toUtc().toIso8601String()}',
+      if (vehicle != null && vehicle.isNotEmpty) 'Vehicle: $vehicle',
+      '',
+      'Please contact the rider immediately.',
+    ].join('\n');
+  }
+
   /// Generates distress message with live location link, rider identity, and emergency contact details
   String buildEmergencyMessage({
     required String riderName,

@@ -5,8 +5,7 @@ import '../../../core/errors/result.dart';
 import '../models/sos_event_model.dart';
 import '../repositories/emergency_repository.dart';
 
-/// RiderMate 2.0 — Offline-First Emergency Firebase Cloud Sync Service
-/// Uses HTTP REST layer for sync to ensure ₹0 overhead and offline resilience.
+/// Optional transport. Never upload precise SOS data to an implicit endpoint.
 class EmergencySyncService {
   final EmergencyRepository _repository;
   final http.Client _httpClient;
@@ -18,11 +17,13 @@ class EmergencySyncService {
     String? firebaseRestEndpoint,
   })  : _repository = repository,
         _httpClient = httpClient ?? http.Client(),
-        _firebaseRestEndpoint = firebaseRestEndpoint ??
-            'https://ridermate-2.firebaseio.com/sos_events';
+        _firebaseRestEndpoint = firebaseRestEndpoint ?? '';
 
   /// Syncs an individual SOS event to Cloud REST endpoint if online.
   Future<Result<bool>> syncSosEvent(SosEventModel event) async {
+    if (_firebaseRestEndpoint.isEmpty) {
+      return Result.failure(NetworkError('SOS cloud sync is disabled'));
+    }
     try {
       final url = Uri.parse('$_firebaseRestEndpoint/${event.userId}/${event.id}.json');
       final response = await _httpClient.put(

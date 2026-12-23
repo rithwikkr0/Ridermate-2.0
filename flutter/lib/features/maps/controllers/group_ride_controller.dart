@@ -14,7 +14,8 @@ class GroupRideController extends BaseController {
   GroupRideModel? get activeGroupRide => _activeGroupRide;
 
   final List<GroupRideInvitation> _myInvitations = [];
-  List<GroupRideInvitation> get myInvitations => List.unmodifiable(_myInvitations);
+  List<GroupRideInvitation> get myInvitations =>
+      List.unmodifiable(_myInvitations);
 
   bool _isLocationSharingEnabled = true;
   bool get isLocationSharingEnabled => _isLocationSharingEnabled;
@@ -23,9 +24,13 @@ class GroupRideController extends BaseController {
   double _lastBroadcastLng = 0.0;
   DateTime? _lastBroadcastTime;
 
-  GroupRideController({LocationService? locationService})
-      : locationService = locationService ?? const DeviceLocationService() {
-    _initSampleData();
+  GroupRideController({
+    LocationService? locationService,
+    bool sampleInvitations = false,
+  }) : locationService = locationService ?? const DeviceLocationService() {
+    if (sampleInvitations) {
+      _initSampleData();
+    }
   }
 
   void _initSampleData() {
@@ -115,11 +120,16 @@ class GroupRideController extends BaseController {
   }
 
   /// Accept an invitation to join a group ride
-  void acceptInvitation(String invitationId, String currentUserId, String currentUserName) {
+  void acceptInvitation(
+    String invitationId,
+    String currentUserId,
+    String currentUserName,
+  ) {
     final invIdx = _myInvitations.indexWhere((i) => i.id == invitationId);
     if (invIdx != -1) {
-      _myInvitations[invIdx] =
-          _myInvitations[invIdx].copyWith(status: InvitationStatus.accepted);
+      _myInvitations[invIdx] = _myInvitations[invIdx].copyWith(
+        status: InvitationStatus.accepted,
+      );
 
       // Join active ride
       _activeGroupRide = GroupRideModel(
@@ -158,8 +168,9 @@ class GroupRideController extends BaseController {
   void declineInvitation(String invitationId) {
     final invIdx = _myInvitations.indexWhere((i) => i.id == invitationId);
     if (invIdx != -1) {
-      _myInvitations[invIdx] =
-          _myInvitations[invIdx].copyWith(status: InvitationStatus.declined);
+      _myInvitations[invIdx] = _myInvitations[invIdx].copyWith(
+        status: InvitationStatus.declined,
+      );
       notifyListeners();
     }
   }
@@ -172,7 +183,9 @@ class GroupRideController extends BaseController {
         if (m.name.contains('(You)')) {
           return m.copyWith(
             isSharingLocation: isSharing,
-            status: isSharing ? MemberStatus.sharingLocation : MemberStatus.joined,
+            status: isSharing
+                ? MemberStatus.sharingLocation
+                : MemberStatus.joined,
           );
         }
         return m;
@@ -209,43 +222,44 @@ class GroupRideController extends BaseController {
   /// Battery & movement throttled live location broadcaster
   void _startLocationBroadcaster() {
     _locationSubscription?.cancel();
-    _locationSubscription = locationService.getLocationStream().listen(
-      (point) {
-        if (!point.isValid) return;
+    _locationSubscription = locationService.getLocationStream().listen((point) {
+      if (!point.isValid) return;
 
-        final now = DateTime.now();
-        final distChanged = (_lastBroadcastLat - point.latitude).abs() > 0.0001 ||
-            (_lastBroadcastLng - point.longitude).abs() > 0.0001;
-        final timeElapsed = _lastBroadcastTime == null ||
-            now.difference(_lastBroadcastTime!).inSeconds >= 5;
+      final now = DateTime.now();
+      final distChanged =
+          (_lastBroadcastLat - point.latitude).abs() > 0.0001 ||
+          (_lastBroadcastLng - point.longitude).abs() > 0.0001;
+      final timeElapsed =
+          _lastBroadcastTime == null ||
+          now.difference(_lastBroadcastTime!).inSeconds >= 5;
 
-        // Throttle check to prevent high-frequency excessive updates
-        if (distChanged || timeElapsed) {
-          _lastBroadcastLat = point.latitude;
-          _lastBroadcastLng = point.longitude;
-          _lastBroadcastTime = now;
+      // Throttle check to prevent high-frequency excessive updates
+      if (distChanged || timeElapsed) {
+        _lastBroadcastLat = point.latitude;
+        _lastBroadcastLng = point.longitude;
+        _lastBroadcastTime = now;
 
-          if (_activeGroupRide != null && _isLocationSharingEnabled) {
-            final updatedMembers = _activeGroupRide!.members.map((m) {
-              if (m.name.contains('(You)')) {
-                return m.copyWith(
-                  latitude: point.latitude,
-                  longitude: point.longitude,
-                  speedKmh: point.speed,
-                  heading: point.heading,
-                  updatedAt: now,
-                );
-              }
-              return m;
-            }).toList();
+        if (_activeGroupRide != null && _isLocationSharingEnabled) {
+          final updatedMembers = _activeGroupRide!.members.map((m) {
+            if (m.name.contains('(You)')) {
+              return m.copyWith(
+                latitude: point.latitude,
+                longitude: point.longitude,
+                speedKmh: point.speed,
+                heading: point.heading,
+                updatedAt: now,
+              );
+            }
+            return m;
+          }).toList();
 
-            _activeGroupRide = _activeGroupRide!.copyWith(members: updatedMembers);
-            notifyListeners();
-          }
+          _activeGroupRide = _activeGroupRide!.copyWith(
+            members: updatedMembers,
+          );
+          notifyListeners();
         }
-      },
-      onError: (_) {},
-    );
+      }
+    }, onError: (_) {});
   }
 
   @override

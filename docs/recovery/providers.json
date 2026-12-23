@@ -1,0 +1,30 @@
+[
+  [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/4/6/11",
+    200,
+    "image/jpeg",
+    6284,
+    ""
+  ],
+  [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/4/6/11",
+    200,
+    "image/jpeg",
+    7656,
+    ""
+  ],
+  [
+    "https://router.project-osrm.org/route/v1/driving/77.59,12.97;77.60,12.98",
+    200,
+    "application/json; charset=UTF-8",
+    1759,
+    "51 points"
+  ],
+  [
+    "https://nominatim.openstreetmap.org/search",
+    200,
+    "application/json; charset=utf-8",
+    518,
+    "1 matches"
+  ]
+]

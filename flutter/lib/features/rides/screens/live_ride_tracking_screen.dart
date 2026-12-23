@@ -35,11 +35,13 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_startCalled) {
+      if (mounted && !_startCalled) {
         _startCalled = true;
         final ctrl = context.read<RideController>();
         // Only start if idle/failed — don't double-start if already active
-        if (ctrl.isIdle || ctrl.rideState == RideState.failed) {
+        if (ctrl.isIdle ||
+            ctrl.isCompleted ||
+            ctrl.rideState == RideState.failed) {
           ctrl.startRide(
             mode: widget.rideMode,
             origin: widget.origin,
@@ -71,18 +73,21 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
         body: Stack(
           children: [
             // ── Real OpenStreetMap + rider GPS marker ──────────────────
-            const RealMapView(
-              initialZoom: 16.0,
-              showControls: true,
-              followUserLocation: true,
-            ),
+            if (ctrl.isTracking)
+              const RealMapView(
+                initialZoom: 16.0,
+                showControls: true,
+                followUserLocation: true,
+              ),
 
             // ── State overlay: Preparing / Starting ───────────────────
-            if (rideState == RideState.preparing || rideState == RideState.starting)
+            if (rideState == RideState.preparing ||
+                rideState == RideState.starting)
               _buildStateOverlay(rideState),
 
             // ── Error overlay ─────────────────────────────────────────
-            if (rideState == RideState.failed) _buildErrorOverlay(ctrl, context),
+            if (rideState == RideState.failed)
+              _buildErrorOverlay(ctrl, context),
 
             // ── GPS signal pill (top-left) ─────────────────────────────
             if (rideState == RideState.active || rideState == RideState.paused)
@@ -115,7 +120,9 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
 
   // ── Preparing / Starting overlay ────────────────────────────────────────
   Widget _buildStateOverlay(RideState state) {
-    final label = state == RideState.preparing ? 'Preparing...' : 'Acquiring GPS...';
+    final label = state == RideState.preparing
+        ? 'Preparing...'
+        : 'Acquiring GPS...';
     return Container(
       color: Colors.black.withValues(alpha: 0.6),
       child: Center(
@@ -163,8 +170,13 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.circuitOrange,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 onPressed: () {
                   ctrl.startRide(
@@ -181,7 +193,12 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                   ctrl.discardRide();
                   context.pop();
                 },
-                child: Text('Cancel', style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+                child: Text(
+                  'Cancel',
+                  style: AppTextStyles.bodyMd(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
               ),
             ],
           ),
@@ -230,7 +247,9 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                 const SizedBox(width: 6),
                 Text(
                   '±${ctrl.gpsAccuracyMeters.toStringAsFixed(0)}m',
-                  style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant),
+                  style: AppTextStyles.labelCapsSm(
+                    color: AppColors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ],
@@ -264,7 +283,9 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
               const SizedBox(width: 6),
               Text(
                 mode == 'group' ? 'GROUP' : 'SOLO',
-                style: AppTextStyles.labelCapsSm(color: AppColors.circuitOrange),
+                style: AppTextStyles.labelCapsSm(
+                  color: AppColors.circuitOrange,
+                ),
               ),
             ],
           ),
@@ -294,7 +315,7 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
           ),
           child: SafeArea(
             top: false,
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.marginMobile,
                 20,
@@ -319,18 +340,30 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                   if (isPaused)
                     Container(
                       margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.amber.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: Colors.amber.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.pause_circle_filled, color: Colors.amber, size: 18),
+                          const Icon(
+                            Icons.pause_circle_filled,
+                            color: Colors.amber,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
-                          Text('RIDE PAUSED', style: AppTextStyles.labelCaps(color: Colors.amber)),
+                          Text(
+                            'RIDE PAUSED',
+                            style: AppTextStyles.labelCaps(color: Colors.amber),
+                          ),
                         ],
                       ),
                     ),
@@ -343,16 +376,23 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                     children: [
                       Text(
                         speed,
-                        style: AppTextStyles.displayStat(color: AppColors.onSurface).copyWith(
-                          fontSize: 72,
-                          height: 1,
-                          color: isPaused ? AppColors.onSurfaceVariant : AppColors.onSurface,
-                        ),
+                        style:
+                            AppTextStyles.displayStat(
+                              color: AppColors.onSurface,
+                            ).copyWith(
+                              fontSize: 72,
+                              height: 1,
+                              color: isPaused
+                                  ? AppColors.onSurfaceVariant
+                                  : AppColors.onSurface,
+                            ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         'KM/H',
-                        style: AppTextStyles.labelCaps(color: AppColors.circuitOrange),
+                        style: AppTextStyles.labelCaps(
+                          color: AppColors.circuitOrange,
+                        ),
                       ),
                     ],
                   ),
@@ -373,7 +413,14 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _statCell('MAX', '$maxSpeed km/h'),
+                      _statCell(
+                        'MAX',
+                        !ctrl.maxSpeedKmh.isFinite ||
+                                ctrl.maxSpeedKmh < 0.05 ||
+                                ctrl.maxSpeedKmh < ctrl.averageSpeedKmh
+                            ? '—'
+                            : '$maxSpeed km/h',
+                      ),
                       _vertDivider(),
                       _statCell('POINTS', '${ctrl.recordedPoints.length}'),
                     ],
@@ -388,7 +435,9 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isPaused
-                                ? AppColors.circuitOrange.withValues(alpha: 0.15)
+                                ? AppColors.circuitOrange.withValues(
+                                    alpha: 0.15,
+                                  )
                                 : AppColors.surfaceContainerHigh,
                             foregroundColor: isPaused
                                 ? AppColors.circuitOrange
@@ -398,15 +447,19 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                               borderRadius: BorderRadius.circular(16),
                               side: BorderSide(
                                 color: isPaused
-                                    ? AppColors.circuitOrange.withValues(alpha: 0.6)
+                                    ? AppColors.circuitOrange.withValues(
+                                        alpha: 0.6,
+                                      )
                                     : AppColors.glassBorder,
                               ),
                             ),
                             elevation: 0,
                           ),
-                          icon: Icon(isPaused
-                              ? Icons.play_arrow_rounded
-                              : Icons.pause_rounded),
+                          icon: Icon(
+                            isPaused
+                                ? Icons.play_arrow_rounded
+                                : Icons.pause_rounded,
+                          ),
                           label: Text(isPaused ? 'RESUME' : 'PAUSE'),
                           onPressed: () {
                             if (isPaused) {
@@ -423,7 +476,9 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
                       Expanded(
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.error.withValues(alpha: 0.15),
+                            backgroundColor: AppColors.error.withValues(
+                              alpha: 0.15,
+                            ),
                             foregroundColor: AppColors.error,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -451,13 +506,26 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
   }
 
   Widget _statCell(String label, String value) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label, style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
-        const SizedBox(height: 2),
-        Text(value, style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
-      ],
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.onSurface,
+              fontWeight: FontWeight.w600,
+              fontSize: 17,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -473,13 +541,19 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
     return '$m:$s';
   }
 
-  Future<void> _confirmEndRide(RideController ctrl, BuildContext context) async {
+  Future<void> _confirmEndRide(
+    RideController ctrl,
+    BuildContext context,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('End Ride?', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+        title: Text(
+          'End Ride?',
+          style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,13 +573,18 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Cancel', style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+            child: Text(
+              'Cancel',
+              style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('End Ride'),
@@ -528,7 +607,10 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Discard Ride?', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+        title: Text(
+          'Discard Ride?',
+          style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+        ),
         content: Text(
           'Your current ride data will be lost.',
           style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
@@ -536,13 +618,18 @@ class _LiveRideTrackingScreenState extends State<LiveRideTrackingScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('Stay', style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+            child: Text(
+              'Stay',
+              style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Discard'),
