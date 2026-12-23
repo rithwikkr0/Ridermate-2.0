@@ -89,8 +89,10 @@ void main() async {
     debugPrint('SOS history recovery unavailable');
   }
 
-  // Seed default challenges for gamification
-  await ChallengeSeeder.seedDefaultChallenges();
+  // Seed default challenges after the first frame (non-blocking startup).
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    ChallengeSeeder.seedDefaultChallenges();
+  });
 
   // Initialize Android local notifications platform
   await NotificationService.instance.initialize(
@@ -150,8 +152,8 @@ void main() async {
   final garageRepository = SqliteGarageRepository(dbService: databaseService);
   final garageController = GarageController(garageRepository);
 
-  // ── Weather — real HTTP; DEMO_KEY falls back to mock data ─────────────────
-  final weatherService = OpenWeatherService();
+  // ── Weather — live Open-Meteo HTTP call (no API key required) ─────────────
+  final weatherService = OpenMeteoWeatherService();
 
   final profileController = ProfileController(
     SqliteUserRepository(databaseService, userId: ''),

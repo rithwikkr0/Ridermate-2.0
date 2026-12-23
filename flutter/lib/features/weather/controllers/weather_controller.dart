@@ -6,6 +6,8 @@ import '../services/weather_service.dart';
 class WeatherController extends BaseController {
   final WeatherService weatherService;
   WeatherModel weather = WeatherModel.mock();
+  bool isLive = false;
+  String? lastError;
 
   WeatherController(this.weatherService) {
     refreshWeather();
@@ -14,11 +16,14 @@ class WeatherController extends BaseController {
   Future<void> refreshWeather({double latitude = 19.0760, double longitude = 72.8777}) async {
     setState(ViewState.loading);
     final res = await weatherService.getCurrentWeather(latitude: latitude, longitude: longitude);
-    if (res.isSuccess) {
-      weather = res.dataOrNull ?? WeatherModel.mock();
+    if (res.isSuccess && res.dataOrNull != null) {
+      weather = res.dataOrNull!;
+      isLive = true;
+      lastError = null;
       setState(ViewState.success);
     } else {
-      weather = WeatherModel.mock();
+      isLive = false;
+      lastError = res.errorOrNull?.message ?? 'Weather unavailable';
       setState(ViewState.error, error: res.errorOrNull);
     }
   }

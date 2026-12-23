@@ -44,8 +44,14 @@ class WeatherDetailsScreen extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('WEATHER PREVIEW', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                          Text('No live API key configured', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                          Text(
+                            weatherController.isLive ? 'OPEN-METEO LIVE' : 'WEATHER UNAVAILABLE',
+                            style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant),
+                          ),
+                          Text(
+                            weatherController.isLive ? 'Current Conditions' : (weatherController.lastError ?? 'Offline — retry when connected'),
+                            style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+                          ),
                         ],
                       ),
                       const Icon(Icons.light_mode, color: AppColors.circuitOrange, size: 48),
