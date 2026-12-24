@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/router/app_router.dart';
+import '../../auth/controllers/auth_controller.dart';
 
 class PrivacySecurityScreen extends StatelessWidget {
   const PrivacySecurityScreen({super.key});
@@ -58,9 +60,9 @@ class PrivacySecurityScreen extends StatelessWidget {
                   GlassCard(
                     child: Column(
                       children: [
-                        _buildSwitchTile('Public Profile', true),
-                        _buildSwitchTile('Share Rides Publicly', false),
-                        _buildSwitchTile('Location Visibility', true, subtitle: 'Friends only'),
+                        _buildStatusTile('Public Profile', 'Local only — not published'),
+                        _buildStatusTile('Share Rides Publicly', 'Off — rides stay on this device'),
+                        _buildStatusTile('Location Visibility', 'Not shared with remote servers'),
                       ],
                     ),
                   ),
@@ -74,7 +76,7 @@ class PrivacySecurityScreen extends StatelessWidget {
                         _buildArrowTile(context, 'Two-Factor Authentication'),
                         _buildArrowTile(context, 'Active Sessions'),
                         ListTile(
-                          title: const Text('Delete Account', style: TextStyle(color: Colors.red, fontFamily: 'Inter')),
+                          title: const Text('Account Deletion & Sign Out', style: TextStyle(color: Colors.red, fontFamily: 'Inter')),
                           trailing: const Icon(Icons.chevron_right, color: AppColors.onSurfaceVariant),
                           onTap: () {
                             showDialog<void>(
@@ -83,7 +85,7 @@ class PrivacySecurityScreen extends StatelessWidget {
                                 backgroundColor: AppColors.surfaceContainerHigh,
                                 title: const Text('Delete Account?', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
                                 content: Text(
-                                  'Are you sure you want to delete your RiderMate account? All your ride telemetry, garage logs, and badges will be permanently erased.',
+                                  'Permanent cloud account deletion requires an active backend connection and is not available in local-only mode. You can sign out of this device below.',
                                   style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
                                 ),
                                 actions: [
@@ -93,17 +95,18 @@ class PrivacySecurityScreen extends StatelessWidget {
                                   ),
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                                    onPressed: () {
+                                    onPressed: () async {
                                       Navigator.of(ctx).pop();
-                                      context.go(AppRoutes.login);
+                                      await context.read<AuthController>().logout();
+                                      if (context.mounted) context.go(AppRoutes.login);
                                     },
-                                    child: const Text('Delete Permanently', style: TextStyle(color: Colors.white)),
+                                    child: const Text('Sign Out', style: TextStyle(color: Colors.white)),
                                   ),
                                 ],
                               ),
                             );
                           },
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -116,26 +119,14 @@ class PrivacySecurityScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSwitchTile(String title, bool val, {String? subtitle}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: AppTextStyles.bodyMd()),
-              if (subtitle != null) Text(subtitle, style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant)),
-            ],
-          ),
-          Switch(
-            value: val,
-            onChanged: (v) {},
-            activeThumbColor: AppColors.circuitOrange,
-          ),
-        ],
+  Widget _buildStatusTile(String title, String subtitle) {
+    return ListTile(
+      title: Text(title, style: AppTextStyles.bodyMd()),
+      subtitle: Text(
+        subtitle,
+        style: AppTextStyles.labelCapsSm(color: AppColors.onSurfaceVariant),
       ),
+      trailing: const Icon(Icons.lock_outline, color: AppColors.onSurfaceVariant, size: 18),
     );
   }
 
@@ -149,7 +140,7 @@ class PrivacySecurityScreen extends StatelessWidget {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('$title settings configured and up to date.'),
+              content: Text('$title is unavailable in local-only mode.'),
               backgroundColor: AppColors.surfaceContainerHigh,
             ),
           );

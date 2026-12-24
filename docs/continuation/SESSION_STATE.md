@@ -2,19 +2,18 @@
 
 - **Current Branch**: `antigravity/ridermate-recovery`
 - **Current Worktree**: `C:\Users\rithw\.codex\rm-recovery`
-- **Base Commit**: `0c4b5138` (`Publish RiderMate Android 2.0.1 download metadata`) + uncommitted recovery & Phase 2 continuation changes
-- **Latest Signed APK**: `C:\Users\rithw\.codex\rm-recovery\flutter\build\app\outputs\flutter-apk\app-release.apk` (`2.0.1+51530219`, `69,332,623` bytes, SHA-256 `A8D28086751744BAFA995DD93AE047850CC1DA710B4DCEAC251F0C1DD98F0A94`)
-- **Rollback APK Backup**: `C:\Users\rithw\.codex\RiderMate-Recovery\apk-backups\RiderMate-2.0.1-51530218.apk` (SHA-256 `AAF90265E460E5E304E21DB49C37394BC2F1EDF01C0041D3B2740413FC8EC574`)
-- **Completed Tasks**:
-  - Confirmed competition RevenueCat module is absent from compiled source (`flutter/lib`, `flutter/test`, `backend/app`, `backend/tests`, `flutter/pubspec.yaml`); preserved `RiderProScreen` (`/pro`) honest preview and historical `.txt` archive in `docs/recovery/reference04019749/core/monetization/`.
-  - Fixed `RideCalendarScreen` (replaced hardcoded `'October 2023'`, empty arrows, and fake dots with live `RideController.rides`).
-  - Fixed `RideStoryScreen` (replaced hardcoded `'Morning Ascent'` / `'42.5 km'` / `'28.2 km/h'` and fake Instagram SnackBar with `RideController.selectedRide` and real `Share.share(...)`).
-  - Fixed `WeatherDetailsScreen` (replaced hardcoded `'Mumbai, MH'` with `'WEATHER PREVIEW'` / `'No live API key configured'`).
-  - Verified `AndroidManifest.xml` security flags (`allowBackup="false"`, `SmsReceipt` `exported="false"`), 0 exposed secrets, 0 real `TODO`/`FIXME` markers, and documented BLE Handlebar Button UUIDs.
-  - Verified `flutter analyze --no-pub` (0 issues) and `flutter test --no-pub -j 2` (329/329 passed) after final edits.
-  - Built & signed `2.0.1+51530219` APK using JDK 21 (verified matching V2 cert SHA-256 `b73a43d912fca47b7348dfcb6df06f304d405f61749a311d8d053cd6ef502bfc`).
-  - Updated `PRODUCTION_READINESS.md`, `DEVICE_TEST_MATRIX.md`, `UI_UX_AUDIT.md`, `SECURITY_AUDIT.md`, `TEST_REPORT.md`, and `SESSION_STATE.md`.
-- **Known Blockers**:
-  - `V2437` (Android 16, API 36) not connected; `emulator-5562` wedged (`DEAD_OBJECT`).
-  - Live SMS/WhatsApp/call dispatch, live OpenWeatherMap API key, multi-device group ride backend sync, and physical ESP32-C3 BLE hardware remain external dependencies.
-- **Exact Next Action**: Connect `V2437` via USB, install `2.0.1+51530219` with `adb -s <SERIAL> install -r ...`, run the API 36 physical-device checklist, and commit `antigravity/ridermate-recovery` after reviewing `git status` / `git diff`.
+- **Latest Verified APK**: `C:\Users\rithw\.codex\rm-recovery\flutter\build\app\outputs\flutter-apk\app-release.apk` (`2.0.1+51530220`, `69,332,623` bytes, SHA-256 `1FC6D06269CFBDB15EC9B12EBFE32332C8461919E99567E8E6029054ADBB2699`, matching V2 signer `b73a43d9...`)
+- **Rollback Backups**:
+  - `C:\Users\rithw\.codex\RiderMate-Recovery\apk-backups\RiderMate-2.0.1-51530220.apk`
+  - `C:\Users\rithw\.codex\RiderMate-Recovery\apk-backups\RiderMate-2.0.1-51530219.apk`
+  - `C:\Users\rithw\.codex\RiderMate-Recovery\apk-backups\RiderMate-2.0.1-51530218.apk`
+- **Latest Automated Results**:
+  - `flutter test --no-pub -j 2`: **331/331 passed** (on `c6a67bb1` / `51530220`)
+  - `test/privacy_security_test.dart` + targeted `flutter analyze`: **0 issues / 1 passed** (on `PrivacySecurityScreen` fix)
+  - Backend `pytest -q`: **23/23 passed** (1 anyio deprecation warning)
+- **Physical Device Verification (`vivo 1820` `RSCESWNVKN8PGQ6P`, Android 8.1 API 27, build `51530220`)**:
+  - Cold launch `1309 ms` steady-state, `TOTAL PSS: 77,395 KB (~75.6 MB)`, 0 `FATAL`/`AndroidRuntime` crashes.
+  - Verified live: `Home`, `Ride` / `Route Planning`, `Group ride`, `Memories`, `Community`, `Profile`, `SOS · TEST` countdown + simulation-only completion. No revenue card anywhere.
+  - Note: `RSCESWNVKN8PGQ6P` disconnected from USB before the `PrivacySecurityScreen` fix could be rebuilt/retested.
+- **Release Verdict**: **Release Candidate** (see `docs/continuation/RELEASE_READINESS.md`). Not approved for general Google Play launch until `V2437` (API 36), Play sensitive-permission declarations, cloud account deletion, live carrier SOS, multi-device group sync, and ESP32-C3 BLE hardware checks are complete.
+- **Exact Next Action**: Reconnect `vivo 1820` / `V2437`, free disk space above 2 GB, bump to `2.0.1+51530221`, build & verify signed APK + AAB including the `PrivacySecurityScreen` fix, and run the API 36 physical checklist.
