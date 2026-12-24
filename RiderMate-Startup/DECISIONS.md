@@ -1,0 +1,2 @@
+Use published Android 2.0.1 for scope. Treat repository captures as historical evidence only. Exclude website mockups. Prioritize cancellation and explicit channel handoff for student commuters. Survey has 21 responses, 19 students. Do not infer willingness to pay. Financial cases are scenarios.
+Show the 2027 Base case and no-sales pilot together. Financial chart uses a zero baseline. Exclude unrecorded video, raw inputs, build artifacts and technical reports. No confirmed mentor template found. Pilot size of 12 pairs is a proposal.

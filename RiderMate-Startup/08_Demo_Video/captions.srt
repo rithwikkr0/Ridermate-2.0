@@ -1,0 +1,135 @@
+1
+00:00:00,000 --> 00:00:04,000
+Imagine stopping on a quiet road after dark.
+
+2
+00:00:04,000 --> 00:00:07,000
+You need to contact someone, but your signal
+is weak.
+
+3
+00:00:07,000 --> 00:00:10,000
+RiderMate starts with a simple question.
+
+4
+00:00:10,000 --> 00:00:14,000
+What can you do from your phone?.
+
+5
+00:00:14,000 --> 00:00:18,000
+We asked twenty-one people about automatic
+crash alerts.
+
+6
+00:00:18,000 --> 00:00:22,000
+Eight said yes if the alert was reliable and
+cancellable.
+
+7
+00:00:22,000 --> 00:00:26,000
+Nineteen respondents were students.
+
+8
+00:00:26,000 --> 00:00:30,000
+This small sample guides our first tests.
+
+9
+00:00:30,000 --> 00:00:36,000
+On this test phone we saved a fictional
+emergency contact, then returned to the
+dashboard offline.
+
+10
+00:00:36,000 --> 00:00:42,000
+Location is disabled.
+
+11
+00:00:42,000 --> 00:00:48,000
+The baseline status badges conflict with that
+state, which we recorded as a defect.
+
+12
+00:00:48,000 --> 00:00:55,000
+We open the countdown with a fictional contact
+and cancel before it ends.
+
+13
+00:00:55,000 --> 00:01:01,000
+RiderMate returns to the dashboard.
+
+14
+00:01:01,000 --> 00:01:08,000
+We leave all external call and messaging
+controls untouched.
+
+15
+00:01:08,000 --> 00:01:13,000
+In a second run the countdown expires and
+RiderMate shows sharing options.
+
+16
+00:01:13,000 --> 00:01:18,000
+The app reports that location is unavailable.
+
+17
+00:01:18,000 --> 00:01:24,000
+We leave SMS, WhatsApp, and calling untouched.
+
+18
+00:01:24,000 --> 00:01:29,000
+The recording shows the choices a rider sees
+before taking action.
+
+19
+00:01:29,000 --> 00:01:33,000
+We are exploring an optional handlebar button.
+
+20
+00:01:33,000 --> 00:01:37,000
+A long press could pass a request over
+Bluetooth Low Energy.
+
+21
+00:01:37,000 --> 00:01:41,000
+The phone could acknowledge that request.
+
+22
+00:01:41,000 --> 00:01:45,000
+This would only confirm a local connection.
+
+23
+00:01:45,000 --> 00:01:49,000
+The accessory still needs physical testing.
+
+24
+00:01:49,000 --> 00:01:55,000
+While the phone is stationary, we feed it
+simulated GPS points.
+
+25
+00:01:55,000 --> 00:02:01,000
+Watch the distance and point count climb.
+
+26
+00:02:01,000 --> 00:02:06,000
+When we end the ride, RiderMate stores it
+locally.
+
+27
+00:02:06,000 --> 00:02:12,000
+After a cold restart, the same 137-metre,
+29-second ride appears in History.
+
+28
+00:02:12,000 --> 00:02:18,000
+Our first milestone is a rider test of manual
+sharing and cancellation.
+
+29
+00:02:18,000 --> 00:02:24,000
+Then we plan to test the button on the bench.
+
+30
+00:02:24,000 --> 00:02:30,000
+Before a paid pilot, riders should understand
+exactly when they still need to act.

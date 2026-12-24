@@ -1,0 +1,12 @@
+01_RiderMate_Competitor_Analysis.xlsx ['Executive summary', 'Competitor database', 'Feature matrix', 'Hardware and pricing', 'Emergency workflow', 'Customer pain points', 'Market gaps', 'Research sources']
+1031cb63dd31f644d2bd25df1d1bdf67bd5fc23102394a2dbe20dd7501d2d8a3 01_RiderMate_Competitor_Analysis.xlsx
+02_RiderMate_One_Year_Financials.xlsx ['Executive Dashboard', 'Assumptions', 'Prototype BOM', 'Production BOM', 'One-Time Expenses', 'Monthly Operating Expenses', 'Monthly Revenue', 'Profit and Loss', 'Cash Flow', 'Unit Economics', 'Break-Even Analysis', 'Scenario Comparison', 'Source References']
+a1ea83118facf9f421a67054c9c907babc01afa49a9c3882eed8f867f11d114f 02_RiderMate_One_Year_Financials.xlsx
+03_RiderMate_Product_and_Future_Features.pdf 6 pages
+b64dda1445d616ae6fb5f3abd9e61feac0b13834b4b29a0450b2fbef72812443 03_RiderMate_Product_and_Future_Features.pdf
+55b3b57a7feab38cdd3e788284350220c5bbc83b22f231268de527b499a10e6e 04_RiderMate_Pitch_Deck.pptx
+05_RiderMate_Pitch_Deck.pdf 15 pages
+d93e6c38eb506dcd5bc764a3b9fda88e8572f796097e713b3582a9685ca8e364 05_RiderMate_Pitch_Deck.pdf
+07_RiderMate_Executive_Summary.pdf 1 pages
+ffec71003554a225c52f0df2d7953af3e549be7cb5492c55e1a7bf668cbb3dda 07_RiderMate_Executive_Summary.pdf
+Six files matched ZIP contents.

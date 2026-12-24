@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiderMate 2.0 | Android preview</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#111;color:white;font:18px/1.5 system-ui;max-width:1160px;padding:4vw}
+header,main,section,article{border-bottom:1px solid #464646;padding:2rem 0}
+header{display:flex;justify-content:space-between;flex-wrap:wrap}
+b,a,small{color:#ff9149}main,section{display:grid;grid-template-columns:1.5fr 1fr;gap:4vw;align-items:center}
+h1{font-size:clamp(42px,6vw,86px);line-height:1.02;letter-spacing:-.05em;margin:.3em 0}
+p,figcaption{color:#cecece;max-width:66ch}figure{margin:auto;text-align:center}
+img{display:block;width:min(100%,255px);margin:auto;border:1px solid #555;border-radius:24px}
+figcaption{font-size:14px;margin-top:1em}a{display:inline-block;padding:10px 6px}
+@media(max-width:680px){main,section{grid-template-columns:1fr}header{display:block}}
+</style>
+<header><strong>RiderMate <b>2.0</b></strong><nav><a href="#system">How it works</a> <a href="#faq">FAQ</a> <a href="#install">Installation</a></nav></header>
+<main><div><small>ANDROID PREVIEW</small><h1>From ride plans to ride memories.</h1>
+<p>Choose a solo or group ride, set a destination and look back through your journal. RiderMate brings these tools together with emergency contact shortcuts.</p>
+<p>These archived screens show a development build. Map loading and end-to-end ride recording still need device testing.</p></div>
+<figure><img src="ride.png" alt="Solo ride selected with current location and Nandi Hills Peak"><figcaption>Ride setup with an unloaded map</figcaption></figure></main>
+<section id="system"><div><h2>How it works</h2><p>Flutter runs the Android interface. Ride data can be stored in SQLite on the phone. Network features use a separate backend API. A local entry alone does not confirm cloud sync.</p>
+<h2>On the bench</h2><p>The ESP32-C3 button prototype and Android controller define a Bluetooth test exchange. Acknowledgment means phone receipt only. Physical validation and the proposed motion sensor extension are pending.</p></div>
+<figure><img src="journal.png" alt="Ride Journal showing no memories yet"><figcaption>Empty journal in the emulator</figcaption></figure></section>
+<article id="faq"><h2>Frequently asked questions</h2><b>Does SOS guarantee help?</b><p>No. Motion can have many causes. The dialer requires manual action. Opening a call or message app does not confirm connection or delivery. Do not rely on this preview in an emergency.</p>
+<b>What should I keep private?</b><p>Location, contact details and routes can identify you. Use synthetic test data, review Android permissions and check recipients before sharing. A third-party messaging app has its own privacy settings.</p></article>
+<article id="install"><h2>Install a development build</h2><p>December 2026 review edition. No public binary is offered here. Developers with Flutter and the Android SDK can open the repository’s flutter folder, run <code>flutter pub get</code> and then <code>flutter run</code> on a dedicated emulator. Keep emergency actions disconnected during tests.</p></article></html>
+

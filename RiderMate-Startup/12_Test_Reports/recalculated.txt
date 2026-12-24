@@ -1,0 +1,6 @@
+01_RiderMate_Competitor_Analysis.xlsx 8
+02_RiderMate_One_Year_Financials.xlsx 13
+Pilot 0, -150000, 0, 0, 0, 0
+Conservative 120750, -111750, 38250, 0, 0, 0
+Base 477000, -3000, 147000, 0, 0, 0
+Optimistic 1207500, 232500, 382500, 0, 0, 0

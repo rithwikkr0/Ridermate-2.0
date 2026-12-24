@@ -1,0 +1,102 @@
+[
+  [
+    14,
+    "Rithwik K R • Alliance University",
+    "RiderMate 2.0",
+    [
+      "A safety companion for two-wheeler riders",
+      "Android 2.0.1 walkthrough"
+    ],
+    "",
+    "",
+    "Imagine stopping on a quiet road after dark. You need to contact someone, but your signal is weak. RiderMate starts with a simple question. What can you do from your phone?"
+  ],
+  [
+    16,
+    "The rider problem",
+    "Trust depends on control",
+    [
+      "8 of 21 wanted reliability and cancellation",
+      "RiderMate survey • 19 students in sample"
+    ],
+    "",
+    "",
+    "We asked twenty-one people about automatic crash alerts. Eight said yes if the alert was reliable and cancellable. Nineteen respondents were students. This small sample guides our first tests."
+  ],
+  [
+    18,
+    "Android 2.0.1",
+    "Before the ride",
+    [
+      "Synthetic emergency contact saved offline",
+      "Dashboard baseline with location disabled"
+    ],
+    "home",
+    "emulator_home_clear.png",
+    "On this test phone we saved a fictional emergency contact, then returned to the dashboard offline. Location is disabled. The baseline status badges conflict with that state, which we recorded as a defect."
+  ],
+  [
+    20,
+    "Controlled test",
+    "Cancel an unintended alert",
+    [
+      "Fictional contact on an offline test phone",
+      "Cancel before the countdown ends"
+    ],
+    "cancel",
+    "",
+    "We open the countdown with a fictional contact and cancel before it ends. RiderMate returns to the dashboard. We leave all external call and messaging controls untouched."
+  ],
+  [
+    21,
+    "Manual sharing",
+    "The rider chooses how to share",
+    [
+      "SOS options stay in RiderMate",
+      "Location unavailable is shown",
+      "No channel selected"
+    ],
+    "draft",
+    "",
+    "In a second run the countdown expires and RiderMate shows sharing options. The app reports that location is unavailable. We leave SMS, WhatsApp, and calling untouched. The recording shows the choices a rider sees before taking action."
+  ],
+  [
+    20,
+    "Future hardware • concept",
+    "A button on the handlebar",
+    [
+      "A long press could request help",
+      "The phone would acknowledge the request",
+      "Disconnected operation needs bench tests"
+    ],
+    "",
+    "",
+    "We are exploring an optional handlebar button. A long press could pass a request over Bluetooth Low Energy. The phone could acknowledge that request. This would only confirm a local connection. The accessory still needs physical testing."
+  ],
+  [
+    23,
+    "Physical phone test | Mock GPS",
+    "A test ride survives restart",
+    [
+      "Follow synthetic GPS points",
+      "End the ride and store it locally",
+      "Find 137 m and 29 s after restart"
+    ],
+    "ride",
+    "ride_tab.png",
+    "While the phone is stationary, we feed it simulated GPS points. Watch the distance and point count climb. When we end the ride, RiderMate stores it locally. After a cold restart, the same 137-metre, 29-second ride appears in History."
+  ],
+  [
+    18,
+    "Pilot roadmap",
+    "What we test next",
+    [
+      "3 months   •   Manual SOS and cancellation",
+      "6 months   •   Bench tests for the button",
+      "12 months   •   Decide on a paid pilot"
+    ],
+    "",
+    "",
+    "Our first milestone is a rider test of manual sharing and cancellation. Then we plan to test the button on the bench. Before a paid pilot, riders should understand exactly when they still need to act."
+  ]
+]

@@ -1,0 +1,1 @@
+Use 0c4b5138 as published baseline. Inspect both working trees before changing files. Preserve uncommitted edits. Never exercise live SOS, publish, buy or flash. Exclude surveys, logs, credentials and APKs from mentor ZIP. Regenerate and inspect outputs after changing assumptions.
