@@ -676,6 +676,7 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Edit profile',
                     icon: const Icon(
                       Icons.edit_outlined,
                       color: AppColors.onSurfaceVariant,

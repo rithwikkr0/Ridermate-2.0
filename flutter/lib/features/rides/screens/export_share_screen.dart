@@ -1,18 +1,39 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
-import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import '../../../core/utils/geo_utils.dart';
 import '../../../core/router/app_router.dart';
+import '../controllers/ride_controller.dart';
+import 'success_ride_saved_screen.dart';
 
 class ExportShareScreen extends StatelessWidget {
   const ExportShareScreen({super.key});
 
+  String _toGpx(RideController ctrl) {
+    final ride = ctrl.selectedRide!;
+    final buf = StringBuffer()
+      ..writeln('<?xml version="1.0" encoding="UTF-8"?>')
+      ..writeln('<gpx version="1.1" creator="RiderMate 2.0">')
+      ..writeln('  <trk><name>${ride.title}</name><trkseg>');
+    for (final p in ride.routePoints) {
+      buf.writeln('    <trkpt lat="${p.latitude}" lon="${p.longitude}"></trkpt>');
+    }
+    buf.writeln('  </trkseg></trk></gpx>');
+    return buf.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ctrl = context.watch<RideController>();
+    final ride = ctrl.selectedRide;
+
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       extendBodyBehindAppBar: true,
@@ -29,7 +50,7 @@ class ExportShareScreen extends StatelessWidget {
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.onSurfaceVariant),
-          onPressed: () => context.pop(),
+          onPressed: () => context.canPop() ? context.pop() : context.go(AppRoutes.rideHistory),
         ),
         title: Text('Export & Share', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
       ),
@@ -50,77 +71,75 @@ class ExportShareScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Preview Card
                   GlassCard(
                     padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Preview', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                        const SizedBox(height: AppSpacing.sm),
-                        Container(
-                          height: 200,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Stack(
+                    child: ride == null
+                        ? Text(
+                            'Select a completed ride from history to export or share.',
+                            style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              CustomPaint(painter: _MapGridPainter(), size: Size.infinite),
-                              Center(
-                                child: Text('Morning Ascent', style: AppTextStyles.headlineMd(color: Colors.white)),
+                              Text('Preview', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(ride.title, style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                              const SizedBox(height: AppSpacing.md),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                children: [
+                                  Column(
+                                    children: [
+                                      Text(rideDistance(ride.distanceKm), style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
+                                      Text('DISTANCE', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                                    ],
+                                  ),
+                                  Column(
+                                    children: [
+                                      Text(
+                                        GeoUtils.formatDuration(ride.duration.inMilliseconds),
+                                        style: AppTextStyles.headlineMd(color: AppColors.onSurface),
+                                      ),
+                                      Text('TIME', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Column(
-                              children: [
-                                Text('42.5 KM', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
-                                Text('DISTANCE', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                              ],
-                            ),
-                            Column(
-                              children: [
-                                Text('1H 45M', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
-                                Text('TIME', style: AppTextStyles.labelCaps(color: AppColors.onSurfaceVariant)),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
                   ).animate().fadeIn(duration: 300.ms).slideY(),
-                  
                   const SizedBox(height: AppSpacing.xl),
                   Text('Export Options', style: AppTextStyles.headlineMd(color: AppColors.onSurface)),
                   const SizedBox(height: AppSpacing.md),
-                  
                   _buildExportOption(
                     context,
-                    icon: Icons.picture_as_pdf,
-                    title: 'Export as PDF',
-                    subtitle: 'Full ride report with charts',
-                  ).animate().fadeIn(delay: 100.ms).slideY(),
-                  
+                    icon: Icons.share,
+                    title: 'Share Ride Summary',
+                    subtitle: ride == null ? 'Select a ride first' : 'Share real distance, duration, and speed',
+                    onTap: ride == null
+                        ? null
+                        : () => Share.share(
+                              '${ride.title} — ${rideDistance(ride.distanceKm)} in ${GeoUtils.formatDuration(ride.duration.inMilliseconds)} (Avg ${ride.averageSpeedKmh.toStringAsFixed(1)} km/h) · RiderMate 2.0',
+                            ),
+                  ),
                   _buildExportOption(
                     context,
                     icon: Icons.map,
-                    title: 'Export GPX Route',
-                    subtitle: 'For navigation devices',
-                  ).animate().fadeIn(delay: 200.ms).slideY(),
-                  
+                    title: 'Share GPX Route',
+                    subtitle: ride == null || ride.routePoints.isEmpty
+                        ? 'No recorded GPS points'
+                        : '${ride.routePoints.length} recorded GPS points',
+                    onTap: ride == null || ride.routePoints.isEmpty
+                        ? null
+                        : () => Share.share(_toGpx(ctrl), subject: '${ride.title}.gpx'),
+                  ),
                   _buildExportOption(
                     context,
                     icon: Icons.auto_stories,
-                    title: 'Share as Story',
-                    subtitle: 'Instagram, Snapchat, etc.',
-                    onPressed: () => context.go(AppRoutes.rideStory),
-                  ).animate().fadeIn(delay: 300.ms).slideY(),
+                    title: 'View Ride Story',
+                    subtitle: 'Open full-screen summary card',
+                    onTap: () => context.push(AppRoutes.rideStory),
+                  ),
                 ],
               ),
             ),
@@ -130,59 +149,49 @@ class ExportShareScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildExportOption(BuildContext context, {required IconData icon, required String title, required String subtitle, VoidCallback? onTap, VoidCallback? onPressed}) {
-    final callback = onTap ?? onPressed ?? () {};
+  Widget _buildExportOption(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    VoidCallback? onTap,
+  }) {
+    final enabled = onTap != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: InkWell(
-        onTap: callback,
-        borderRadius: BorderRadius.circular(16),
-        child: GlassCard(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(12),
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.5,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: GlassCard(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: AppColors.circuitOrange),
                 ),
-                child: Icon(icon, color: AppColors.circuitOrange),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppTextStyles.statLabel(color: AppColors.onSurface)),
-                    Text(subtitle, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
-                  ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: AppTextStyles.statLabel(color: AppColors.onSurface)),
+                      Text(subtitle, style: AppTextStyles.caption(color: AppColors.onSurfaceVariant)),
+                    ],
+                  ),
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: AppColors.onSurfaceVariant),
-            ],
+                Icon(Icons.chevron_right, color: AppColors.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-class _MapGridPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.05)
-      ..strokeWidth = 1;
-
-    for (double i = 0; i < size.width; i += 20) {
-      canvas.drawLine(Offset(i, 0), Offset(i, size.height), paint);
-    }
-    for (double i = 0; i < size.height; i += 20) {
-      canvas.drawLine(Offset(0, i), Offset(size.width, i), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
