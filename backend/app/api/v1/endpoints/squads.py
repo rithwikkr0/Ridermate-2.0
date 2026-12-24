@@ -149,12 +149,21 @@ def list_squads(
 @router.get("/{squad_id}")
 def get_squad_details(
     squad_id: str,
+    current_user: Optional[UserModel] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
     """Get full squad roster and group rides."""
     squad = db.query(SquadModel).filter(SquadModel.id == squad_id).first()
     if not squad:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Squad not found")
+
+    if squad.is_private:
+        is_member = current_user is not None and db.query(SquadMemberModel).filter(
+            SquadMemberModel.squad_id == squad_id,
+            SquadMemberModel.user_id == current_user.id,
+        ).first() is not None
+        if not is_member:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this private squad")
 
     members = db.query(SquadMemberModel).filter(SquadMemberModel.squad_id == squad_id).all()
     rides = db.query(GroupRideModel).filter(GroupRideModel.squad_id == squad_id).order_by(GroupRideModel.start_time.asc()).all()

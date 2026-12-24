@@ -447,4 +447,38 @@ class SqliteAuthService implements AuthService {
   Future<Result<void>> logout() async {
     return Result.success(null);
   }
+
+  /// Permanently removes a local user's account and user-scoped rows in SQLite.
+  Future<Result<void>> deleteLocalAccount(String userId) async {
+    if (userId.isEmpty) {
+      return Result.failure(const NetworkError('No local account selected.'));
+    }
+    try {
+      final db = await _db.database;
+      await db.transaction((txn) async {
+        for (final table in const [
+          'rides',
+          'memories',
+          'emergency_contacts',
+          'sos_events',
+          'notifications',
+          'notification_preferences',
+          'maintenance_records',
+          'vehicles',
+          'traffic_violations',
+          'friendships',
+        ]) {
+          try {
+            await txn.delete(table, where: 'user_id = ?', whereArgs: [userId]);
+          } catch (_) {
+            // Optional table may not exist on older schema versions.
+          }
+        }
+        await txn.delete('users', where: 'id = ?', whereArgs: [userId]);
+      });
+      return Result.success(null);
+    } catch (e) {
+      return Result.failure(NetworkError('Failed to delete local data: $e'));
+    }
+  }
 }

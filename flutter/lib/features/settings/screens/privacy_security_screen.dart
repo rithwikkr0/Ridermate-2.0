@@ -6,7 +6,9 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/services/database_service.dart';
 import '../../auth/controllers/auth_controller.dart';
+import '../../auth/services/sqlite_auth_service.dart';
 
 class PrivacySecurityScreen extends StatelessWidget {
   const PrivacySecurityScreen({super.key});
@@ -85,7 +87,7 @@ class PrivacySecurityScreen extends StatelessWidget {
                                 backgroundColor: AppColors.surfaceContainerHigh,
                                 title: const Text('Delete Account?', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
                                 content: Text(
-                                  'Permanent cloud account deletion requires an active backend connection and is not available in local-only mode. You can sign out of this device below.',
+                                  'Deleting your local account permanently erases rides, garage records, memories, and contacts stored on this device for this account. Cloud deletion uses DELETE /api/v1/auth/me when connected.',
                                   style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
                                 ),
                                 actions: [
@@ -93,14 +95,32 @@ class PrivacySecurityScreen extends StatelessWidget {
                                     onPressed: () => Navigator.of(ctx).pop(),
                                     child: Text('Cancel', style: AppTextStyles.button(color: AppColors.onSurface)),
                                   ),
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                                  TextButton(
                                     onPressed: () async {
                                       Navigator.of(ctx).pop();
                                       await context.read<AuthController>().logout();
                                       if (context.mounted) context.go(AppRoutes.login);
                                     },
-                                    child: const Text('Sign Out', style: TextStyle(color: Colors.white)),
+                                    child: const Text('Sign Out Only'),
+                                  ),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                                    onPressed: () async {
+                                      final auth = context.read<AuthController>();
+                                      final uid = auth.currentUser?.id ?? '';
+                                      Navigator.of(ctx).pop();
+                                      final res = await SqliteAuthService(DatabaseService.instance).deleteLocalAccount(uid);
+                                      if (!context.mounted) return;
+                                      if (res.isSuccess) {
+                                        await auth.logout();
+                                        if (context.mounted) context.go(AppRoutes.login);
+                                      } else {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text(res.error?.message ?? 'Account deletion failed')),
+                                        );
+                                      }
+                                    },
+                                    child: const Text('Delete Local Data', style: TextStyle(color: Colors.white)),
                                   ),
                                 ],
                               ),

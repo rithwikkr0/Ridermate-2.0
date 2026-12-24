@@ -336,3 +336,17 @@ def get_me(current_user: UserModel = Depends(get_current_user)):
     """Return currently authenticated rider identity."""
     return UserResponse.model_validate(current_user)
 
+
+@router.delete("/me")
+def delete_me(
+    current_user: UserModel = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Permanently delete the authenticated rider's account and cascading profile data."""
+    uid = current_user.id
+    # Clear self-referential referred_by links before deleting user row.
+    db.query(UserModel).filter(UserModel.referred_by == uid).update({"referred_by": None})
+    db.delete(current_user)
+    db.commit()
+    return {"status": "deleted", "user_id": uid}
+

@@ -362,3 +362,53 @@ def test_google_rejected_credentials(monkeypatch, case):
     assert calls == [("fixture", audience)]
     assert response.status_code == 401
     assert "access_token" not in response.json()
+
+
+def test_private_squad_access_control():
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "squadowner@ridermate.app",
+            "password": "SecurePassword123!",
+            "full_name": "Squad Owner",
+            "username": "squadowner",
+        },
+    )
+    assert reg.status_code == 201
+    token = reg.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    sq = client.post(
+        "/api/v1/squads/",
+        json={"name": "Private Crew", "description": "Invite only", "is_private": True},
+        headers=headers,
+    )
+    assert sq.status_code == 201
+    squad_id = sq.json()["id"]
+
+    # Unauthenticated access to private squad must fail closed.
+    assert client.get(f"/api/v1/squads/{squad_id}").status_code == 403
+    # Member/creator can read private squad details.
+    assert client.get(f"/api/v1/squads/{squad_id}", headers=headers).status_code == 200
+
+
+def test_delete_account_endpoint():
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "email": "disposable@ridermate.app",
+            "password": "SecurePassword123!",
+            "full_name": "Disposable User",
+            "username": "disposable_u",
+        },
+    )
+    assert reg.status_code == 201
+    token = reg.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+    del_resp = client.delete("/api/v1/auth/me", headers=headers)
+    assert del_resp.status_code == 200
+    assert del_resp.json()["status"] == "deleted"
+    # Token must no longer resolve to an existing user.
+    assert client.get("/api/v1/auth/me", headers=headers).status_code in (401, 404)

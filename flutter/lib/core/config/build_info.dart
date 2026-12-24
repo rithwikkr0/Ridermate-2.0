@@ -14,7 +14,7 @@ class BuildInfo {
 
   static const String buildNumber = String.fromEnvironment(
     'BUILD_NUMBER',
-    defaultValue: '51530220',
+    defaultValue: '51530221',
   );
 
   /// Human-readable label: "v2.0.0 build 12345678 (c5844db)"
